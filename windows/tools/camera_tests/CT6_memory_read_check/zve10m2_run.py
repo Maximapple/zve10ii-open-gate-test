@@ -138,10 +138,17 @@ WRITE_STEPS = {
             "apply hdmi32_pro_zve10m2_v1 (HDMI Cinema OSD 3:2 rect preservation; OFFLINE-EMULATED ONLY)"),
     "Q48": ("libJit_zve10m2_hdmi32pro_48.so", "4c76d82935cdd841986d371d254befaafdfa5fa2c6ce863e5e2a59a37f4fa217",
             "put back hdmi32_pro_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
+    # De-squeeze AF & Tracking Box bounds fix (desqueeze_af_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02).
+    "A49": ("libJit_zve10m2_dsqaf_49.so", "6d37dd54c2b05131d9918161b5bb7a499826a5b47d659f197a5680196a26fc18",
+            "read-only check of desqueeze_af_zve10m2_v1 (cpActAfWindow + cpActTrackingFrame + d_check_bounds cave; OFFLINE-EMULATED ONLY)"),
+    "A50": ("libJit_zve10m2_dsqaf_50.so", "e722aaf541cb8399c1e8c51c47340a899af880f913983b29bac9569fc0b0e5f7",
+            "apply desqueeze_af_zve10m2_v1 (AF/Tracking box bounds fix for de-squeeze & 3:2 HDMI / Cinema OSD; OFFLINE-EMULATED ONLY)"),
+    "A51": ("libJit_zve10m2_dsqaf_51.so", "302ecc3fd066dcabc841270d589977b8c944ec5c4c6afd60e7e2eda8ceb157dc",
+            "put back desqueeze_af_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
 }
-READ_ONLY_STEPS = ("F36", "M43", "Q46")
+READ_ONLY_STEPS = ("F36", "M43", "Q46", "A49")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "B": 4500, "F": 4600, "M": 4700, "Q": 4800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "B": 4500, "F": 4600, "M": 4700, "Q": 4800, "A": 4900}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

@@ -65,6 +65,14 @@
    ],
    "default": false,
    "text": "With open-gate or screen apply/putback: also preserve 3:2 Cinema OSD bounds on VDF & chunk 0x17 HDMI output (Q47/Q48; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "De-squeeze AF & Tracking box bounds fix",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also apply or put back de-squeeze & 3:2 HDMI AF / Tracking frame bounds fix (A50/A51; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
   }
  ],
  "extra": [
@@ -75,7 +83,8 @@
   "--hbr",
   "--cardspeed",
   "--hdmi32",
-  "--hdmi32-pro"
+  "--hdmi32-pro",
+  "--desqueeze-af"
  ],
  "modes": [
   {
@@ -289,6 +298,27 @@
     "hdmi32-pro-putback"
    ],
    "text": "Put HDMI Cinema OSD (Q48) back to stock."
+  },
+  {
+   "name": "De-squeeze AF & Tracking box check (read-only)",
+   "args": [
+    "desqueeze-af-check"
+   ],
+   "text": "Read-only check of desqueeze_af_zve10m2_v1 in cpapp RAM (A49): nothing is written."
+  },
+  {
+   "name": "De-squeeze AF & Tracking box fix apply (emulated, not run)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "Fix AF window & Tracking frame bounds checks for de-squeeze & 3:2 HDMI / Cinema OSD (A50, desqueeze_af_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "De-squeeze AF & Tracking box fix putback",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put De-Squeeze AF & Tracking box bounds fix (A51) back to stock."
   }
  ]
 }

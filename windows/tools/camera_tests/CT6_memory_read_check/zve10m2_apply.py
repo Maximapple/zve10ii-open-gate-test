@@ -101,7 +101,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # Clean 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze (hdmi32_zve10m2_v1; OFFLINE-EMULATED ONLY)
          "hdmi32-check": ("M43",), "hdmi32": ("M44",), "hdmi32-putback": ("M45",),
          # HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (hdmi32_pro_zve10m2_v1; OFFLINE-EMULATED ONLY)
-         "hdmi32-pro-check": ("Q46",), "hdmi32-pro": ("Q47",), "hdmi32-pro-putback": ("Q48",)}
+         "hdmi32-pro-check": ("Q46",), "hdmi32-pro": ("Q47",), "hdmi32-pro-putback": ("Q48",),
+         # De-squeeze AF & Tracking box bounds fix (desqueeze_af_zve10m2_v1; OFFLINE-EMULATED ONLY)
+         "desqueeze-af-check": ("A49",), "desqueeze-af": ("A50",), "desqueeze-af-putback": ("A51",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -267,6 +269,8 @@ def stop_hints(k, f):
         say("M44 / M45 expect cpapp-b.bin picture_ratio / hdmi_desqueeze_ratio / 2.0x crop sites and cave guards to match stock or hdmi32_zve10m2_v1: cold boot in Still mode.")
     if k in ("Q47", "Q48") and "nothing is written" in text:
         say("Q47 / Q48 expect cpapp-b.bin VDF / chunk 0x17 sites and cave 0x00bc3480.. to match stock or hdmi32_pro_zve10m2_v1: cold boot in Still mode.")
+    if k in ("A50", "A51") and "nothing is written" in text:
+        say("A50 / A51 expect cpActAfWindow / cpActTrackingFrame sites and cave 0x00bc3600.. to match stock or desqueeze_af_zve10m2_v1: cold boot in Still mode.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -383,7 +387,7 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0 and what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check"):
+        if written == 0 and what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check", "desqueeze-af-check"):
             say("The read-only check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % what)
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
@@ -403,7 +407,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro", "desqueeze-af") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -457,9 +461,9 @@ def plan(a):
             steps = STEPS["hbr-putback"] + steps
         else:
             raise SystemExit("--hbr goes with 4K apply or putback (not apply57). Nothing was sent.")
-    if getattr(a, "hdmi32", False) or getattr(a, "hdmi32_pro", False):
+    if getattr(a, "hdmi32", False) or getattr(a, "hdmi32_pro", False) or getattr(a, "desqueeze_af", False):
         if a.what not in APPLY_SETS + PUTBACK_SETS + ("screen", "screen-putback"):
-            raise SystemExit("--hdmi32 / --hdmi32-pro go with open-gate or screen apply/putback. Nothing was sent.")
+            raise SystemExit("--hdmi32 / --hdmi32-pro / --desqueeze-af go with open-gate or screen apply/putback. Nothing was sent.")
     if getattr(a, "cardspeed", False):
         if a.what in APPLY_SETS:
             steps = steps + STEPS["cardspeed"]
@@ -477,6 +481,11 @@ def plan(a):
             steps = steps + STEPS["hdmi32-pro"]
         elif a.what in PUTBACK_SETS + ("screen-putback",):
             steps = STEPS["hdmi32-pro-putback"] + steps
+    if getattr(a, "desqueeze_af", False):
+        if a.what in APPLY_SETS + ("screen",):
+            steps = steps + STEPS["desqueeze-af"]
+        elif a.what in PUTBACK_SETS + ("screen-putback",):
+            steps = STEPS["desqueeze-af-putback"] + steps
     return steps
 
 
@@ -503,6 +512,7 @@ def main():
     ap.add_argument("--cardspeed", action="store_true", help="with apply, apply57 or their putbacks: also disable or restore full card-speed check (F37/F38; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--hdmi32", action="store_true", help="with apply, apply57, screen or their putbacks: also apply/put back clean 3:2 HDMI & uncropped anamorphic HDMI de-squeeze (M44/M45; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--hdmi32-pro", action="store_true", help="with apply, apply57, screen or their putbacks: also apply/put back HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (Q47/Q48; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--desqueeze-af", action="store_true", help="with apply, apply57, screen or their putbacks: also apply/put back de-squeeze AF & Tracking box bounds fix (A50/A51; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -579,12 +589,12 @@ def main():
         say("  Disjoint from cardspeed400; refuses cleanly if cardspeed400 is already applied. Unknown settings still keep 0x400 block.")
     elif a.what == "cardspeed-putback":
         say("Put back full card-speed check (F38, cardspeed_off_zve10m2_v1) to stock.")
-    elif a.what in ("hdmi32-check", "hdmi32-pro-check"):
+    elif a.what in ("hdmi32-check", "hdmi32-pro-check", "desqueeze-af-check"):
         say("Read-only check of %s in coprocessor RAM: writes nothing." % a.what.replace("-check", ""))
-    elif a.what in ("hdmi32", "hdmi32-pro"):
+    elif a.what in ("hdmi32", "hdmi32-pro", "desqueeze-af"):
         say("%s: volatile coprocessor RAM patch (OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 (ZV-E10 II, 1.02))." % a.what)
         say("  Cold boot (battery out 10s) or putback returns stock.")
-    elif a.what in ("hdmi32-putback", "hdmi32-pro-putback"):
+    elif a.what in ("hdmi32-putback", "hdmi32-pro-putback", "desqueeze-af-putback"):
         say("Put back %s to stock." % a.what.replace("-putback", ""))
     elif not applying:
         say("It has to follow the matching apply of this kit.")
@@ -659,6 +669,9 @@ def main():
             % ("applied" if applying else "put back to stock"))
     if any(k in ("M44", "M45", "Q47", "Q48") for k in steps):
         say("HDMI 3:2 monitoring / Cinema OSD (OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02) %s in coprocessor RAM."
+            % ("applied" if applying else "put back to stock"))
+    if any(k in ("A50", "A51") for k in steps):
+        say("De-squeeze AF & Tracking box bounds fix (desqueeze_af_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02) %s in coprocessor RAM."
             % ("applied" if applying else "put back to stock"))
     if closing:
         if not movie:
