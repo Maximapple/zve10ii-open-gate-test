@@ -1,0 +1,8 @@
+=== Emulation of og_highbitrate_zve10m2_v1 (hbr_zve10m2_v1: libJit_zve10m2_hbr19.so / libJit_zve10m2_hbr20.so) ===
+OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 (ZV-E10 II, 1.02), volatile RAM only.
+PASS A1 profile check: 40 4K Long-GOP profiles (23.98p, 25p, 29.97p; 16x 300M/L6.1 + 24x 200M/L6.0), 160 av-cam.bin data sites (0 code sites), K19 crosscheck 60/60 identical
+PASS B1 (stock): B19 apply (160 sites, 0 libmpr writes), B19 re-apply no-op, B20 putback bit-exact, B20 re-putback no-op
+PASS B1 (with L19 applied): B19 apply (160 sites, 0 libmpr writes), B19 re-apply no-op, B20 putback bit-exact, B20 re-putback no-op
+PASS B2 refusals: K19 (5760x3840) conflict + guard/site 1-bit flips refused with 0 writes
+PASS B3 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact (apply & putback)
+ALL PASS

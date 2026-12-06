@@ -112,9 +112,14 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Higher bitrates 200/300 Mbps for 40 4K Long-GOP profiles (hbr_zve10m2_v1 / og_highbitrate_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02).
+    "B19": ("libJit_zve10m2_hbr19.so", "baf591b9ca7bb2cab737cdb513844a6dfb258a96b04cbea818d153604bde62fe",
+            "apply higher bitrates hbr_zve10m2_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 160 av-cam.bin data sites; OFFLINE-EMULATED ONLY)"),
+    "B20": ("libJit_zve10m2_hbr20.so", "7aca360b304495873f01f581b22f93ac8b271abdb145b625bbe8646e4bf0f6cf",
+            "put back higher bitrates hbr_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
 }
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "B": 4500}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

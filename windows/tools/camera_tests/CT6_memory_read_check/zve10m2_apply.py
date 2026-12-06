@@ -93,7 +93,9 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_zve10m2_v1 / og_highbitrate_zve10m2_v1; OFFLINE-EMULATED ONLY)
+         "hbr": ("B19",), "hbr-putback": ("B20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -244,6 +246,8 @@ def stop_hints(k, f):
         say("L5 (the exact 3:2 window) and W5 (--a6700-window) change the same places: put the other one back first, or cold boot.")
     if k in ("K16", "K19", "J19", "L16", "L19", "N19") and "nothing is written" in text:
         say("The states of apply and apply57 cannot be mixed: put the other one back first, or cold boot.")
+    if k == "B19" and "nothing is written" in text:
+        say("B19 refuses if 5.76K (K19/J19, 5760x3840) or a non-stock bitrate table is already applied: put it back first, or cold boot.")
     if k in ("S17", "U38") and "nothing is written" in text:
         say("If the De-Squeeze menu (--dsq-menu) was applied in this power-on: choose 3:2 in it, then run this put back again with --dsq-menu")
         say("  (the menu's put back U38 goes first). Or cold boot: battery out for 10 seconds.")
@@ -385,7 +389,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "hbr") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -432,6 +436,13 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "hbr", False):
+        if a.what == "apply":
+            steps = steps + STEPS["hbr"]
+        elif a.what == "putback":
+            steps = STEPS["hbr-putback"] + steps
+        else:
+            raise SystemExit("--hbr goes with 4K apply or putback (not apply57). Nothing was sent.")
     return steps
 
 
@@ -454,6 +465,7 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--hbr", action="store_true", help="with 4K apply or putback (not apply57): also apply or put back higher bitrates (B19/B20, 200/300 Mbps 4K Long-GOP; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -515,6 +527,13 @@ def main():
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
+    elif a.what == "hbr":
+        say("Higher bitrates (B19, hbr_zve10m2_v1): 200/300 Mbps for 40 4K Long-GOP profiles (23.98p, 25p, 29.97p).")
+        say("  OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 (ZV-E10 II, 1.02) (ported from hardware-proven ZV-E1 PR #38).")
+        say("  Works standalone on stock firmware or stacked with 3840x2560 open gate (L19/N19). Refuses cleanly if 5.76K (K19) is applied.")
+        say("  Use a fast SD card (V60 / V90) for sustained ~300 Mbps writes.")
+    elif a.what == "hbr-putback":
+        say("Put back higher bitrates (B20, hbr_zve10m2_v1) to stock.")
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -580,6 +599,9 @@ def main():
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+    if any(k in ("B19", "B20") for k in steps):
+        say("Higher bitrates (hbr_zve10m2_v1, 200/300 Mbps 4K Long-GOP; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02) %s."
+            % ("applied — use a V60/V90 SD card" if applying else "put back to stock"))
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)
