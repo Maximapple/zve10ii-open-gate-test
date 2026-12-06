@@ -1,0 +1,11 @@
+#!/bin/bash
+# ZV-E10 II (firmware 1.02): Full card-speed check off in libmpr.so (F37, cardspeed_off_zve10m2_v1).
+# OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 (1.02), volatile RAM only.
+VERSION="0.2"
+printf '\033]0;%s\007' "ZV-E10 II cardspeed apply - kit $VERSION"
+echo "==== ZV-E10 II cardspeed apply, kit $VERSION: zve10m2_apply.py cardspeed; check c9b06323 F37 6ef296c8 ===="
+cd "$(dirname "$0")" || exit 1
+"$PWD/run.sh" apply cardspeed "$@"
+rc=$?
+echo "(ZV-E10 II cardspeed apply, kit $VERSION, finished)"
+exit $rc

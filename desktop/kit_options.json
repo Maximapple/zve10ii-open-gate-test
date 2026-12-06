@@ -41,6 +41,14 @@
    ],
    "default": false,
    "text": "With 4K open-gate apply or putback (not 5.76K): also apply or put back higher bitrates (B19/B20; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02). Use a V60/V90 SD card."
+  },
+  {
+   "name": "Card speed check off",
+   "args": [
+    "--cardspeed"
+   ],
+   "default": false,
+   "text": "With open-gate apply or putback: also disable or restore libmpr.so card-speed class check (F37/F38; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
   }
  ],
  "extra": [
@@ -48,7 +56,8 @@
   "--no-meta",
   "--a6700-window",
   "--dsq-menu",
-  "--hbr"
+  "--hbr",
+  "--cardspeed"
  ],
  "modes": [
   {
@@ -213,6 +222,27 @@
     "hbr-putback"
    ],
    "text": "Put higher bitrates (B20) back to stock."
+  },
+  {
+   "name": "Card speed check off check (read-only)",
+   "args": [
+    "cardspeed-check"
+   ],
+   "text": "Read-only check of card-speed check off (F36, libmpr.so): nothing is written."
+  },
+  {
+   "name": "Card speed check off apply (emulated, not run)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "Disable full card-speed class enforcement in libmpr.so RateCheck::GetMediaTransferRateInh (F37, cardspeed_off_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02). Disjoint from cardspeed400; 0x400 unknown-setting block kept."
+  },
+  {
+   "name": "Card speed check off putback",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put full card-speed check (F38) back to stock."
   }
  ]
 }
