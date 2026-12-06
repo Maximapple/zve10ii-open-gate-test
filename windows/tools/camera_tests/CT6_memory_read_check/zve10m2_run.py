@@ -124,10 +124,24 @@ WRITE_STEPS = {
             "apply cardspeed_off_zve10m2_v1 (disable card-speed inhibit stores 0xee114/0xee1b4 in libmpr.so; OFFLINE-EMULATED ONLY)"),
     "F38": ("libJit_zve10m2_csoff38.so", "13f0b5a748589a1d9bc9efdb0acd8e8bfc9f2055de35a321cd000c8d0156c9e0",
             "put back cardspeed_off_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
+    # Clean 3:2 pillarboxed HDMI & uncropped 3:2 anamorphic HDMI de-squeeze (hdmi32_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02).
+    "M43": ("libJit_zve10m2_hdmi32_43.so", "a0be83dd612effc78a387b831f1c3fd16c6dfc2c90af3d46815734c57599f5cb",
+            "read-only check of hdmi32_zve10m2_v1 (picture_ratio 3:2 HDMI pillarbox + hdmi_desqueeze_ratio 1.3x/1.5x/1.8x/2.0x + 2.0x 4:3 crop bypass; OFFLINE-EMULATED ONLY)"),
+    "M44": ("libJit_zve10m2_hdmi32_44.so", "d1cadb412d77540f5d6ccf3c8eaf5651cbda8ff0f3dbaad4857b1f0df26a0649",
+            "apply hdmi32_zve10m2_v1 (clean 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze; OFFLINE-EMULATED ONLY)"),
+    "M45": ("libJit_zve10m2_hdmi32_45.so", "6be959e609ad6b555693358145ded093e90aa2dd63fe92b28723e3c681852da0",
+            "put back hdmi32_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
+    # HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (hdmi32_pro_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02).
+    "Q46": ("libJit_zve10m2_hdmi32pro_46.so", "72045628118c07e78fc504b3d215f18cca4849f32bb024461ebcdfeb61146616",
+            "read-only check of hdmi32_pro_zve10m2_v1 (VDF & chunk 0x17 3:2 Cinema OSD cave + hooks; OFFLINE-EMULATED ONLY)"),
+    "Q47": ("libJit_zve10m2_hdmi32pro_47.so", "575a9c5aba957ae71f8886430efdb32b87e4566ec80146e27d9765fcf12324a6",
+            "apply hdmi32_pro_zve10m2_v1 (HDMI Cinema OSD 3:2 rect preservation; OFFLINE-EMULATED ONLY)"),
+    "Q48": ("libJit_zve10m2_hdmi32pro_48.so", "4c76d82935cdd841986d371d254befaafdfa5fa2c6ce863e5e2a59a37f4fa217",
+            "put back hdmi32_pro_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
 }
-READ_ONLY_STEPS = ("F36",)
+READ_ONLY_STEPS = ("F36", "M43", "Q46")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "B": 4500, "F": 4600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "B": 4500, "F": 4600, "M": 4700, "Q": 4800}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

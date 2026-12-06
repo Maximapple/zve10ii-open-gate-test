@@ -1,0 +1,436 @@
+{
+ "schema_version": 1,
+ "design": "hdmi32_pro_zve10m2_v1",
+ "build": "zve10m2_102",
+ "kind": "ram_words",
+ "camera": "ZV-E10 II (ZV-E10M2), firmware 1.02",
+ "title": "HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation (volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical ZV-E10 II (1.02); volatile RAM only",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "generated_by": "windows/tools/modding/zve10m2/gen_zve10m2_hdmi32.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "compatible_with": [
+  "ogsq_zve10m2_v1",
+  "ogsqa_zve10m2_v1",
+  "outsz2560_zve10m2_v1",
+  "ogfile2560_hs_s_zve10m2_v1",
+  "ogfile2560_hs_s_zve10m2_v2",
+  "lcdfill_zve10m2_v1",
+  "dsqmenu_zve10m2_v1",
+  "ddxbase_zve10m2_v1",
+  "hdmi32_zve10m2_v1",
+  "desqueeze_af_zve10m2_v1"
+ ],
+ "summary": {
+  "sites": 59,
+  "bytes": 236,
+  "guards": 8,
+  "cave_range": [
+   "0xbc3480",
+   "0xbc3564"
+  ],
+  "cave_bytes": 228,
+  "hook_1_vdf": "0x1e0954",
+  "hook_2_chunk17": "0x68c1d8"
+ },
+ "sites": [
+  {
+   "ram_address": "0xbc3480",
+   "old": "00000000",
+   "new": "8188c288",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x0"
+  },
+  {
+   "ram_address": "0xbc3484",
+   "old": "00000000",
+   "new": "c1b1bab1",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x4"
+  },
+  {
+   "ram_address": "0xbc3488",
+   "old": "00000000",
+   "new": "4b0002eb",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x8"
+  },
+  {
+   "ram_address": "0xbc348c",
+   "old": "00000000",
+   "new": "420c6345",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xc"
+  },
+  {
+   "ram_address": "0xbc3490",
+   "old": "00000000",
+   "new": "12d012d8",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x10"
+  },
+  {
+   "ram_address": "0xbc3494",
+   "old": "00000000",
+   "new": "4af6ab2c",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x14"
+  },
+  {
+   "ram_address": "0xbc3498",
+   "old": "00000000",
+   "new": "caf6aa2c",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x18"
+  },
+  {
+   "ram_address": "0xbc349c",
+   "old": "00000000",
+   "new": "a3fb0cc3",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x1c"
+  },
+  {
+   "ram_address": "0xbc34a0",
+   "old": "00000000",
+   "new": "5b0823f0",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x20"
+  },
+  {
+   "ram_address": "0xbc34a4",
+   "old": "00000000",
+   "new": "0103b2eb",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x24"
+  },
+  {
+   "ram_address": "0xbc34a8",
+   "old": "00000000",
+   "new": "030c4288",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x28"
+  },
+  {
+   "ram_address": "0xbc34ac",
+   "old": "00000000",
+   "new": "02eb5c02",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x2c"
+  },
+  {
+   "ram_address": "0xbc34b0",
+   "old": "00000000",
+   "new": "22f00102",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x30"
+  },
+  {
+   "ram_address": "0xbc34b4",
+   "old": "00000000",
+   "new": "4280c380",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x34"
+  },
+  {
+   "ram_address": "0xbc34b8",
+   "old": "00000000",
+   "new": "70475fea",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x38"
+  },
+  {
+   "ram_address": "0xbc34bc",
+   "old": "00000000",
+   "new": "5c0323f0",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x3c"
+  },
+  {
+   "ram_address": "0xbc34c0",
+   "old": "00000000",
+   "new": "0303b1eb",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x40"
+  },
+  {
+   "ram_address": "0xbc34c4",
+   "old": "00000000",
+   "new": "030c0188",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x44"
+  },
+  {
+   "ram_address": "0xbc34c8",
+   "old": "00000000",
+   "new": "01eb5c01",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x48"
+  },
+  {
+   "ram_address": "0xbc34cc",
+   "old": "00000000",
+   "new": "21f00101",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x4c"
+  },
+  {
+   "ram_address": "0xbc34d0",
+   "old": "00000000",
+   "new": "01808380",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x50"
+  },
+  {
+   "ram_address": "0xbc34d4",
+   "old": "00000000",
+   "new": "704740f2",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x54"
+  },
+  {
+   "ram_address": "0xbc34d8",
+   "old": "00000000",
+   "new": "b270c0f2",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x58"
+  },
+  {
+   "ram_address": "0xbc34dc",
+   "old": "00000000",
+   "new": "1e000078",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x5c"
+  },
+  {
+   "ram_address": "0xbc34e0",
+   "old": "00000000",
+   "new": "032810d0",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x60"
+  },
+  {
+   "ram_address": "0xbc34e4",
+   "old": "00000000",
+   "new": "4af2d030",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x64"
+  },
+  {
+   "ram_address": "0xbc34e8",
+   "old": "00000000",
+   "new": "c0f24510",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x68"
+  },
+  {
+   "ram_address": "0xbc34ec",
+   "old": "00000000",
+   "new": "0088c0f3",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x6c"
+  },
+  {
+   "ram_address": "0xbc34f0",
+   "old": "00000000",
+   "new": "0c00b0f5",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x70"
+  },
+  {
+   "ram_address": "0xbc34f4",
+   "old": "00000000",
+   "new": "036f06d0",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x74"
+  },
+  {
+   "ram_address": "0xbc34f8",
+   "old": "00000000",
+   "new": "20f05000",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x78"
+  },
+  {
+   "ram_address": "0xbc34fc",
+   "old": "00000000",
+   "new": "b0f5086f",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x7c"
+  },
+  {
+   "ram_address": "0xbc3500",
+   "old": "00000000",
+   "new": "01d00020",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x80"
+  },
+  {
+   "ram_address": "0xbc3504",
+   "old": "00000000",
+   "new": "70470120",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x84"
+  },
+  {
+   "ram_address": "0xbc3508",
+   "old": "00000000",
+   "new": "70470fb5",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x88"
+  },
+  {
+   "ram_address": "0xbc350c",
+   "old": "00000000",
+   "new": "50b9fff7",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x8c"
+  },
+  {
+   "ram_address": "0xbc3510",
+   "old": "00000000",
+   "new": "e2ff78b1",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x90"
+  },
+  {
+   "ram_address": "0xbc3514",
+   "old": "00000000",
+   "new": "5846ddf6",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x94"
+  },
+  {
+   "ram_address": "0xbc3518",
+   "old": "00000000",
+   "new": "b7f70128",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x98"
+  },
+  {
+   "ram_address": "0xbc351c",
+   "old": "00000000",
+   "new": "06d017a8",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0x9c"
+  },
+  {
+   "ram_address": "0xbc3520",
+   "old": "00000000",
+   "new": "fff7aeff",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xa0"
+  },
+  {
+   "ram_address": "0xbc3524",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xa4"
+  },
+  {
+   "ram_address": "0xbc3528",
+   "old": "00000000",
+   "new": "1df6769a",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xa8"
+  },
+  {
+   "ram_address": "0xbc352c",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xac"
+  },
+  {
+   "ram_address": "0xbc3530",
+   "old": "00000000",
+   "new": "1df65f9a",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xb0"
+  },
+  {
+   "ram_address": "0xbc3534",
+   "old": "00000000",
+   "new": "bde80f40",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xb4"
+  },
+  {
+   "ram_address": "0xbc3538",
+   "old": "00000000",
+   "new": "1df60e9a",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xb8"
+  },
+  {
+   "ram_address": "0xbc353c",
+   "old": "00000000",
+   "new": "0eb50c98",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xbc"
+  },
+  {
+   "ram_address": "0xbc3540",
+   "old": "00000000",
+   "new": "02280ad1",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xc0"
+  },
+  {
+   "ram_address": "0xbc3544",
+   "old": "00000000",
+   "new": "fff7c7ff",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xc4"
+  },
+  {
+   "ram_address": "0xbc3548",
+   "old": "00000000",
+   "new": "38b12046",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xc8"
+  },
+  {
+   "ram_address": "0xbc354c",
+   "old": "00000000",
+   "new": "ddf69cf7",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xcc"
+  },
+  {
+   "ram_address": "0xbc3550",
+   "old": "00000000",
+   "new": "012802d0",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xd0"
+  },
+  {
+   "ram_address": "0xbc3554",
+   "old": "00000000",
+   "new": "0098fff7",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xd4"
+  },
+  {
+   "ram_address": "0xbc3558",
+   "old": "00000000",
+   "new": "93ffbde8",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xd8"
+  },
+  {
+   "ram_address": "0xbc355c",
+   "old": "00000000",
+   "new": "0e402046",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xdc"
+  },
+  {
+   "ram_address": "0xbc3560",
+   "old": "00000000",
+   "new": "104700bf",
+   "note": "hdmi32_pro_zve10m2_v1 cave word +0xe0"
+  },
+  {
+   "ram_address": "0x68c1d8",
+   "old": "20469047",
+   "new": "37f1b0f1",
+   "note": "Hook 2 chunk 0x17: preserve 3:2 HDMI OSD rect when panel_aspect==2 & !dsq"
+  },
+  {
+   "ram_address": "0x1e0954",
+   "old": "00285fd1",
+   "new": "e2f1d99d",
+   "note": "Hook 1 VDF HDMI OSD: preserve 3:2 rect when !dsq, else allow de-squeeze"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xbc3470",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero guard immediately before pro cave"
+  },
+  {
+   "ram_address": "0xbc3564",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero guard immediately after pro cave (disjoint from desqueeze_af & ddxbase)"
+  },
+  {
+   "ram_address": "0x1e0944",
+   "bytes": "0201c0f095f4b9f1040f63d1bdf84000",
+   "note": "VDF HDMI OSD cmp sb,#4 & ldrh [sp,#0x40] before 0x1e0954 hook"
+  },
+  {
+   "ram_address": "0x1e0958",
+   "bytes": "0baa5946abf0bbf4012846d1bdf84c00",
+   "note": "VDF HDMI OSD ratio lookup after 0x1e0954 hook"
+  },
+  {
+   "ram_address": "0x68c070",
+   "bytes": "08952068d0f850142046884701462846",
+   "note": "chunk 0x17 panel_aspect store [sp, #0x20] + vtable+0x450"
+  },
+  {
+   "ram_address": "0x68c1c8",
+   "bytes": "01300840adf840002068d0f88c2410a9",
+   "note": "chunk 0x17 osd even-align before 0x68c1d8 hook"
+  },
+  {
+   "ram_address": "0x68c1dc",
+   "bytes": "bdf83460bdf84050bdf84690bdf836a0",
+   "note": "chunk 0x17 post-call register loads after 0x68c1d8 hook"
+  },
+  {
+   "ram_address": "0x6a1488",
+   "bytes": "b0b502af82b005462868d0f880162846",
+   "note": "is_desqueeze_enabled entry called by pro cave"
+  }
+ ]
+}

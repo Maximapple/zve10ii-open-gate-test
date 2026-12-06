@@ -97,7 +97,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_zve10m2_v1 / og_highbitrate_zve10m2_v1; OFFLINE-EMULATED ONLY)
          "hbr": ("B19",), "hbr-putback": ("B20",),
          # Full card-speed check off (cardspeed_off_zve10m2_v1; OFFLINE-EMULATED ONLY)
-         "cardspeed-check": ("F36",), "cardspeed": ("F37",), "cardspeed-putback": ("F38",)}
+         "cardspeed-check": ("F36",), "cardspeed": ("F37",), "cardspeed-putback": ("F38",),
+         # Clean 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze (hdmi32_zve10m2_v1; OFFLINE-EMULATED ONLY)
+         "hdmi32-check": ("M43",), "hdmi32": ("M44",), "hdmi32-putback": ("M45",),
+         # HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (hdmi32_pro_zve10m2_v1; OFFLINE-EMULATED ONLY)
+         "hdmi32-pro-check": ("Q46",), "hdmi32-pro": ("Q47",), "hdmi32-pro-putback": ("Q48",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -259,6 +263,10 @@ def stop_hints(k, f):
         say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
     if k in ("P16", "P17") and "nothing is written" in text:
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
+    if k in ("M44", "M45") and "nothing is written" in text:
+        say("M44 / M45 expect cpapp-b.bin picture_ratio / hdmi_desqueeze_ratio / 2.0x crop sites and cave guards to match stock or hdmi32_zve10m2_v1: cold boot in Still mode.")
+    if k in ("Q47", "Q48") and "nothing is written" in text:
+        say("Q47 / Q48 expect cpapp-b.bin VDF / chunk 0x17 sites and cave 0x00bc3480.. to match stock or hdmi32_pro_zve10m2_v1: cold boot in Still mode.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -375,7 +383,7 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0 and what in ("cardspeed-check",):
+        if written == 0 and what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check"):
             say("The read-only check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % what)
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
@@ -395,7 +403,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "hbr", "cardspeed") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -449,6 +457,9 @@ def plan(a):
             steps = STEPS["hbr-putback"] + steps
         else:
             raise SystemExit("--hbr goes with 4K apply or putback (not apply57). Nothing was sent.")
+    if getattr(a, "hdmi32", False) or getattr(a, "hdmi32_pro", False):
+        if a.what not in APPLY_SETS + PUTBACK_SETS + ("screen", "screen-putback"):
+            raise SystemExit("--hdmi32 / --hdmi32-pro go with open-gate or screen apply/putback. Nothing was sent.")
     if getattr(a, "cardspeed", False):
         if a.what in APPLY_SETS:
             steps = steps + STEPS["cardspeed"]
@@ -456,6 +467,16 @@ def plan(a):
             steps = STEPS["cardspeed-putback"] + steps
         else:
             raise SystemExit("--cardspeed goes with apply, apply57 or their putbacks. Nothing was sent.")
+    if getattr(a, "hdmi32", False):
+        if a.what in APPLY_SETS + ("screen",):
+            steps = steps + STEPS["hdmi32"]
+        elif a.what in PUTBACK_SETS + ("screen-putback",):
+            steps = STEPS["hdmi32-putback"] + steps
+    if getattr(a, "hdmi32_pro", False):
+        if a.what in APPLY_SETS + ("screen",):
+            steps = steps + STEPS["hdmi32-pro"]
+        elif a.what in PUTBACK_SETS + ("screen-putback",):
+            steps = STEPS["hdmi32-pro-putback"] + steps
     return steps
 
 
@@ -480,6 +501,8 @@ def main():
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
     ap.add_argument("--hbr", action="store_true", help="with 4K apply or putback (not apply57): also apply or put back higher bitrates (B19/B20, 200/300 Mbps 4K Long-GOP; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--cardspeed", action="store_true", help="with apply, apply57 or their putbacks: also disable or restore full card-speed check (F37/F38; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hdmi32", action="store_true", help="with apply, apply57, screen or their putbacks: also apply/put back clean 3:2 HDMI & uncropped anamorphic HDMI de-squeeze (M44/M45; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="with apply, apply57, screen or their putbacks: also apply/put back HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation (Q47/Q48; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -556,6 +579,13 @@ def main():
         say("  Disjoint from cardspeed400; refuses cleanly if cardspeed400 is already applied. Unknown settings still keep 0x400 block.")
     elif a.what == "cardspeed-putback":
         say("Put back full card-speed check (F38, cardspeed_off_zve10m2_v1) to stock.")
+    elif a.what in ("hdmi32-check", "hdmi32-pro-check"):
+        say("Read-only check of %s in coprocessor RAM: writes nothing." % a.what.replace("-check", ""))
+    elif a.what in ("hdmi32", "hdmi32-pro"):
+        say("%s: volatile coprocessor RAM patch (OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 (ZV-E10 II, 1.02))." % a.what)
+        say("  Cold boot (battery out 10s) or putback returns stock.")
+    elif a.what in ("hdmi32-putback", "hdmi32-pro-putback"):
+        say("Put back %s to stock." % a.what.replace("-putback", ""))
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -626,6 +656,9 @@ def main():
             % ("applied — use a V60/V90 SD card" if applying else "put back to stock"))
     if any(k in ("F37", "F38") for k in steps):
         say("Full card-speed check off (cardspeed_off_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02) %s."
+            % ("applied" if applying else "put back to stock"))
+    if any(k in ("M44", "M45", "Q47", "Q48") for k in steps):
+        say("HDMI 3:2 monitoring / Cinema OSD (OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02) %s in coprocessor RAM."
             % ("applied" if applying else "put back to stock"))
     if closing:
         if not movie:

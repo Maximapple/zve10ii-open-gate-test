@@ -49,6 +49,22 @@
    ],
    "default": false,
    "text": "With open-gate apply or putback: also disable or restore libmpr.so card-speed class check (F37/F38; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "Clean 3:2 HDMI & uncropped de-squeeze",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also apply or put back clean 3:2 pillarboxed HDMI & uncropped anamorphic HDMI de-squeeze (M44/M45; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "HDMI Cinema OSD (3:2 OSD rect)",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "With open-gate or screen apply/putback: also preserve 3:2 Cinema OSD bounds on VDF & chunk 0x17 HDMI output (Q47/Q48; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
   }
  ],
  "extra": [
@@ -57,7 +73,9 @@
   "--a6700-window",
   "--dsq-menu",
   "--hbr",
-  "--cardspeed"
+  "--cardspeed",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {
@@ -243,6 +261,34 @@
     "cardspeed-putback"
    ],
    "text": "Put full card-speed check (F38) back to stock."
+  },
+  {
+   "name": "HDMI 3:2 clean output apply (emulated, not run)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "Clean 3:2 pillarboxed HDMI & uncropped 3:2 anamorphic HDMI de-squeeze in cpapp RAM (M44, hdmi32_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "HDMI 3:2 clean output putback",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put clean 3:2 HDMI output (M45) back to stock."
+  },
+  {
+   "name": "HDMI Cinema OSD apply (emulated, not run)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "Preserve 3:2 Cinema OSD bounds on HDMI VDF & chunk 0x17 output (Q47, hdmi32_pro_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10M2 1.02)."
+  },
+  {
+   "name": "HDMI Cinema OSD putback",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put HDMI Cinema OSD (Q48) back to stock."
   }
  ]
 }
