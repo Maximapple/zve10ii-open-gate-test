@@ -95,9 +95,17 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
-         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",)}
+         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
+         # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "cineei": ("E37", "D37", "I37"), "cineei-putback": ("I38", "D38", "E38"), "cineei-check": ("E36", "D36", "I36")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
+CINEEI_STATES = ("cineei", "cineei-putback", "cineei-check")
+CINEEI_NOTES = [
+    "Cine EI / Cine EI Quick / Base ISO (800/2500) / Exposure Index + Select/Embed LUT in appFw.so RAM (cineei2 + ceiiso + bkclamp3).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
+    "Backup_write PLT clamp (bkclamp3 + bk4_clamp) keeps flash Backup.bin <= 1 (Flexible ISO) so battery pull never wedges the camera.",
+]
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
@@ -377,8 +385,8 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0 and what == "shutterangle3-check":
-            say("The Shutter Angle 3 check (C36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+        if written == 0 and what in ("shutterangle3-check", "cineei-check"):
+            say("Check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % (", ".join(STEPS[what]),))
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
@@ -449,7 +457,7 @@ def plan(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("what", nargs="?", default="apply", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with an apply or putback: without the screen step")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, and the whole run as ONE simulated session; nothing is sent")
@@ -466,7 +474,13 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--cineei-only", action="store_true", help="apply (or with --putback, put back) the Cine EI bundle only (cineei2 + ceiiso + bkclamp3)")
+    ap.add_argument("--putback", action="store_true", help="with --cineei-only: put back the Cine EI bundle (bkclamp3 -> ceiiso -> cineei2)")
     a = ap.parse_args()
+    if a.cineei_only:
+        a.what = "cineei-putback" if a.putback else "cineei"
+    elif a.putback:
+        raise SystemExit("--putback goes with --cineei-only (or pass putback / cineei-putback positionally). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = plan(a)
@@ -517,12 +531,15 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    if a.what == "shutterangle3-check":
-        say("This only READS: C36 reports what the shutterangle3_zve10m2_v1 guards and 173 sites in appFw.so hold now. Nothing is written.")
+    if a.what in ("shutterangle3-check", "cineei-check"):
+        say("This only READS: %s checks guards and sites in appFw.so. Nothing is written." % (", ".join(steps),))
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
         if a.what in SHUTTER3_STATES:
             for line in SHUTTER3_NOTES:
+                say("  " + line)
+        elif a.what in CINEEI_STATES:
+            for line in CINEEI_NOTES:
                 say("  " + line)
         else:
             say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
@@ -536,7 +553,9 @@ def main():
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
     elif a.what == "shutterangle3-putback":
         say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
-    elif not applying and a.what not in SHUTTER3_STATES:
+    elif a.what == "cineei-putback":
+        say("Puts back the Cine EI bundle (I38 -> D38 -> E38): clamps live Log Shooting <= 1 first, restores Backup_write, GL class-map slot, hooks, cells, counters, Base ISO High, predicate, and UI.")
+    elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")
@@ -555,7 +574,7 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to %s: " % ("run the read-only check" if a.what == "shutterangle3-check" else "write to the camera's memory")).strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in ("shutterangle3-check", "cineei-check") else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)

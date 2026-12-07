@@ -119,10 +119,29 @@ WRITE_STEPS = {
             "apply True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: 19 angles, centered dual-plane OSD, FPS/S&Q sync, C1 toggle)"),
     "C38": ("libJit_zve10m2_sa38.so", "f6f21dc14ef40ae2310a5353c4884c921ccae7c8bb20c224fc7b7a680e109b8f",
             "put back True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: remove 14 hooks and zero RX cave)"),
+    # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    "E36": ("libJit_zve10m2_cineei2_36.so", "2337dd62e27a6b6389d5d0655f0dba14360120d715e23ec27d96cb71beab8e68",
+            "read-only check for cineei2_zve10m2_v1 in appFw.so (menu, SUP[0x561], HAITA, hooks, Base ISO High)"),
+    "E37": ("libJit_zve10m2_cineei2_37.so", "35d9110415643a3d5d05c43ae30b3562689b25512e8f7ce384039415eb54e196",
+            "apply Cine EI / Base ISO 800/2500 / EI (cineei2_zve10m2_v1)"),
+    "E38": ("libJit_zve10m2_cineei2_38.so", "91a38e15b103b06939e403fc8f0b6b212052bc312ed0c6d60cd2ca6a916b765e",
+            "put back cineei2_zve10m2_v1 (clamp live Log Shooting <= 1 first, selective undo)"),
+    "D36": ("libJit_zve10m2_ceiiso_36.so", "5b044893e490603d97c084c5d43000b9b4e246c76978ebbc6a0502c241bf5a23",
+            "read-only check for ceiiso_zve10m2_v1 (GL class-map Base-ISO rule slot 0x054e4b38)"),
+    "D37": ("libJit_zve10m2_ceiiso_37.so", "5c45d0ce2def8a504241c51f5aec2772e80054ddcfa30af4697ad6c4e82011bc",
+            "apply ceiiso_zve10m2_v1 (populate GL Base-ISO rule slot from LAX 800/2500)"),
+    "D38": ("libJit_zve10m2_ceiiso_38.so", "9bf06276f88ab5e3cc8de9c0f0ff1d6090229c88f0213894e062d6701aa1a451",
+            "put back ceiiso_zve10m2_v1 (clear GL class-map slot 0x054e4b38)"),
+    "I36": ("libJit_zve10m2_bkclamp3_36.so", "6449a190ff985268a5e265adcf4ea1795a94431f97c7dcb09121f96f3b968766",
+            "read-only check for bkclamp3_zve10m2_v1 (Backup_write@PLT clamp)"),
+    "I37": ("libJit_zve10m2_bkclamp3_37.so", "315663fe666a01cefa9beddc4003d992f5d2d5a46b3f36e268dac829b3d8bd47",
+            "apply bkclamp3_zve10m2_v1 (clamp Backup_write Log Shooting payload > 1 -> 1)"),
+    "I38": ("libJit_zve10m2_bkclamp3_38.so", "d12c49c42382e0dce65f9ef4c2a72886b721ac11cb50aeff01c1455ed4a20e38",
+            "put back bkclamp3_zve10m2_v1 (restore Backup_write@PLT[0] and zero cave)"),
 }
-READ_ONLY_STEPS = ("C36",)
+READ_ONLY_STEPS = ("C36", "E36", "D36", "I36")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "E": 5100, "D": 5200, "I": 5300}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

@@ -1,0 +1,135 @@
+{
+ "design": "bkclamp3_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II (ZV-E10M2), firmware 1.02",
+ "title": "Backup-only clamp, third generation (OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE): clamps saved Log Shooting payload 2/3 -> 1 in Backup_write for the two known callers without touching caller buffer or live RAM",
+ "source": "own design ported from zve1/pr50-cineei bkclamp3_zv_v1 & a6700 bkclamp3_a6700_v1",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "hooks": [
+  "0x16109b0"
+ ],
+ "window": [
+  "0x1602120",
+  "0x16021b0"
+ ],
+ "ram": [
+  "0xb7b9d20",
+  "0xb7b9d30"
+ ],
+ "bkids": [
+  "0x2cf1022"
+ ],
+ "callers": {
+  "worker_ret": "0x2ce2380",
+  "thread_ret": "0x31b49bc",
+  "thread_call": "0x31b49b8",
+  "wrapper": "0x31b49f8"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602120",
+   "va": "0x1602120",
+   "old": "d068cd04000000000101000031020000",
+   "new": "4f048252ef59a0722e000f4bdf050071",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602130",
+   "va": "0x1602130",
+   "old": "0000000000000000a06acd0400000000",
+   "new": "c2030054a20300b44e004039ce090051",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602140",
+   "va": "0x1602140",
+   "old": "01010000310200000000000000000000",
+   "new": "df090071220300540f00001011298452",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602150",
+   "va": "0x1602150",
+   "old": "706ccd04000000000101000031020000",
+   "new": "112ca072ef0111cbce030fcb11708452",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602160",
+   "va": "0x1602160",
+   "old": "0000000000000000406ecd0400000000",
+   "new": "d159a072df0111eb0001005491378952",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602170",
+   "va": "0x1602170",
+   "old": "01010000310200000000000000000000",
+   "new": "7163a072df0111eb81010054b00d05f0",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602180",
+   "va": "0x1602180",
+   "old": "1070cd04000000000101000031020000",
+   "new": "10a2349103000014b00d05f010823491",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x1602190",
+   "va": "0x1602190",
+   "old": "0000000000000000e871cd0400000000",
+   "new": "4e0040f9cefd48d3cedd78d3ce0140b2",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-cave",
+   "file_off": "0x16021a0",
+   "va": "0x16021a0",
+   "old": "01010000310200000000000000000000",
+   "new": "0e0200f9e20310aad0d701b0023a0014",
+   "code": true,
+   "note": "bkclamp3 cave chunk (.rela.dyn ABS64 tail)"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "S-hook",
+   "file_off": "0x16109b0",
+   "va": "0x16109b0",
+   "old": "50d701f0",
+   "new": "dcc5ff17",
+   "code": true,
+   "note": "Backup_write@PLT[0] -> bkclamp3 cave"
+  }
+ ],
+ "not_checked": [
+  "on physical ZV-E10 II hardware (OFFLINE-EMULATED ONLY)"
+ ]
+}

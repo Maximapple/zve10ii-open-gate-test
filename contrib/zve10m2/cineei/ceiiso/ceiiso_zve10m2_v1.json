@@ -1,0 +1,66 @@
+{
+  "design": "ceiiso_zve10m2_v1",
+  "build": "zve10m2_102",
+  "title": "Cine EI Base-ISO rule in appFw.so .data: populate GL (ZV-E10 II) class map slot 0x54e4b38 from LAX (800/2500) slot 0x54e4b28",
+  "generated_by": "contrib/zve10m2/cineei/ceiiso/gen_ceiiso_zve10m2.py",
+  "artifact_sha256": {
+    "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+  },
+  "rule_object": "0x4704cd8",
+  "table_va": "0x54e4b20",
+  "src_va": "0x54e4b28",
+  "src_reloc_addend": "0x4750718",
+  "dst_va": "0x54e4b38",
+  "guards": [
+    {
+      "va": "0x54e4b20",
+      "kind": 0,
+      "val": "0x0"
+    },
+    {
+      "va": "0x54e4b28",
+      "kind": 1,
+      "val": "0x4750718"
+    },
+    {
+      "va": "0x54e4b30",
+      "kind": 1,
+      "val": "0x47581a8"
+    },
+    {
+      "va": "0x54e4b40",
+      "kind": 0,
+      "val": "0x0"
+    },
+    {
+      "va": "0x54e4b48",
+      "kind": 0,
+      "val": "0x0"
+    },
+    {
+      "va": "0x54e4ba8",
+      "kind": 0,
+      "val": "0x0"
+    },
+    {
+      "va": "0x4704cd8",
+      "kind": 1,
+      "val": "0x54e4b20"
+    },
+    {
+      "va": "0x4704ce0",
+      "kind": 0,
+      "val": "0x6a00000328"
+    }
+  ],
+  "patches": [
+    {
+      "binary": "appFw.so",
+      "va": "0x54e4b38",
+      "old": "0x0",
+      "new": "live *(lo + 0x54e4b28) = lo + 0x4750718",
+      "code": false
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE"
+}
