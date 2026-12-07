@@ -1,0 +1,431 @@
+{
+ "design": "ftpinhibit4_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II, firmware 1.02",
+ "title": "FTP class-5 inhibit clear (41 pure FTP / server / secure-protocol counters in appFw.so .bss; Wi-Fi Connect must be On)",
+ "library": "appFw.so",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "counters_base": "0x9f33c00",
+ "excluded": {
+  "22802": "VAL_save_load_settings_operation_destination_SAVE_LOAD_SETTINGS_OPERATION_DESTINATION_MEDIA: cnt=0 in class_list_function; held only by kind-5 PRM_media_mount_state_slot1 (635)."
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35bf8",
+   "id": 2046,
+   "name": "PRM_setting_ftp_connect_method",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35bfc",
+   "id": 2047,
+   "name": "PRM_setting_set_server",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c00",
+   "id": 2048,
+   "name": "PRM_setting_auto_ftp_transfer",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c0c",
+   "id": 2051,
+   "name": "PRM_setting_jpeg_jpeg_transfer_img",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c10",
+   "id": 2052,
+   "name": "PRM_setting_heif_heif_transfer_img",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c14",
+   "id": 2053,
+   "name": "PRM_setting_transfer_target",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c18",
+   "id": 2054,
+   "name": "PRM_setting_auto_protect_with_ftptransfer",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c1c",
+   "id": 2055,
+   "name": "PRM_setting_ftp_power_save",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c28",
+   "id": 2058,
+   "name": "PRM_setting_ftp_function",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f35c2c",
+   "id": 2059,
+   "name": "PRM_setting_auto_ftp_transfer_target_still",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46564",
+   "id": 19033,
+   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_WIRED_LAN",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46568",
+   "id": 19034,
+   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_ETHER",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f4656c",
+   "id": 19035,
+   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_TETHERING",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46570",
+   "id": 19036,
+   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_WIFI",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46578",
+   "id": 19038,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_1",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f4657c",
+   "id": 19039,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_2",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46580",
+   "id": 19040,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_3",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46584",
+   "id": 19041,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_4",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46588",
+   "id": 19042,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_5",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f4658c",
+   "id": 19043,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_6",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46590",
+   "id": 19044,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_7",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46594",
+   "id": 19045,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_8",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46598",
+   "id": 19046,
+   "name": "VAL_setting_set_server_SET_SERVER_SERVER_9",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465a0",
+   "id": 19048,
+   "name": "VAL_setting_auto_ftp_transfer_AUTO_FTP_TRANSFER_ON",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465a4",
+   "id": 19049,
+   "name": "VAL_setting_auto_ftp_transfer_AUTO_FTP_TRANSFER_OFF",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465c4",
+   "id": 19057,
+   "name": "VAL_setting_jpeg_jpeg_transfer_img_JPEG_JPEG_TRANSFER_IMG_LARGE_SIZE",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465c8",
+   "id": 19058,
+   "name": "VAL_setting_jpeg_jpeg_transfer_img_JPEG_JPEG_TRANSFER_IMG_SMALL_SIZE",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465d0",
+   "id": 19060,
+   "name": "VAL_setting_heif_heif_transfer_img_HEIF_HEIF_TRANSFER_IMG_LARGE_SIZE",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465d4",
+   "id": 19061,
+   "name": "VAL_setting_heif_heif_transfer_img_HEIF_HEIF_TRANSFER_IMG_SMALL_SIZE",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465dc",
+   "id": 19063,
+   "name": "VAL_setting_transfer_target_TRANSFER_TARGET_PROXY_ONLY",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465e0",
+   "id": 19064,
+   "name": "VAL_setting_transfer_target_TRANSFER_TARGET_ORIGINAL_ONLY",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465e4",
+   "id": 19065,
+   "name": "VAL_setting_transfer_target_TRANSFER_TARGET_PROXY_ORIGINAL",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465ec",
+   "id": 19067,
+   "name": "VAL_setting_auto_protect_with_ftptransfer_AUTO_PROTECT_WITH_FTPTRANSFER_ON",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465f0",
+   "id": 19068,
+   "name": "VAL_setting_auto_protect_with_ftptransfer_AUTO_PROTECT_WITH_FTPTRANSFER_OFF",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465f8",
+   "id": 19070,
+   "name": "VAL_setting_ftp_power_save_FTP_POWER_SAVE_ON",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f465fc",
+   "id": 19071,
+   "name": "VAL_setting_ftp_power_save_FTP_POWER_SAVE_OFF",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46620",
+   "id": 19080,
+   "name": "VAL_setting_ftp_function_FTP_FUNCTION_ON",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46624",
+   "id": 19081,
+   "name": "VAL_setting_ftp_function_FTP_FUNCTION_OFF",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f4662c",
+   "id": 19083,
+   "name": "VAL_setting_auto_ftp_transfer_target_still_AUTO_FTP_TRANSFER_TARGET_STILL_ALL",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f46630",
+   "id": 19084,
+   "name": "VAL_setting_auto_ftp_transfer_target_still_AUTO_FTP_TRANSFER_TARGET_STILL_PROTECT_ONLY",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "bss",
+   "va": "0x9f48720",
+   "id": 21192,
+   "name": "VAL_setting_set_server_secure_protocol_SET_SERVER_SECURE_PROTOCOL_ON",
+   "old": "01000000",
+   "new": "00000000",
+   "code": false
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

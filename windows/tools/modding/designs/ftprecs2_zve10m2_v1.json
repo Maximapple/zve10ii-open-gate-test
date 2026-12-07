@@ -1,0 +1,313 @@
+{
+ "design": "ftprecs2_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II, firmware 1.02",
+ "title": "ZV-E10 II 1.02: class-column flag of column 3 for leaf 0x4fa3688 (recs), copied from column 15 (29 words)",
+ "library": "appFw.so",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "class_column": {
+  "column": 3,
+  "copied_from_column": 15,
+  "leaf_descriptor": "0x4fa3688",
+  "mode": "recs"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2132",
+   "va": "0x4fe2132",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd21e2",
+   "va": "0x4fe21e2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2292",
+   "va": "0x4fe2292",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2342",
+   "va": "0x4fe2342",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd23f2",
+   "va": "0x4fe23f2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 4"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd24a2",
+   "va": "0x4fe24a2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 5"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2552",
+   "va": "0x4fe2552",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 6"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2602",
+   "va": "0x4fe2602",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 7"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd26b2",
+   "va": "0x4fe26b2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fab940 record 8"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fc8b9a",
+   "va": "0x4fd8b9a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fc1c10 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fc8c4a",
+   "va": "0x4fd8c4a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fc1c10 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd1fd2",
+   "va": "0x4fe1fd2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fd5338 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fd2082",
+   "va": "0x4fe2082",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fd5338 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe4292",
+   "va": "0x4ff4292",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fe3700 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe4342",
+   "va": "0x4ff4342",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fe3700 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe8ca2",
+   "va": "0x4ff8ca2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecc30 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe8d52",
+   "va": "0x4ff8d52",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecc30 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe8eb2",
+   "va": "0x4ff8eb2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecc30 record 4"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500700a",
+   "va": "0x501700a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4feccf0 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x50070ba",
+   "va": "0x50170ba",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4feccf0 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500716a",
+   "va": "0x501716a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4feccf0 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500193a",
+   "va": "0x501193a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffba50 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x50019ea",
+   "va": "0x50119ea",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffba50 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x5001a9a",
+   "va": "0x5011a9a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffba50 record 2"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fdbca2",
+   "va": "0x4febca2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x500f0e8 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fdbd52",
+   "va": "0x4febd52",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x500f0e8 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500172a",
+   "va": "0x501172a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x502b058 record 0"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x50017da",
+   "va": "0x50117da",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x502b058 record 1"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500188a",
+   "va": "0x501188a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x502b058 record 2"
+  }
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

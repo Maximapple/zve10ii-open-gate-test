@@ -1,0 +1,284 @@
+{
+ "design": "ftpsub_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II, firmware 1.02",
+ "title": "FTP Save/Load settings sub-page (0x04fae830, pid 0x6c8): copy col-15 enablement to col-3 (25 words)",
+ "library": "appFw.so",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "class_column": {
+  "column": 3,
+  "copied_from_column": 15,
+  "descriptor": "0x4fae830"
+ },
+ "patches": [
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4f9e870",
+   "va": "0x4fae870",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "descriptor 0x4fae830 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4f9bbb2",
+   "va": "0x4fabbb2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fabb80 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fdcf62",
+   "va": "0x4fecf62",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecf30 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500259a",
+   "va": "0x501259a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecf30 record 0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x50027aa",
+   "va": "0x50127aa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecf30 record 3 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x500285a",
+   "va": "0x501285a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecf30 record 4 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4f8a6fa",
+   "va": "0x4f9a6fa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4f9a6c8 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fff59a",
+   "va": "0x500f59a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x500f568 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x501479a",
+   "va": "0x502479a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x5024768 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff78fa",
+   "va": "0x50078fa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x5024768 record 0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff79aa",
+   "va": "0x50079aa",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x5024768 record 1 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff7a5a",
+   "va": "0x5007a5a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x5024768 record 2 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4febe42",
+   "va": "0x4ffbe42",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffbe10 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff075a",
+   "va": "0x500075a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffbe10 record 0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff080a",
+   "va": "0x500080a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4ffbe10 record 1 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fdd0e2",
+   "va": "0x4fed0e2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fed0b0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe9d22",
+   "va": "0x4ff9d22",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fed0b0 record 0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe9dd2",
+   "va": "0x4ff9dd2",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fed0b0 record 1 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe9e82",
+   "va": "0x4ff9e82",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fed0b0 record 2 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fe9f32",
+   "va": "0x4ff9f32",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fed0b0 record 3 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4fdd022",
+   "va": "0x4fed022",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecff0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff763a",
+   "va": "0x500763a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecff0 record 0 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff76ea",
+   "va": "0x50076ea",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecff0 record 1 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff779a",
+   "va": "0x500779a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecff0 record 2 word column 3"
+  },
+  {
+   "binary": "appFw.so",
+   "kind": "data",
+   "file_off": "0x4ff784a",
+   "va": "0x500784a",
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "object 0x4fecff0 record 3 word column 3"
+  }
+ ],
+ "skipped": [
+  "0x4fabb80 rec 0",
+  "0x4fabb80 rec 1",
+  "0x4fecf30 rec 1",
+  "0x4fecf30 rec 2",
+  "0x502b898",
+  "0x50246a8",
+  "0x500f628",
+  "0x5024828",
+  "0x5004bd8",
+  "0x5004b18"
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

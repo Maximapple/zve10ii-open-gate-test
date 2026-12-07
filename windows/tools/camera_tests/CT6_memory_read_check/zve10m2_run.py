@@ -138,10 +138,37 @@ WRITE_STEPS = {
             "apply bkclamp3_zve10m2_v1 (clamp Backup_write Log Shooting payload > 1 -> 1)"),
     "I38": ("libJit_zve10m2_bkclamp3_38.so", "d12c49c42382e0dce65f9ef4c2a72886b721ac11cb50aeff01c1455ed4a20e38",
             "put back bkclamp3_zve10m2_v1 (restore Backup_write@PLT[0] and zero cave)"),
+    # Wi-Fi FTP Transfer UI v2 stack (ftpbkclamp + ftpinhibit4 + ftpbytes + ftpsub + ftp2; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    "T36": ("libJit_zve10m2_ftpbkclamp_36.so", "2a267050f8cd925a4742df69fa7305eb3ef82fdc1b12aaed84cf76982494e305",
+            "read-only check for ftpbkclamp_zve10m2_v1 (Backup_write FTP clamp)"),
+    "T37": ("libJit_zve10m2_ftpbkclamp_37.so", "a2f5e5bc49b518f90c91523564db4389544e3669d8a048f22a32fdba28551974",
+            "apply ftpbkclamp_zve10m2_v1 (clamp Backup_write FTP_FUNCTION/AUTO_FTP_TRANSFER 0x00 -> 0x01 OFF)"),
+    "T38": ("libJit_zve10m2_ftpbkclamp_38.so", "8f8e535df45040fca2b12c910d42ede0f5c7d3ee2e028b1b7cb77712c7afc21c",
+            "put back ftpbkclamp_zve10m2_v1 (remove Backup_write FTP hooks and zero cave)"),
+    "O19": ("libJit_zve10m2_ftpinhibit4_19.so", "8d54fc3f667ac7220e7c06113c85d71b24a1ce6a4f177259194e42ecc18fae9f",
+            "apply ftpinhibit4_zve10m2_v1 (clear class-5 startup hold on 41 pure FTP/server counters; requires Wi-Fi Connect ON)"),
+    "O20": ("libJit_zve10m2_ftpinhibit4_20.so", "c084d6c24a2c97e0ee13c272c933305ed2dda30a2824350e6e8382b7cab9a4b7",
+            "put back ftpinhibit4_zve10m2_v1 (restore 41 FTP/server startup holds)"),
+    "X19": ("libJit_zve10m2_ftpbytes_19.so", "3ca86250fa71c91d5cc0ffed032f8eaa030344d67bb6ae676eb50ea2020c6a18",
+            "apply ftpbytes_zve10m2_v1 (clear 37 FTP page AppData inhibit bytes in .bss)"),
+    "X20": ("libJit_zve10m2_ftpbytes_20.so", "f857e7989dac4e1afdaf255c48988fd7df2b430ddd2c171da8169e0d370621ca",
+            "put back ftpbytes_zve10m2_v1 (restore 37 FTP page AppData inhibit bytes)"),
+    "T19": ("libJit_zve10m2_ftpsub_19.so", "6a5a76e63c1446e1048bb23742495e5b895a93fd30ab2201ca0b3ed136733018",
+            "apply ftpsub_zve10m2_v1 (enable col 3 from col 15 on SAVELOAD_PAGE 0x04fae830, 25 words)"),
+    "T20": ("libJit_zve10m2_ftpsub_20.so", "6a2ff358efe42d5eb660a0ad80699da790ed2a2d2e2391d08522c790191a6cfb",
+            "put back ftpsub_zve10m2_v1 (restore SAVELOAD_PAGE col 3 words to 0)"),
+    "O21": ("libJit_zve10m2_ftpcols2_21.so", "2f14f85bbab30d2a3f48f1d856cbd4f3c4d340df53c767b29c98c5551a8779f5",
+            "apply ftpcols2_zve10m2_v1 (enable col 3 from col 15 on FTP_PAGE 0x04fa3688 and 14 items, 15 words)"),
+    "O22": ("libJit_zve10m2_ftpcols2_22.so", "3f7933e25ec727831ff805087ece80c1e244a56ff77c868361a6536bd0d7c938",
+            "put back ftpcols2_zve10m2_v1 (restore FTP_PAGE and item col 3 words to 0)"),
+    "X21": ("libJit_zve10m2_ftprecs2_21.so", "a1c9abf6fb627af13fea2ba4f65f4355471acaf78df61af5d24d49705aed9323",
+            "apply ftprecs2_zve10m2_v1 (enable col 3 from col 15 on FTP_PAGE 29 choice records)"),
+    "X22": ("libJit_zve10m2_ftprecs2_22.so", "c681e57831bc9e1d855744757bdd23e77c88a8dd8fb5e055a8005fd3870923a4",
+            "put back ftprecs2_zve10m2_v1 (restore FTP_PAGE 29 choice record col 3 words to 0)"),
 }
-READ_ONLY_STEPS = ("C36", "E36", "D36", "I36")
+READ_ONLY_STEPS = ("C36", "E36", "D36", "I36", "T36")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "E": 5100, "D": 5200, "I": 5300}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "E": 5100, "D": 5200, "I": 5300, "T": 5400, "O": 5500, "X": 5600}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)

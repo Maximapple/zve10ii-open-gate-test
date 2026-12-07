@@ -145,4 +145,12 @@ bytes with the stock firmware's and writes nothing if anything differs; a step t
 sensor steps refuse each other's state, and so do the 4K and 5.7K encoder steps; the camera's identity is checked by four code pages
 unique to ZV-E10 II 1.02 and three library files (another camera, or another firmware version, is refused).
 
+## Cinema/Pro & FTP v2 features (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+
+All Cinema/Pro and FTP v2 additions are 100% volatile RAM-only (cold boot / battery out 10s returns to stock):
+
+- **`shutterangle3` (`C36`/`C37`/`C38`, `shutterangle3_zve10m2_v1`)**: True Shutter Angle 3.0 with 19 angles (`360`–`5.6°`, default `180°`), centered dual-plane degree OSD, Movie/S&Q/Flexible-TV auto-sync, and C1 toggle (`contrib/zve10m2/shutter3/`).
+- **`cineei` (`E36..38`, `D36..38`, `I36..38`, `cineei2` + `ceiiso` + `bkclamp3`)**: Cine EI / Cine EI Quick, dual Base ISO `800`/`2500`, Exposure Index, LUT menus, and flash `Backup_write` clamp `<= 1` (`contrib/zve10m2/cineei/`).
+- **`ftp-v2` (`T36..38`, `O19..20`, `X19..20`, `T19..20`, `O21..22`, `X21..22`, `ftpbkclamp` + `ftpinhibit4` + `ftpbytes` + `ftpsub` + `ftpcols2` + `ftprecs2`)**: Hardened Wi-Fi FTP Transfer UI v2 with flash `Backup_write` clamp of `BKID_FTP_FUNCTION` (`0x02cf0c27`) and `BKID_AUTO_FTP_TRANSFER` (`0x02cf0c05`) (`contrib/zve10m2/ftp/`). Launchers: `macos/ftp2_stack_*.command` and `windows/ftp2_stack_*.cmd` (requires Wi-Fi Connect ON).
+
 Licence: GPL-3.0 (see `LICENSE`). Use at your own risk.

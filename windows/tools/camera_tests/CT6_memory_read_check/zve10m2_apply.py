@@ -97,10 +97,32 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
          "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
          # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
-         "cineei": ("E37", "D37", "I37"), "cineei-putback": ("I38", "D38", "E38"), "cineei-check": ("E36", "D36", "I36")}
+         "cineei": ("E37", "D37", "I37"), "cineei-putback": ("I38", "D38", "E38"), "cineei-check": ("E36", "D36", "I36"),
+         # Wi-Fi FTP Transfer UI v2 stack (ftpbkclamp + ftpinhibit4 + ftpbytes + ftpsub + ftp2; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "ftp-check": ("T36",),
+         "ftp": ("T36", "T37", "O19", "X19", "T19", "O21", "X21"),
+         "ftp-putback": ("X22", "O22", "T20", "X20", "O20", "T38"),
+         "ftpbkclamp-check": ("T36",), "ftpbkclamp": ("T36", "T37"), "ftpbkclamp-putback": ("T38",),
+         "ftpinhibit4": ("O19",), "ftpinhibit4-putback": ("O20",),
+         "ftpbytes": ("X19",), "ftpbytes-putback": ("X20",),
+         "ftpsub": ("T19",), "ftpsub-putback": ("T20",),
+         "ftp2": ("O21", "X21"), "ftp2-putback": ("X22", "O22")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 CINEEI_STATES = ("cineei", "cineei-putback", "cineei-check")
+FTP_STATES = (
+    "ftp-check", "ftp", "ftp-putback",
+    "ftpbkclamp-check", "ftpbkclamp", "ftpbkclamp-putback",
+    "ftpinhibit4", "ftpinhibit4-putback",
+    "ftpbytes", "ftpbytes-putback",
+    "ftpsub", "ftpsub-putback",
+    "ftp2", "ftp2-putback",
+)
+FTP_NOTES = [
+    "Wi-Fi-only FTP Transfer settings UI v2 in appFw.so RAM (ftpbkclamp + ftpinhibit4 + ftpbytes + ftpsub + ftp2).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. Turn Wi-Fi Connect ON in Network first (O19 refuses if Wi-Fi Connect is Off).",
+    "ftpbkclamp clamps flash Backup_write of FTP_FUNCTION (0x02cf0c27) & AUTO_FTP_TRANSFER (0x02cf0c05) ON->OFF so cold boot returns to stock.",
+]
 CINEEI_NOTES = [
     "Cine EI / Cine EI Quick / Base ISO (800/2500) / Exposure Index + Select/Embed LUT in appFw.so RAM (cineei2 + ceiiso + bkclamp3).",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
@@ -267,6 +289,8 @@ def stop_hints(k, f):
         say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
     if k in ("P16", "P17") and "nothing is written" in text:
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
+    if k in ("O19", "O20") and "nothing is written" in text:
+        say("O19 expects Wi-Fi Connect ON in Network (PRM_wifi_hw_status == NO_ERROR so counter 19036 == 1, not 2) and all 41 counters == 1.")
     if k in ("C37", "C38") and "nothing is written" in text:
         say("C37 / C38 inspect appFw.so guards and 173 sites (RX cave + 14 hooks) before writing; cold boot to return to stock.")
 
@@ -531,7 +555,7 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    if a.what in ("shutterangle3-check", "cineei-check"):
+    if a.what in ("shutterangle3-check", "cineei-check", "ftp-check", "ftpbkclamp-check"):
         say("This only READS: %s checks guards and sites in appFw.so. Nothing is written." % (", ".join(steps),))
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
@@ -540,6 +564,9 @@ def main():
                 say("  " + line)
         elif a.what in CINEEI_STATES:
             for line in CINEEI_NOTES:
+                say("  " + line)
+        elif a.what in FTP_STATES:
+            for line in FTP_NOTES:
                 say("  " + line)
         else:
             say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
@@ -555,7 +582,9 @@ def main():
         say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
     elif a.what == "cineei-putback":
         say("Puts back the Cine EI bundle (I38 -> D38 -> E38): clamps live Log Shooting <= 1 first, restores Backup_write, GL class-map slot, hooks, cells, counters, Base ISO High, predicate, and UI.")
-    elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES:
+    elif a.what in ("ftp-putback", "ftpbkclamp-putback"):
+        say("Puts back FTP v2 (%s): restores UI/cells/counters before removing ftpbkclamp hooks and zeroing its RX cave last." % ", ".join(steps))
+    elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES + FTP_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")

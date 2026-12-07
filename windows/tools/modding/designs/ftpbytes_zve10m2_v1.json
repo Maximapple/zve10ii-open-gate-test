@@ -1,0 +1,297 @@
+{
+ "design": "ftpbytes_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II, firmware 1.02",
+ "title": "FTP page per-item/choice AppData inhibit bytes (37 bytes in appFw.so .bss; leaves 0x25f Connection Method rule-governed)",
+ "library": "appFw.so",
+ "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "leaf": "0x4fa3688",
+ "rows": [
+  {
+   "name": "item 0x25e",
+   "byte": "0x9f87b7c",
+   "function": "0x1b113fc",
+   "getter": "0x2697cfc"
+  },
+  {
+   "name": "item 0x25e choice 0 (option 2577)",
+   "byte": "0x9f87b7d",
+   "function": "0x1b1146c",
+   "getter": "0x2697cfc"
+  },
+  {
+   "name": "item 0x25e choice 1 (option 2578)",
+   "byte": "0x9f87b7e",
+   "function": "0x1b11434",
+   "getter": "0x2697cfc"
+  },
+  {
+   "name": "item 0x260",
+   "byte": "0x9f87bc4",
+   "function": "0x1b12e3c",
+   "getter": "0x2697d4c"
+  },
+  {
+   "name": "item 0x264",
+   "byte": "0x9f87be4",
+   "function": "0x1b11194",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 0 (option 2584)",
+   "byte": "0x9f87be5",
+   "function": "0x1b1138c",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 1 (option 2585)",
+   "byte": "0x9f87be6",
+   "function": "0x1b11354",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 2 (option 2586)",
+   "byte": "0x9f87be7",
+   "function": "0x1b1131c",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 3 (option 2587)",
+   "byte": "0x9f87be8",
+   "function": "0x1b112e4",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 4 (option 2588)",
+   "byte": "0x9f87be9",
+   "function": "0x1b112ac",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 5 (option 2589)",
+   "byte": "0x9f87bea",
+   "function": "0x1b11274",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 6 (option 2590)",
+   "byte": "0x9f87beb",
+   "function": "0x1b1123c",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 7 (option 2591)",
+   "byte": "0x9f87bec",
+   "function": "0x1b11204",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x264 choice 8 (option 2592)",
+   "byte": "0x9f87bed",
+   "function": "0x1b111cc",
+   "getter": "0x2697d74"
+  },
+  {
+   "name": "item 0x26d",
+   "byte": "0x9f87c2c",
+   "function": "0x1b10f2c",
+   "getter": "0x2697dc4"
+  },
+  {
+   "name": "item 0x26d choice 0 (option 2596)",
+   "byte": "0x9f87c2d",
+   "function": "0x1b10f9c",
+   "getter": "0x2697dc4"
+  },
+  {
+   "name": "item 0x26d choice 1 (option 2597)",
+   "byte": "0x9f87c2e",
+   "function": "0x1b10f64",
+   "getter": "0x2697dc4"
+  },
+  {
+   "name": "item 0x26f",
+   "byte": "0x9f87c6c",
+   "function": "0x1b10c1c",
+   "getter": "0x2697e14"
+  },
+  {
+   "name": "item 0x26f choice 0 (option 2600)",
+   "byte": "0x9f87c6d",
+   "function": "0x1b10cc4",
+   "getter": "0x2697e14"
+  },
+  {
+   "name": "item 0x26f choice 1 (option 2601)",
+   "byte": "0x9f87c6e",
+   "function": "0x1b10c8c",
+   "getter": "0x2697e14"
+  },
+  {
+   "name": "item 0x26f choice 2 (option 2602)",
+   "byte": "0x9f87c6f",
+   "function": "0x1b10c54",
+   "getter": "0x2697e14"
+  },
+  {
+   "name": "item 0x270",
+   "byte": "0x9f87c8c",
+   "function": "0x1b10b3c",
+   "getter": "0x2697e3c"
+  },
+  {
+   "name": "item 0x270 choice 0 (option 2603)",
+   "byte": "0x9f87c8d",
+   "function": "0x1b10bac",
+   "getter": "0x2697e3c"
+  },
+  {
+   "name": "item 0x270 choice 1 (option 2604)",
+   "byte": "0x9f87c8e",
+   "function": "0x1b10b74",
+   "getter": "0x2697e3c"
+  },
+  {
+   "name": "item 0x271",
+   "byte": "0x9f87cac",
+   "function": "0x1b10a5c",
+   "getter": "0x2697e64"
+  },
+  {
+   "name": "item 0x271 choice 0 (option 2605)",
+   "byte": "0x9f87cad",
+   "function": "0x1b10acc",
+   "getter": "0x2697e64"
+  },
+  {
+   "name": "item 0x271 choice 1 (option 2606)",
+   "byte": "0x9f87cae",
+   "function": "0x1b10a94",
+   "getter": "0x2697e64"
+  },
+  {
+   "name": "item 0x272",
+   "byte": "0x9f87ccc",
+   "function": "0x1b10944",
+   "getter": "0x2697e8c"
+  },
+  {
+   "name": "item 0x272 choice 0 (option 2607)",
+   "byte": "0x9f87ccd",
+   "function": "0x1b109ec",
+   "getter": "0x2697e8c"
+  },
+  {
+   "name": "item 0x272 choice 1 (option 2608)",
+   "byte": "0x9f87cce",
+   "function": "0x1b109b4",
+   "getter": "0x2697e8c"
+  },
+  {
+   "name": "item 0x272 choice 2 (option 2609)",
+   "byte": "0x9f87ccf",
+   "function": "0x1b1097c",
+   "getter": "0x2697e8c"
+  },
+  {
+   "name": "item 0x273",
+   "byte": "0x9f87cec",
+   "function": "0x1b10864",
+   "getter": "0x2697eb4"
+  },
+  {
+   "name": "item 0x273 choice 0 (option 2610)",
+   "byte": "0x9f87ced",
+   "function": "0x1b108d4",
+   "getter": "0x2697eb4"
+  },
+  {
+   "name": "item 0x273 choice 1 (option 2611)",
+   "byte": "0x9f87cee",
+   "function": "0x1b1089c",
+   "getter": "0x2697eb4"
+  },
+  {
+   "name": "item 0x274",
+   "byte": "0x9f87d0c",
+   "function": "0x1b10784",
+   "getter": "0x2697edc"
+  },
+  {
+   "name": "item 0x274 choice 0 (option 2612)",
+   "byte": "0x9f87d0d",
+   "function": "0x1b107f4",
+   "getter": "0x2697edc"
+  },
+  {
+   "name": "item 0x274 choice 1 (option 2613)",
+   "byte": "0x9f87d0e",
+   "function": "0x1b107bc",
+   "getter": "0x2697edc"
+  }
+ ],
+ "skipped": [
+  [
+   "item 0x25f",
+   "0x9f87b9c",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x25f choice 0 (option 2579)",
+   "0x9f87b9d",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x25f choice 1 (option 2580)",
+   "0x9f87b9e",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x25f choice 2 (option 2581)",
+   "0x9f87b9f",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x25f choice 3 (option 2582)",
+   "0x9f87b9f",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x25f choice 4 (option 2583)",
+   "0x9f87ba0",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x261",
+   "0x9f87bc4",
+   "shared byte"
+  ],
+  [
+   "item 0x265",
+   "0x9f87c0c",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x266 (+0xb0)",
+   "0xa356d5a",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x26c (+0xb0)",
+   "0xa356d5f",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
+   "item 0x26e",
+   "0x9f87c4c",
+   "left out (held by real rules / live byte 0)"
+  ]
+ ],
+ "not_checked": [
+  "on a camera"
+ ]
+}

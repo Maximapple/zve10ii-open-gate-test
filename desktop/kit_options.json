@@ -232,6 +232,27 @@
     "cineei-putback"
    ],
    "text": "put back Cine EI bundle (I38 -> D38 -> E38): clamp live Log Shooting <= 1 first, then restore Backup_write, GL class slot, hooks, cells, counters, Base ISO High, predicate, and UI."
+  },
+  {
+   "name": "FTP v2 check",
+   "args": [
+    "ftp-check"
+   ],
+   "text": "READ-ONLY check (T36): verify ftpbkclamp_zve10m2_v1 guards and 14 sites in appFw.so. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "FTP v2 apply",
+   "args": [
+    "ftp"
+   ],
+   "text": "apply Wi-Fi FTP Transfer UI v2 (T36 -> T37 -> O19 -> X19 -> T19 -> O21 -> X21): ftpbkclamp first, then class-5 hold clear, inhibit bytes, SAVELOAD_PAGE, and FTP_PAGE. Turn Wi-Fi Connect ON first. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "FTP v2 putback",
+   "args": [
+    "ftp-putback"
+   ],
+   "text": "put back Wi-Fi FTP Transfer UI v2 (X22 -> O22 -> T20 -> X20 -> O20 -> T38): restore UI, inhibit bytes, and counters before removing ftpbkclamp last."
   }
  ]
 }
