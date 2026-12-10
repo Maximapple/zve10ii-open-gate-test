@@ -1,6 +1,13 @@
 # ZV-E10 II (`ZV-E10M2`, firmware `1.02`) Clean 3:2 HDMI & Cinema OSD (`hdmi32` / `hdmi32_pro`)
 
-**Status: OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10 II (`1.02`). Volatile coprocessor RAM only (a cold boot with battery out returns the camera to stock).**
+**Status: Pre-ordering `M44`/`Q47` build hardware-tested on NTSC ZV-E10 II (`1.02`) in `#14`; the updated two-phase ordered `M44`/`M45` build and updated `Q47`/`Q48` (`WORDS_ORDERED` chained support) are OFFLINE-EMULATED ONLY until re-tested on camera. Volatile coprocessor RAM only (a cold boot with battery out returns the camera to stock).**
+
+## Hardware Notes & Gotchas (`#14`, NTSC ZV-E10 II `1.02`)
+
+- **`--hdmi32` (`M44`) + `--hdmi32-pro` (`Q47`)**: confirmed working on physical NTSC ZV-E10 II `1.02` (clean auto-signalled 3:2 pillarboxed HDMI with Cinema OSD preserved).
+- **Important HDMI connection order**: connect the external HDMI monitor **after** `--hdmi32` is applied. If the monitor is already connected before `M44` runs, the HDMI handshake stays locked to 16:9 and the 3:2 active frame will not switch cleanly.
+- **`Movie <-> Still/S&Q` stabilization clue**: `@giovaaaaar` observed that applying `--hdmi32 --hdmi32-pro` **with an external HDMI monitor connected** (clean video output) prevents the `Movie -> Still -> Movie` LCD bottom-band corruption and `CAM_VD_SEQUENCE` (`0x00481c16`, `FW: S-Ele Refresh ng force exception`) crash across drive-mode switches, AF, and REC. (Whereas `novdpanic` / `P16` only suppresses the trap at `0x00481c16` without fixing the stalled refresh, causing a hard freeze.)
+- **Live-state ordering safety (updated in this branch)**: `M44`/`M45` now uses a two-phase chained write at `0x1e07b0` (`acf80410 -> 080c20e0 -> 21e00320`, verified across all 24 apply + 24 putback intermediate states in Thumb-2 CFG + Unicorn) and reorders `1.8x` alt-path denominator `0x1e0c88` before numerator `0x1e0c84` so no intermediate state ever emits out-of-bounds rectangles (`(1080, 0, 1920, 1080)` or `10/16` height overshoot).
 
 ## What is included
 1. **`hdmi32_zve10m2_v1`** (`M43` check, `M44` apply, `M45` putback; `--hdmi32`):

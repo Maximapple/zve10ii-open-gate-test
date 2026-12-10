@@ -13,6 +13,16 @@ All writes are volatile RAM only (`av-cam.bin` at physical `0x401000000`, 160 da
 - **Covers 23.98p, 25p, and 29.97p** across XAVC HS 4K and XAVC S 4K (both stock 3840x2160 and 3840x2560 `og2560` `L19` / `N19`).
 - **Safety guards**: guards `width == 3840` on profile key 3 (`0x3bdd58`) so 5.76K (`K19` / `J19`, `5760x3840`) is cleanly refused with 0 writes.
 
+## Menu labels vs. recorded bitrate (important)
+
+Like ZV-E1 (`#38`) and FX30 (`#36`), **`hbr` does not add new `200M` or `300M` menu items** (the ZV-E10 II `appFw.so` enum tables for 4K Long-GOP 24p/25p/30p only contain `100M`, `140M`, `60M`, `50M`, and `30M` labels, and `libmpr.so`'s `GetBitrateFromPictureQuality` only drives UI remaining-time / sidecar XML metadata).
+
+Instead, `hbr` overrides the existing encoder profile slots in `av-cam.bin` underneath those stock menu entries:
+- Selecting **100M** (or **140M** at 30p/25p) records at **300 Mbps** (Level 6.1 `0x3d` AVC / `0xb7` HEVC).
+- Selecting **60M / 50M / 30M** records at **200 Mbps** (Level 6.0 `0x3c` AVC / `0xb4` HEVC).
+
+The camera menu and remaining-time readout continue to show `100M` / `140M` / `60M` / `50M` / `30M` — record a test clip and inspect the `.MP4` stream with `ffprobe` or MediaInfo to see the actual `~200–300 Mbps` bitrate. On Wave 3 hardware testing (`#14`), `@giovaaaaar` checked the menu only and has not yet checked recorded clip bitrate with `--hbr`, so `hbr_zve10m2_v1` remains **OFFLINE-EMULATED ONLY**.
+
 ## Usage
 
 ```bash

@@ -1,7 +1,19 @@
 # Sony ZV-E10 II (ZV-E10M2) open gate test kit — firmware 1.02
 
-**UNTESTED. Nothing in this kit has run on a ZV-E10 II.** Every step was built from the ZV-E10 II's own firmware 1.02 files and checked
-in emulation only. It is a test kit for people who accept that. This is kit 0.2; every launcher shows the kit version when it starts.
+**Partially hardware-tested on an NTSC ZV-E10 II (1.02) in [`ArcaneLantern/zve10ii-open-gate-test#14`](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/14); newer Wave 3 updates (including two-phase `--hdmi32` ordering and `--hbr`) are OFFLINE-EMULATED ONLY until verified on camera.** Everything is built from ZV-E10 II 1.02 files and verified in offline Unicorn ARM64/Thumb-2 emulation. This is kit 0.2; every launcher shows the kit version when it starts.
+
+## Hardware-tested status on NTSC ZV-E10 II 1.02 (`#14`, `@giovaaaaar`)
+
+- **Confirmed working on NTSC hardware:**
+  - `--a6700-window` (`W5`, `5952x3876`): true full-frame 3:2 recording at **4K `3840x2560` 24p** (up to 100M 4:2:2 10-bit) and **5.7K `5760x3840` 24p** (`apply57 --a6700-window`, 300M 4:2:2 10-bit); **use `--a6700-window` on NTSC** (the default `L5`/`ogsq_zve10m2_v1` window is rejected by NTSC sensors and produces vertically stretched 16:9).
+  - `--dsq-menu` (`U37`): De-Squeeze Display menu appears at *Setup -> Finder/Monitor -> De-Squeeze Display* with all 9 ratios.
+  - `cardspeed_off` (`F37`): sustained **11.5 minutes** of 5.7K 24p recording on a V60 card (manual stop; no card-speed lock).
+  - `--hdmi32 --hdmi32-pro` (`M44` + `Q47`, pre-ordering build): auto-signals clean pillarboxed 3:2 HDMI (`1620x1080`) with Cinema OSD preserved. **Important gotcha: connect the external HDMI monitor *after* `--hdmi32` is applied** — if connected before applying, the HDMI handshake stays locked at 16:9. Keeping `--hdmi32 --hdmi32-pro` applied with an active HDMI monitor also prevented `Movie -> Still -> Movie` LCD corruption and `CAM_VD_SEQUENCE` (`0x481c16`) crashes across drive-mode switches, AF, and REC. (The updated two-phase ordered `M44`/`M45` build on this branch is **OFFLINE-EMULATED ONLY**.)
+  - In-camera playback of **4K `3840x2560`** clips works stock (ZV-E10 II `1.02` already uses the 8K `0x47c`/`0x47e` HEVC decode channel and `0x498` YC pool).
+- **Confirmed NOT working / caveats:**
+  - `50p`/`60p` (`--path50`), Dial-mode, and `5.7K` (`5760x3840`) in-camera playback (5.7K overflows `DmmCfg.bin` `0x498` `30.8 MB` YC unit size, AVC uses 4K `0x4f5` + `4096x2160`, and `get_aspect_ratio` `0x24c558` omits height `3840`).
+  - `novdpanic` (`P16`): hard-freezes instead of recovering when `CAM_VD_SEQUENCE` fails (`Movie -> Still -> Movie` fault originates in stalled sensor/display VD refresh `FW: S-Ele Refresh`, not just the panic trap).
+  - `--hbr` (`B19`, **OFFLINE-EMULATED ONLY**): does **not** add new `200M`/`300M` menu items (`appFw.so` has no `200M`/`300M` enum strings at 24p/25p/30p). Like ZV-E1 `#38`, menu labels stay `100M`/`140M`/`60M`/`50M`/`30M`, while `av-cam.bin` encodes at `300M` (`100M`/`140M` slots) or `200M` (`60M`/`50M`/`30M` slots) underneath — verify by recording a clip and inspecting with `ffprobe`/MediaInfo.
 
 What it aims for: a true **3840 x 2560 (3:2) recording of the whole APS-C sensor** in XAVC HS 4K and XAVC S 4K at 24p (23.98p), or 25p
 on a PAL camera, with the rear screen showing the picture at 3:2. A second state records **5760 x 3840** (300 Mbps, no B frames).

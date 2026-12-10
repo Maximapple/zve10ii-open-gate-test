@@ -247,8 +247,24 @@ def build_hdmi32_zve10m2_v1(img: bytes, zig_cc):
         ],
     )
     check_no_straddling_32bit(new_pict, 0x1E07AC)
-    # Write targets/trampolines before 0x1e07b8 (`bne`) and 0x1e07b4 (entry `0x1e07b6`) last
-    pict_order = [0x1E07AC, 0x1E07B0, 0x1E07C0, 0x1E07BC, 0x1E07B8, 0x1E07B4]
+    # Two-phase chained write at 0x1e07b0 so every intermediate state is valid:
+    # Phase 1 replaces stock `strh r1, [ip,#4]; b #0x1e0812` (which would write 1920 after 0x1e07ac writes 1080) with
+    # `lsrs r0, r1, #0x10; b #0x1e07f6` (which cleanly writes full 0,0,w,h via 0x1e07f6) BEFORE 0x1e07ac runs.
+    # Phase 2 then writes final `0x21e00320` (`movs r0, #3; b #0x1e07f6`) AFTER 0x1e07b4 redirects 0x1e07b6 -> 0x1e0790.
+    phase1_0x1e07b0 = bytes.fromhex("080c") + encode_thumb_b(0x1E07B2, 0x1E07F6)
+    assert_disasm_full(phase1_0x1e07b0, 0x1E07B0, ["lsrs r0, r1, #0x10", "b #0x1e07f6"])
+    phase1_0x1e07b4 = stock_pict[8:10] + encode_thumb_b(0x1E07B6, 0x1E07AE)
+    assert_disasm_full(phase1_0x1e07b4, 0x1E07B4, ["b #0x1e0812", "b #0x1e07ae"])
+    pict_entries = [
+        (0x1E07B0, stock_pict[4:8], phase1_0x1e07b0, "phase-1 safe fallback (full frame via 0x1e07f6) before 0x1e07ac"),
+        (0x1E07AC, stock_pict[0:4], new_pict[0:4], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1E07B4, stock_pict[8:12], phase1_0x1e07b4, "phase-1 guard (0x1e07b6 -> 0x1e07ae full frame) isolating 0x1e07b8..0x1e07c2"),
+        (0x1E07C0, stock_pict[20:24], new_pict[20:24], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1E07BC, stock_pict[16:20], new_pict[16:20], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1E07B8, stock_pict[12:16], new_pict[12:16], "picture_ratio 3:2 HDMI pillarbox word"),
+        (0x1E07B0, phase1_0x1e07b0, new_pict[4:8], "phase-2 arm (b #0x1e07f6; movs r0,#3) before atomic commit"),
+        (0x1E07B4, phase1_0x1e07b4, new_pict[8:12], "phase-2 commit (b #0x1e0790; cmp r2,#2)"),
+    ]
 
     # 2. hdmi_desqueeze_ratio (0x1e0b38) — ZV-E10 II supports 1.3x (1), 1.5x (2), 1.8x (3), 2.0x (4).
     #    On ZV-E10 II, r5 is numerator and r4 is denominator (`r1 * r5 / r4`).
@@ -351,8 +367,8 @@ hd15_aspect2_stub:
         (0x1E0B70, stock_hd13a, new_hd13a, "hdmi_desqueeze_ratio 1.3x (code 1): 45/104 -> 20/39"),
         (0x1E0C80, stock_hd13b, new_hd13b, "hdmi_desqueeze_ratio 1.3x alt path: 45/104 -> 20/39"),
         (0x1E0BAC, stock_hd18a, new_hd18a, "hdmi_desqueeze_ratio 1.8x (code 3): 5/16 -> 10/27"),
+        (0x1E0C88, stock_hd18b[4:8], new_hd18b[4:8], "hdmi_desqueeze_ratio 1.8x alt path: den 16 -> 27 (shrink before num->10)"),
         (0x1E0C84, stock_hd18b[0:4], new_hd18b[0:4], "hdmi_desqueeze_ratio 1.8x alt path: num 5 -> 10"),
-        (0x1E0C88, stock_hd18b[4:8], new_hd18b[4:8], "hdmi_desqueeze_ratio 1.8x alt path: den 16 -> 27"),
         (0x68E0D8, stock_crop, new_crop, "desqueeze 2.0x 4:3 HDMI centre crop disabled (0x68e0da bne->b)"),
     ):
         sites.append({
@@ -361,13 +377,12 @@ hd15_aspect2_stub:
             "new": new_b.hex(),
             "note": f"{label} @ {base:#x}",
         })
-    for a in pict_order:
-        off = a - 0x1E07AC
+    for a, old_b, new_b, label in pict_entries:
         sites.append({
             "ram_address": hex(a),
-            "old": stock_pict[off : off + 4].hex(),
-            "new": new_pict[off : off + 4].hex(),
-            "note": f"picture_ratio 3:2 HDMI pillarbox word @ {a:#x} (4B aligned, 0x1e07b4 last)",
+            "old": old_b.hex(),
+            "new": new_b.hex(),
+            "note": f"{label} @ {a:#x} (4B aligned)",
         })
 
     guard_specs = [
@@ -649,11 +664,15 @@ def write_expected_header(design: dict, out_path: Path):
         "",
         "static const struct ram_word ram_words[] = {",
     ]
+    seen_tail = {}
     for s in sites:
         a = int(s["ram_address"], 16)
         old_b = bytes.fromhex(s["old"])
         new_b = bytes.fromhex(s["new"])
         assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4
+        if a in seen_tail:
+            assert old_b == seen_tail[a], f"broken chain at {a:#x}: expected old={seen_tail[a].hex()}, got {old_b.hex()}"
+        seen_tail[a] = new_b
         lines.append(f"    {{ 0x{a:08x}U, {{ {hx(old_b)} }}, {{ {hx(new_b)} }} }}, /* {s['note']} */")
     lines += ["};", "", "static const struct ram_guard ram_guards[] = {"]
     for g in guards:
