@@ -1,0 +1,78 @@
+{
+  "design": "awb_fx2_zve10m2_v1",
+  "model": "ZV-E10M2",
+  "build": "zve10m2_102",
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical ZV-E10 II hardware",
+  "persistent_writes": false,
+  "emulated_image": "cpapp-b.bin",
+  "emulated_image_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+  "load_base": "0x108000",
+  "l1_icache_line": "0x242340..0x24237f",
+  "priority_tuning": {
+    "white_step": 97,
+    "ambience_step": -1
+  },
+  "sites": [
+    {
+      "address": "0x24235c",
+      "file_off": "0x13a35c",
+      "len": 4,
+      "stock": "30199af8",
+      "new": "61019af8",
+      "note": "second half of White `mov.w r1, #0x61` (written first)"
+    },
+    {
+      "address": "0x242358",
+      "file_off": "0x13a358",
+      "len": 4,
+      "stock": "09d19af8",
+      "new": "09d14ff0",
+      "note": "bne 0x24236e + first half of White `mov.w r1, #0x61` (+97)"
+    },
+    {
+      "address": "0x242364",
+      "file_off": "0x13a364",
+      "len": 4,
+      "stock": "9af83119",
+      "new": "4ff0ff01",
+      "note": "Ambience `ldrb.w r1, [sl, #0x931]` -> `mov.w r1, #0xff` (-1)"
+    }
+  ],
+  "guards": [
+    {
+      "address": "0x242348",
+      "file_off": "0x13a348",
+      "len": 16,
+      "bytes": "18bfca8008bf8a80012b069006d0022b",
+      "note": "AWB priority compare prologue before White branch"
+    },
+    {
+      "address": "0x242360",
+      "file_off": "0x13a360",
+      "len": 4,
+      "bytes": "323906e0",
+      "note": "untouched tail of ldrb.w r3, [sl, #0x932] and b 0x242372"
+    },
+    {
+      "address": "0x242368",
+      "file_off": "0x13a368",
+      "len": 16,
+      "bytes": "9af8333901e00021002309969af81380",
+      "note": "AWB priority epilogue after Ambience branch"
+    },
+    {
+      "address": "0x242384",
+      "file_off": "0x13a384",
+      "len": 16,
+      "bytes": "6cb39af806499af804599af80769cdf8",
+      "note": "cbz r4, 0x2423e2 branch and first non-zero path loads"
+    },
+    {
+      "address": "0x2423e2",
+      "file_off": "0x13a3e2",
+      "len": 4,
+      "bytes": "9af81209",
+      "note": "cbz target ldrb.w r0, [sl, #0x912] clobbering dead r0"
+    }
+  ]
+}

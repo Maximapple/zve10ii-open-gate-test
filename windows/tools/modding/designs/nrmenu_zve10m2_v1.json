@@ -1,0 +1,357 @@
+{
+ "schema_version": 1,
+ "design": "nrmenu_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "architecture": "v2_async",
+ "persistent_writes": false,
+ "target_library": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "custom_key_slot": {
+  "tab": "Shooting",
+  "group_va": "0x3798ef4",
+  "gid": 3,
+  "slot": 5,
+  "leaf": 1007,
+  "model_idx": 3
+ },
+ "block": {
+  "bytes": 2408,
+  "sha256": "5de23074f646bd826d1ffc9acd7b1d4aa26b5cd4c610a84cdcd56a98b5998fd2",
+  "symbols": {
+   "nr_avail": "0x40",
+   "nr_cond": "0xa0",
+   "nr_get": "0xa8",
+   "nr_set": "0x108",
+   "nr_commit": "0x154"
+  }
+ },
+ "s0_guards": [
+  {
+   "va": "0x0",
+   "file_off": "0x0",
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "appFw.so ELF64 header magic"
+  },
+  {
+   "va": "0x2316258",
+   "file_off": "0x2316258",
+   "bytes": "00e001511fdc1f71e0879f1ac0035fd6",
+   "note": "2560p fn1 guard before 0x2316268"
+  },
+  {
+   "va": "0x2316278",
+   "file_off": "0x2316278",
+   "bytes": "e10982521f00016be0879f1ac0035fd6",
+   "note": "2560p fn1 guard after 0x2316274"
+  },
+  {
+   "va": "0x2add8f8",
+   "file_off": "0x2add8f8",
+   "bytes": "e3df81522080437a2000805209010054",
+   "note": "2560p fn2 guard before 0x2add908"
+  },
+  {
+   "va": "0x2add914",
+   "file_off": "0x2add914",
+   "bytes": "e0079f1a00080011c0035fd660008052",
+   "note": "2560p fn2 guard after 0x2add910"
+  },
+  {
+   "va": "0x3798ef4",
+   "file_off": "0x3798ef4",
+   "bytes": "0300000074600002",
+   "note": "Custom Key Shooting grp 3 gid=3 guard"
+  }
+ ],
+ "s0_patches": [
+  {
+   "va": "0x2316268",
+   "file_off": "0x2316268",
+   "old": "1fc02171",
+   "new": "00c02151",
+   "note": "2560p fn1: cmp w0,#0x870 -> sub w0,w0,#0x870"
+  },
+  {
+   "va": "0x231626c",
+   "file_off": "0x231626c",
+   "old": "e0179f1a",
+   "new": "1f400671",
+   "note": "2560p fn1: cset -> cmp w0,#0x190 (<=2560)"
+  },
+  {
+   "va": "0x2316270",
+   "file_off": "0x2316270",
+   "old": "c0035fd6",
+   "new": "fcffff17",
+   "note": "2560p fn1: ret -> b 0x2316260"
+  },
+  {
+   "va": "0x2316274",
+   "file_off": "0x2316274",
+   "old": "00c42151",
+   "new": "00042851",
+   "note": "2560p fn1: sub w0,w0,#0x871 -> sub w0,w0,#0xa01"
+  },
+  {
+   "va": "0x2add908",
+   "file_off": "0x2add908",
+   "old": "5fc02171",
+   "new": "5f002871",
+   "note": "2560p fn2: cmp w2,#0x870 -> cmp w2,#0xa00"
+  },
+  {
+   "va": "0x2add910",
+   "file_off": "0x2add910",
+   "old": "2000407a",
+   "new": "2090407a",
+   "note": "2560p fn2: ccmp eq -> ccmp ls"
+  },
+  {
+   "va": "0x3799400",
+   "file_off": "0x3799400",
+   "old": "00000000",
+   "new": "ef030000",
+   "note": "Custom Key Shooting grp 3 slot 5 = leaf 0x3ef (1007)"
+  },
+  {
+   "va": "0x379942e",
+   "file_off": "0x379942e",
+   "old": "0000000000000000000000000000",
+   "new": "0101000000010101000000010000",
+   "note": "Custom Key slot 5 col-3 key types"
+  },
+  {
+   "va": "0x3798efc",
+   "file_off": "0x3798efc",
+   "old": "05000000",
+   "new": "06000000",
+   "note": "Custom Key Shooting grp 3 count 5 -> 6 (last)"
+  }
+ ],
+ "ds_guards": [
+  {
+   "va": "0x4ff2c68",
+   "file_off": "0x4fe2c68",
+   "bytes": "0100002001000020",
+   "note": "leaf 1007 +0x18 ev=(0x20000001, 0x20000001) guard"
+  },
+  {
+   "va": "0x4ff2ca0",
+   "file_off": "0x4fe2ca0",
+   "bytes": "05000000",
+   "note": "leaf 1007 +0x50 row count 5 guard"
+  },
+  {
+   "va": "0x4ff2cb4",
+   "file_off": "0x4fe2cb4",
+   "bytes": "c1070000",
+   "note": "leaf 1007 +0x64 setting 0x7c1 guard"
+  },
+  {
+   "va": "0x4ff54a8",
+   "file_off": "0x4fe54a8",
+   "bytes": "00000000c1070000",
+   "note": "row 3132 +0x58 val=0, setting=0x7c1"
+  },
+  {
+   "va": "0x4ff5558",
+   "file_off": "0x4fe5558",
+   "bytes": "01000000c1070000",
+   "note": "row 3133 +0x58 val=1, setting=0x7c1"
+  },
+  {
+   "va": "0x4ff5608",
+   "file_off": "0x4fe5608",
+   "bytes": "02000000c1070000",
+   "note": "row 3134 +0x58 val=2, setting=0x7c1"
+  },
+  {
+   "va": "0x4ff56b8",
+   "file_off": "0x4fe56b8",
+   "bytes": "03000000c1070000",
+   "note": "row 3135 +0x58 val=3, setting=0x7c1"
+  },
+  {
+   "va": "0x4ff5768",
+   "file_off": "0x4fe5768",
+   "bytes": "04000000c1070000",
+   "note": "row 3136 +0x58 val=4, setting=0x7c1"
+  }
+ ],
+ "ds_patches": [
+  {
+   "va": "0x4ff5472",
+   "file_off": "0x4fe5472",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3132 +0x22 col-3 flag 0 -> 1"
+  },
+  {
+   "va": "0x4ff5522",
+   "file_off": "0x4fe5522",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3133 +0x22 col-3 flag 0 -> 1"
+  },
+  {
+   "va": "0x4ff55d2",
+   "file_off": "0x4fe55d2",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3134 +0x22 col-3 flag 0 -> 1"
+  },
+  {
+   "va": "0x4ff5682",
+   "file_off": "0x4fe5682",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3135 +0x22 col-3 flag 0 -> 1"
+  },
+  {
+   "va": "0x4ff5732",
+   "file_off": "0x4fe5732",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3136 +0x22 col-3 flag 0 -> 1"
+  },
+  {
+   "va": "0x4ff2c74",
+   "file_off": "0x4fe2c74",
+   "old": "6d040000",
+   "new": "c1000000",
+   "note": "leaf 1007 key selector screen 0x46d -> 0xc1"
+  },
+  {
+   "va": "0x4ff2c82",
+   "file_off": "0x4fe2c82",
+   "old": "0000",
+   "new": "0100",
+   "note": "leaf 1007 +0x32 col-3 flag 0 -> 1 (last)"
+  }
+ ],
+ "ds_labels": [
+  {
+   "va": "0x4ff2c50",
+   "file_off": "0x4fe2c50",
+   "old": "3f8e0002",
+   "note": "leaf 1007 +0x0 (title) -> Video NR"
+  },
+  {
+   "va": "0x4ff5454",
+   "file_off": "0x4fe5454",
+   "old": "628c0002",
+   "note": "row 3132 +0x4 (text) -> Stock NR"
+  },
+  {
+   "va": "0x4ff5504",
+   "file_off": "0x4fe5504",
+   "old": "a1870002",
+   "note": "row 3133 +0x4 (text) -> NR Off"
+  },
+  {
+   "va": "0x4ff55b4",
+   "file_off": "0x4fe55b4",
+   "old": "9e870002",
+   "note": "row 3134 +0x4 (text) -> NR+LIM Off"
+  },
+  {
+   "va": "0x4ff5664",
+   "file_off": "0x4fe5664",
+   "old": "9f870002",
+   "note": "row 3135 +0x4 (text) -> 3DNR Off"
+  },
+  {
+   "va": "0x4ff5714",
+   "file_off": "0x4fe5714",
+   "old": "a0870002",
+   "note": "row 3136 +0x4 (text) -> Spatial Off"
+  }
+ ],
+ "ptrs": [
+  {
+   "va": "0x4ff2cc8",
+   "file_off": "0x4fe2cc8",
+   "old_target": "0x1b0568c",
+   "symbol": "nr_get",
+   "new_off": "0xa8",
+   "note": "leaf 1007 +0x78 getter"
+  },
+  {
+   "va": "0x4ff2cd0",
+   "file_off": "0x4fe2cd0",
+   "old_target": "0x1b72f70",
+   "symbol": "nr_set",
+   "new_off": "0x108",
+   "note": "leaf 1007 +0x80 setter"
+  },
+  {
+   "va": "0x4ff2cd8",
+   "file_off": "0x4fe2cd8",
+   "old_target": "0x1b87db4",
+   "symbol": "nr_commit",
+   "new_off": "0x154",
+   "note": "leaf 1007 +0x88 commit"
+  },
+  {
+   "va": "0x4ff2cf8",
+   "file_off": "0x4fe2cf8",
+   "old_target": "0x1b0553c",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "leaf 1007 +0xa8 availability"
+  },
+  {
+   "va": "0x4ff54e0",
+   "file_off": "0x4fe54e0",
+   "old_target": "0x1b05654",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "row 3132 +0x90 inhibit"
+  },
+  {
+   "va": "0x4ff5590",
+   "file_off": "0x4fe5590",
+   "old_target": "0x1b0561c",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "row 3133 +0x90 inhibit"
+  },
+  {
+   "va": "0x4ff5640",
+   "file_off": "0x4fe5640",
+   "old_target": "0x1b055e4",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "row 3134 +0x90 inhibit"
+  },
+  {
+   "va": "0x4ff56f0",
+   "file_off": "0x4fe56f0",
+   "old_target": "0x1b055ac",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "row 3135 +0x90 inhibit"
+  },
+  {
+   "va": "0x4ff57a0",
+   "file_off": "0x4fe57a0",
+   "old_target": "0x1b05574",
+   "symbol": "nr_avail",
+   "new_off": "0x40",
+   "note": "row 3136 +0x90 inhibit"
+  }
+ ],
+ "trees": [
+  {
+   "va": "0x938b860",
+   "key": 1007,
+   "old": 313,
+   "new": 3,
+   "note": "ckey_grp: leaf 1007 (0x3ef) -> Shooting grp 3"
+  }
+ ]
+}

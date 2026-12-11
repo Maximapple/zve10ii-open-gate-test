@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "design": "lens_af_bypass_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "kind": "ram_words",
+ "title": "Erlla Method 05 lens AF bypass (cpapp-b.bin single getter word 0xa336a4 -> movs r0, #0)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "emulated_image_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "load_base": "0x108000",
+ "apply_order": [
+  "0xa336a4"
+ ],
+ "putback_order": [
+  "0xa336a4"
+ ],
+ "sites": [
+  {
+   "ram_address": "0xa336a4",
+   "file_off": "0x92b6a4",
+   "old": "6b100078",
+   "new": "6b100020",
+   "what": "Erlla Method 05 filter getter 0xa3369e: keep movt high half (6b10), ldrb r0,[r0] -> movs r0,#0"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa33694",
+   "file_off": "0x92b694",
+   "len": 16,
+   "bytes": "184000e00120087070474ff61820c0f2",
+   "what": "Erlla Method 05 setter tail + getter movw/movt prefix before 0xa336a4"
+  },
+  {
+   "ram_address": "0xa336a8",
+   "file_off": "0x92b6a8",
+   "len": 16,
+   "bytes": "7047014611f8012f4b7842ea032240f2",
+   "what": "Erlla Method 05 getter bx lr + next helper prologue after 0xa336a4"
+  }
+ ]
+}

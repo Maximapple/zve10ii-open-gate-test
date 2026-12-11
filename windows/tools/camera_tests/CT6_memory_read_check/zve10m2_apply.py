@@ -93,7 +93,13 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Wave 5 ports (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "awb-fx2": ("AWB16",), "awb-fx2-putback": ("AWB17",),
+         "lens-af-bypass": ("LAF16",), "lens-af-bypass-putback": ("LAF17",),
+         "nrmenu": ("NR37",), "nrmenu-putback": ("NR38",),
+         "pal25-hevc422": ("HEV37",), "pal25-hevc422-putback": ("HEV38",),
+         "xavc-sih": ("SIH19",), "xavc-sih-putback": ("SIH20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -251,6 +257,8 @@ def stop_hints(k, f):
         say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
     if k in ("P16", "P17") and "nothing is written" in text:
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
+    if k in ("SIH19", "SIH20") and "nothing is written" in text:
+        say("SIH19 / SIH20 expect L19 (ogfile2560_hs_s_zve10m2_v2) or SIH19 on descriptors 113/114/116/117 and libmpr row 9: apply open_gate_apply first, or cold boot.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -385,7 +393,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "awb-fx2", "lens-af-bypass", "nrmenu", "pal25-hevc422", "xavc-sih") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):

@@ -112,10 +112,44 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Wave 5 ports (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "AWB15": ("libJit_zve10m2_awb15.so", "2457bc879cc913cdb0fc0dfb5092b65209a2c5f9ea6470e03b7fa973c80fb94b",
+              "read-only check of awb_fx2_zve10m2_v1 (FX2 AWB Priority White +97 / Ambience -1 in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "AWB16": ("libJit_zve10m2_awb16.so", "72c82f2b91725bd13ddfcfca8eeec114e6a4a1ca2f48c7cc2ca87f70e3459490",
+              "apply awb_fx2_zve10m2_v1 (FX2 AWB Priority White +97, Ambience -1 in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "AWB17": ("libJit_zve10m2_awb17.so", "a4a04c8691d94cd449487dd6dcd0386b62e4894ca2a9cc6506dfa2769b5bd77c",
+              "put back awb_fx2_zve10m2_v1"),
+    "LAF15": ("libJit_zve10m2_laf15.so", "b4d7ac09dd4e2d65e2cdcc74cb6b1d0108a7340946d34d2594ef5ec3a203b913",
+              "read-only check of lens_af_bypass_zve10m2_v1 (Erlla Method 05 lens AF filter getter 0xa3369e in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "LAF16": ("libJit_zve10m2_laf16.so", "1c3bc1db1971124d13679efe40b3a9b49a84d4b4a48d43b6e82b45364ab63858",
+              "apply lens_af_bypass_zve10m2_v1 (Erlla Method 05 AF capability bypass in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "LAF17": ("libJit_zve10m2_laf17.so", "c52655698d521aba5db1f47208d4684d2078b615cc48cbdce906efff3ab0b8fe",
+              "put back lens_af_bypass_zve10m2_v1"),
+    "NR36":  ("libJit_zve10m2_nrmenu36.so", "38a25604fc33cef8108d387844ea87f767cbe447753eae2002e6450431e57f66",
+              "read-only check of nrmenu_zve10m2_v1 (v2 async Video NR Custom Key menu + 2560p classifiers in appFw.so; OFFLINE-EMULATED ONLY)"),
+    "NR37":  ("libJit_zve10m2_nrmenu37.so", "dc98e59c803b9f87589b7ed56fb8e4547e96af76fde0c8edc2d1c2f900a6c9ab",
+              "apply nrmenu_zve10m2_v1 (v2 async Video NR Custom Key Shooting slot 5 leaf 1007 + 2560p playback classifiers; OFFLINE-EMULATED ONLY)"),
+    "NR38":  ("libJit_zve10m2_nrmenu38.so", "59c9d5331393eff13e4865a53c258f495c0199fcab1334f17a7bbcccb4bb774d",
+              "put back nrmenu_zve10m2_v1"),
+    "HEV36": ("libJit_zve10m2_pal25hevc36.so", "89904b06d000572539988fdb43a9dbd0605d9fc66a06c94bf5f8413547440ede",
+              "read-only check of pal25_hevc_422_zve10m2_v1 (PAL 25p XAVC S 4K 4:2:2 HEVC sites in appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HEV37": ("libJit_zve10m2_pal25hevc37.so", "2c5d64edcbf0f1f320bb6aa7fe99073132149fedcc3404b7331d69af00fada65",
+              "apply pal25_hevc_422_zve10m2_v1 (PAL 25p 4:2:2 HEVC VPC 2->7 in appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HEV38": ("libJit_zve10m2_pal25hevc38.so", "cf1e7a37493594586713f8f7970034d7f992ddabe764146d21d789a9868a57c6",
+              "put back pal25_hevc_422_zve10m2_v1"),
+    "SIH19": ("libJit_zve10m2_sih19.so", "108b63e799a9c1d8dc53d5ec3c2afed23d0b9e8c246207472344c468a49a4acb",
+              "apply ogfilesih2560_zve10m2_v1 (XAVC S-I 4K HEVC 4:2:2 10-bit 3840x2560 on top of L19; OFFLINE-EMULATED ONLY)"),
+    "SIH20": ("libJit_zve10m2_sih20.so", "1d35801375350b117d2e2b829359324bb196fa71659150b11687d0520c6a94a4",
+              "put back ogfilesih2560_zve10m2_v1"),
 }
+READ_ONLY_STEPS = ("AWB15", "LAF15", "NR36", "HEV36")
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800,
+               "AWB": 6000, "LAF": 6100, "NR": 6200, "HEV": 6300, "SIH": 6400}
+def _step_parts(k):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", k)
+    return (m.group(1), m.group(2)) if m else (k, "0")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -138,15 +172,27 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    lvl = _step_parts(WHICH)[1]
+    if WHICH in READ_ONLY_STEPS:
+        verdict = pick("== level 15 verdict: ") or pick("== level 36 verdict: ")
+        outcome = ("READY" if verdict and "READY:" in verdict and "NOT READY" not in verdict else
+                   "APPLIED" if verdict and "APPLIED:" in verdict else
+                   "PARTLY APPLIED" if verdict and "PARTLY APPLIED:" in verdict else
+                   "NOT READY" if verdict else "UNKNOWN")
+        ok = outcome in ("READY", "APPLIED")
+        outcome_line = verdict
+    else:
+        outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+                   "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+        ok = outcome in ("DONE", "NOTHING TO DO")
+        outcome_line = pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": ok,
+                   "outcome_line": outcome_line,
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -456,7 +502,11 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        if WHICH in READ_ONLY_STEPS:
+            text = "readcheck 1 level %s\n== level %s: check (read-only)\n== level %s verdict: READY: all guards and sites stock (canned)\n== done\n" % (lvl, lvl, lvl)
+        else:
+            text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zve10m2

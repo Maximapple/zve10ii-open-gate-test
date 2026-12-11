@@ -24,7 +24,7 @@ cd "${RC_DIR:-$H/../helper}"
 CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
-ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19"
+ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19 awb15 awb16 awb17 laf15 laf16 laf17 sih19 sih20 nrmenu36 nrmenu37 nrmenu38 pal25hevc36 pal25hevc37 pal25hevc38"
 STEPS="${ONLY_STEPS:-$ALL_STEPS}"
 want_step() {
   [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]
@@ -78,6 +78,33 @@ fi
 if want_step "J19"; then
   "${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile57r300m1_zve10m2_v3.h"' $AV readcheck.c -o "$OUT/libJit_zve10m2_J19.so"
 fi
+if want_step "awb15"; then
+  "${CC[@]}" -I"$H" -I. '-DCHECK_H="expected_awb_check_zve10m2_v1.h"' '-DCHECK_DESIGN="awb_fx2_zve10m2_v1"' "$H/cp_words_check_zve10m2.c" "$SEN" -o "$OUT/libJit_zve10m2_awb15.so"
+fi
+if want_step "laf15"; then
+  "${CC[@]}" -I"$H" -I. '-DCHECK_H="expected_laf_check_zve10m2_v1.h"' '-DCHECK_DESIGN="lens_af_bypass_zve10m2_v1"' "$H/cp_words_check_zve10m2.c" "$SEN" -o "$OUT/libJit_zve10m2_laf15.so"
+fi
+for L in 16 17; do
+  if want_step "awb$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awb_fx2_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_awb$L.so"
+  fi
+  if want_step "laf$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lens_af_bypass_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_laf$L.so"
+  fi
+done
+for L in 19 20; do
+  if want_step "sih$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesih2560_zve10m2_v1.h"' $AV readcheck.c -o "$OUT/libJit_zve10m2_sih$L.so"
+  fi
+done
+for L in 36 37 38; do
+  if want_step "nrmenu$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_nrmenu_zve10m2_v1.h"' readcheck.c -o "$OUT/libJit_zve10m2_nrmenu$L.so"
+  fi
+  if want_step "pal25hevc$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_pal25_hevc_422_zve10m2_v1.h"' pal25_hevc_422.c -o "$OUT/libJit_zve10m2_pal25hevc$L.so"
+  fi
+done
 cd "$OUT"
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then

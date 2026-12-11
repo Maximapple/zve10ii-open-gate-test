@@ -1,0 +1,81 @@
+{
+ "schema_version": 1,
+ "design": "pal25_hevc_422_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "PAL 25p HEVC 4:2:2 10-bit via XAVC S 4K 4:2:2 10-bit 140M (volatile RAM COW mprotect)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "patches": [
+  {
+   "id": "CONV-VPC",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "infra_wrapper_mpr::detail::convert2MovieMainParams",
+   "file_off": "0x317c350",
+   "va": "0x317c350",
+   "length": 4,
+   "old": "40008052",
+   "new": "e0008052",
+   "note": "XAVC S 4K 4:2:2 10-bit VPC: mov w0, #2 -> mov w0, #7"
+  },
+  {
+   "id": "MPR-VPC",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "infra_wrapper_mpr::detail::mpr_SetMovieRecParam",
+   "file_off": "0x3180a04",
+   "va": "0x3180a04",
+   "length": 4,
+   "old": "40008052",
+   "new": "e0008052",
+   "note": "XAVC S 4K chroma==1 VPC: mov w0, #2 -> mov w0, #7 (stored at [x29, #0x474])"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x317c340",
+   "va": "0x317c340",
+   "length": 16,
+   "bytes": "a0008052fdffff1760008052fbffff17",
+   "note": "convert2MovieMainParams aligned pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x317c360",
+   "va": "0x317c360",
+   "length": 16,
+   "bytes": "f55b42a9f76343a9f96b44a9fb7345a9",
+   "note": "convert2MovieMainParams aligned post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x31809f0",
+   "va": "0x31809f0",
+   "length": 16,
+   "bytes": "2cbb0394c2c48452aaffff17bf7704b9",
+   "note": "mpr_SetMovieRecParam aligned pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x3180a10",
+   "va": "0x3180a10",
+   "length": 16,
+   "bytes": "200400341f04007120030054778300d0",
+   "note": "mpr_SetMovieRecParam aligned post-guard"
+  }
+ ]
+}

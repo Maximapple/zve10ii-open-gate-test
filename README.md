@@ -134,9 +134,19 @@ Zip `windows/camera_private` (every OS writes there; the Android app has an Expo
 - for a recording: the file's resolution and whether the picture is the whole 3:2 frame,
 - the `panel types:` line.
 
+## Wave 5 test features (OFFLINE-EMULATED ONLY)
+
+The Wave 5 helpers (`awb_fx2_zve10m2_v1`, `lens_af_bypass_zve10m2_v1`, `nrmenu_zve10m2_v1`, `pal25_hevc_422_zve10m2_v1`, `ogfilesih2560_zve10m2_v1`) are **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**:
+
+- `awb_fx2_zve10m2_v1` (`AWB15..17`, FX2 AWB parity in `cpapp-b.bin`) — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**
+- `lens_af_bypass_zve10m2_v1` (`LAF15..17`, Erlla Method 05 lens-AF filter bypass in `cpapp-b.bin`) — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**
+- `nrmenu_zve10m2_v1` (`NR36..38`, async v2 NR Strength Shooting menu in `appFw.so` + `libObj.so`) — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**
+- `pal25_hevc_422_zve10m2_v1` (`HEV36..38`, PAL 25p 4:2:2 HEVC/LongGOP VPC unlock in `appFw.so`) — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**
+- `ogfilesih2560_zve10m2_v1` (`SIH19..20`, XAVC S-I 4K/HD 2560p open-gate profiles in `appFw.so` + `libmpr.so`) — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware**
+
 ## What is inside
 
-`windows/tools` holds everything every OS runs: the session scripts, 22 pinned helper libraries with their C source and build scripts,
+`windows/tools` holds everything every OS runs: the session scripts, 36 pinned helper libraries with their C source and build scripts,
 the designs (JSON: every byte each step changes, with the stock bytes it must find first), the builders and emulations that produced
 them, and a pinned copy of Sony-PMCA-RE for the USB service login. `PORT_NOTES.md` has the technical summary.
 

@@ -3382,6 +3382,7 @@ static i64 pb_pm = -1;                     /* /proc/self/mem */
 static u64 pb_lo, pb_hi, pb_block_at;      /* PB_LIB's mapping with file offset 0 (lo = its load base); the code block (0: none found) */
 static u64 pb_node[PB_MAX];                /* the tree node of each tree entry's key */
 static u8 pb_got_s0[PB_MAX][16];           /* the bytes each seg0 entry held when checked (an undo of a put-back label slot writes them back) */
+static u8 pb_got_ds[PB_MAX][16];           /* the bytes each data entry held when checked (an undo of a put-back label slot writes them back) */
 
 __attribute__((noinline)) static int pb_rd(u64 at, void *out, u64 n)
 {
@@ -3508,7 +3509,11 @@ __attribute__((noinline)) static int pb_block_ok(u64 b)
 }
 
 /* A pointer entry: its line, and PB_STOCK (load base + its stock target), PB_TARGET (a block of ours + its offset), PB_OTHER or PB_UNREAD. */
+#ifdef PB_PTR_VOLATILE
+static int pb_ptr_state(const volatile struct pb_ptr *p)
+#else
 static int pb_ptr_state(const struct pb_ptr *p)
+#endif
 {
     u64 v = 0;
     puts_("  ptr "); pb_x(p->va); puts_(" ");
@@ -3589,14 +3594,15 @@ static int pb_make_block(void)
 
 static void pb_run(void)
 {
-    static u8 st_s0[PB_MAX], st_ds[PB_MAX], st_p[PB_MAX], st_t[PB_MAX], tmp[16];
+    static u8 st_s0[PB_MAX], st_ds[PB_MAX], st_p[PB_MAX], st_t[PB_MAX];
     u64 n_s0 = PB_N_S0, n_ds = PB_N_DS, n_p = PB_N_PTR, n_t = PB_N_TREE;
     int bad = 0, n_stock = 0, n_target = 0, n_runtime = 0, n_file = 0;
     for (u64 i = 0; i < n_s0; i++) {
         const struct pb_site *e = &pb_s0[i];
         st_s0[i] = (u8)pb_site("seg0", e, e->off < pb_hi - pb_lo && e->len <= pb_hi - pb_lo - e->off, pb_got_s0[i]);
     }
-    for (u64 i = 0; i < n_ds; i++) st_ds[i] = (u8)pb_site("data", &pb_ds[i], pb_mapped(pb_ds[i].off, pb_ds[i].len, pb_ds_foff[i]), tmp);
+    for (u64 i = 0; i < n_ds; i++)
+        st_ds[i] = (u8)pb_site("data", &pb_ds[i], pb_mapped(pb_ds[i].off, pb_ds[i].len, pb_ds_foff[i]), pb_got_ds[i]);
     for (u64 i = 0; i < n_p; i++) st_p[i] = (u8)pb_ptr_state(&pb_ptr[i]);
     for (u64 i = 0; i < n_t; i++) st_t[i] = (u8)pb_tree(i);
     for (u64 i = 0; i < n_s0; i++) {
@@ -3604,7 +3610,11 @@ static void pb_run(void)
         else if (pb_s0[i].kind == 2) { if (st_s0[i]) n_runtime++; else n_file++; }
         else if (pb_s0[i].kind) { if (st_s0[i]) n_target++; else n_stock++; }
     }
-    for (u64 i = 0; i < n_ds; i++) { if (st_ds[i] >= PB_OTHER) bad = 1; else if (pb_ds[i].kind) { if (st_ds[i]) n_target++; else n_stock++; } }
+    for (u64 i = 0; i < n_ds; i++) {
+        if (st_ds[i] >= PB_OTHER) bad = 1;
+        else if (pb_ds[i].kind == 2) { if (st_ds[i]) n_runtime++; else n_file++; }
+        else if (pb_ds[i].kind) { if (st_ds[i]) n_target++; else n_stock++; }
+    }
     int p_stock = 0;
     for (u64 i = 0; i < n_p; i++) { if (st_p[i] >= PB_OTHER) bad = 1; else if (st_p[i]) n_target++; else { n_stock++; p_stock++; } }
     (void)p_stock;
@@ -3616,6 +3626,12 @@ static void pb_run(void)
             if (pb_rd(pb_block_at + 16, &dp, 8) && pb_rd(dp, dw, 24)) {
                 puts_(", data "); pb_x(dp); puts_(": staged "); putnum(dw[0]); puts_(" gets "); putnum(dw[1]);
                 puts_(" commits "); putnum(dw[2]); puts_(" last "); putnum(dw[3]); puts_(" label "); putnum(dw[4]); puts_(" id "); pb_x(dw[5]);
+#ifdef PB_DATA_WORDS
+                {
+                    u32 dwx[PB_DATA_WORDS];
+                    if (pb_rd(dp, dwx, sizeof dwx)) { puts_("\ndata words:"); for (u64 i = 0; i < PB_DATA_WORDS; i++) { puts_(" "); pb_x(dwx[i]); } }
+                }
+#endif
             }
             puts_("\n");
         } else puts_("no block in place\n");
@@ -3625,7 +3641,7 @@ static void pb_run(void)
     puts_(bad ? "; something is neither (see the lines above)\n" : "\n");
 #if LEVEL == 36
     if (bad) puts_("== level 36 verdict: NOT READY: see the lines above\n");
-    else if (!n_target) puts_("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes\n");
+    else if (!n_target && !n_runtime) puts_("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes\n");
     else if (!n_stock) puts_("== level 36 verdict: APPLIED: every site holds the design's bytes\n");
     else puts_("== level 36 verdict: PARTLY APPLIED: some sites hold the stock bytes, some the design's\n");
 #else
@@ -3650,11 +3666,14 @@ static void pb_run(void)
             done_p[i] = 1; failed = !pb_put("ptr ", pb_ptr[i].va, pb_lo + pb_ptr[i].va, &v, 8, 0);
         }
     for (u64 i = 0; i < n_ds && !failed; i++)
-        if (pb_ds[i].kind && st_ds[i] == PB_STOCK) { done_ds[i] = 1; failed = !pb_put("data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].changed, pb_ds[i].len, 0); }
+        if (pb_ds[i].kind == 1 && st_ds[i] == PB_STOCK) { done_ds[i] = 1; failed = !pb_put("data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].changed, pb_ds[i].len, 0); }
     if (!failed) { puts_("DONE: every site holds the target bytes (apply)\n"); return; }
 #else
-    for (u64 i = 0; i < n_ds && !failed; i++)
-        if (pb_ds[i].kind && st_ds[i] == PB_TARGET) { done_ds[i] = 1; failed = !pb_put("data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].stock, pb_ds[i].len, 0); }
+    for (u64 k = 0; k < n_ds && !failed; k++) {
+        u64 i = n_ds - 1 - k;
+        if (pb_ds[i].kind && st_ds[i] == PB_TARGET)
+            { done_ds[i] = 1; failed = !pb_put(pb_ds[i].kind == 2 ? "data label " : "data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].stock, pb_ds[i].len, 0); }
+    }
     for (u64 k = 0; k < n_p && !failed; k++) {
         u64 i = n_p - 1 - k, v = pb_lo + pb_ptr[i].old_target;
         if (st_p[i] == PB_TARGET) { done_p[i] = 1; failed = !pb_put("ptr ", pb_ptr[i].va, pb_lo + pb_ptr[i].va, &v, 8, 0); }
@@ -3673,8 +3692,10 @@ static void pb_run(void)
     /* Something failed: every site this run touched goes back to what it held, in the reverse order of the writes. */
     int undo_bad = 0;
 #if LEVEL == 37
-    for (u64 i = 0; i < n_ds; i++)
+    for (u64 k = 0; k < n_ds; k++) {
+        u64 i = n_ds - 1 - k;
         if (done_ds[i]) undo_bad |= !pb_put("data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].stock, pb_ds[i].len, 1);
+    }
     for (u64 k = 0; k < n_p; k++) {
         u64 i = n_p - 1 - k, v = pb_lo + pb_ptr[i].old_target;
         if (done_p[i]) undo_bad |= !pb_put("ptr ", pb_ptr[i].va, pb_lo + pb_ptr[i].va, &v, 8, 1);
@@ -3699,7 +3720,9 @@ static void pb_run(void)
         if (done_p[i]) undo_bad |= !pb_put("ptr ", pb_ptr[i].va, pb_lo + pb_ptr[i].va, &v, 8, 1);
     }
     for (u64 i = 0; i < n_ds; i++)
-        if (done_ds[i]) undo_bad |= !pb_put("data site ", pb_ds[i].off, pb_lo + pb_ds[i].off, pb_ds[i].changed, pb_ds[i].len, 1);
+        if (done_ds[i])
+            undo_bad |= !pb_put(pb_ds[i].kind == 2 ? "data label " : "data site ", pb_ds[i].off, pb_lo + pb_ds[i].off,
+                                pb_ds[i].kind == 2 ? pb_got_ds[i] : pb_ds[i].changed, pb_ds[i].len, 1);
 #endif
     puts_(undo_bad ? "UNDO INCOMPLETE: main-processor memory may be partly changed; cold boot the camera (battery out) before anything else\n"
                    : "NOT DONE: a step failed; every site this run touched was put back\n");
@@ -3710,6 +3733,9 @@ static void pb_level(void)
 {
     u64 f; char perms[8];
     puts_("== level " RC_STR(LEVEL) ": " PB_VERB " the sites of " PB_DESIGN " in " PB_LIB "\n");
+#ifdef PB_BUILD
+    puts_("build " PB_BUILD "\n");
+#endif
     if (!pb_maps(1, 0, 0, &pb_lo, &pb_hi, &f, perms)) { puts_("!! " PB_LIB " is not in this process's list of mappings; nothing is written\n"); return; }
     puts_(PB_LIB " mapped at "); pb_x(pb_lo); puts_("-"); pb_x(pb_hi); puts_(" "); puts_(perms); puts_("\n");
     pb_pm = sys_open(TEST_ROOT "/proc/self/mem", LEVEL == 36 ? F_RDONLY : 2, 0);
