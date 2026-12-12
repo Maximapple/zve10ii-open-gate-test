@@ -445,7 +445,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.b(ADDR_SET_SHUT_SEQ + 4)
 
     a.label("hook_set_shut_seq")
-    a.cbnz("w2", "tramp_set_shut_seq")
+    # Note: do NOT bypass on w2 != 0; ZV-E10 II dial callers (0x021b2eb0, 0x021b3f34, 0x01a7eab0) pass w2=1 wrap flag.
     for ret_va in (RET_BYPASS_MODE_SYNC, RET_BYPASS_ABS_A, RET_BYPASS_ABS_B):
         a.adrp_add("x9", ret_va)
         a.cmp_reg("x30", "x9")
@@ -591,6 +591,7 @@ def build_cave() -> Tuple[bytes, Dict[str, int]]:
     a.label("key_consumed")
     a.mov_imm("w1", KEY_NONE)
     a.str_uoff("w1", "x20", 0)
+    a.str_uoff("w1", "x21", 0)
     a.ldp_uoff("x21", "x22", "sp", 0x20)
     a.ldp_uoff("x19", "x20", "sp", 0x10)
     a.ldp_post("x29", "x30", "sp", 0x40)
@@ -879,7 +880,7 @@ def build_artifacts(z: bytes):
         "pb_entries": len(sites),
         "labels": {k: hex(v) for k, v in labels.items()},
         "patches": patches,
-        "status": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE",
+        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
     }
     return cave_new, labels, hook_specs, sites, design, hdr_text
 

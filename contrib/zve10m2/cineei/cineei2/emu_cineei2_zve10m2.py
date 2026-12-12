@@ -63,13 +63,19 @@ def run_hook_suite(z: bytes, applied_proc: E.SparseProcess, check):
         if (r_info & 0xFFFFFFFF) == 1027:
             uc.mem_write(r_off, struct.pack("<Q", r_add))
 
-    # Overlay applied cave, 4 hooks, SUP_TABLE[0x561] predicate, and live BIH from SparseProcess
+    # Overlay applied cave, 4 hooks, SUP_TABLE[0x561] predicate, live BIH, and all 60 C-ui col-3 bytes from SparseProcess
     uc.mem_write(CAVE_VA, applied_proc.read(E.BASE + CAVE_VA, CAVE_SIZE))
     for va in (0x03270ED0, 0x03270F70, 0x02DDE604, 0x02DDDE54):
         uc.mem_write(va, applied_proc.read(E.BASE + va, 4))
     pred_live = struct.unpack("<Q", applied_proc.read(E.BASE + 0x04AAFBA0, 8))[0]
     uc.mem_write(0x04AAFBA0, struct.pack("<Q", pred_live - E.BASE))
     uc.mem_write(RAM_BASE_ISO_HIGH_VA, applied_proc.read(E.BASE + RAM_BASE_ISO_HIGH_VA, 4))
+    des_ui = json.loads((HERE / "cineei2_zve10m2_v1.json").read_text())
+    ui_patches = [p for p in des_ui["patches"] if p["kind"] == "C-ui"]
+    check(len(ui_patches) == 60, f"cineei2 json has 60 C-ui patches, got {len(ui_patches)}")
+    for p in ui_patches:
+        pva = int(p["va"], 16)
+        uc.mem_write(pva, applied_proc.read(E.BASE + pva, 1))
 
     STACK = 0x18028000
     STOP = 0x18030000
@@ -107,6 +113,16 @@ def run_hook_suite(z: bytes, applied_proc: E.SparseProcess, check):
             break
     assert found_col
     check(call(0x01AC8438) == 3, "col resolver (0x01ac8438) == 3 (GL)")
+    check(call(0x01ADAC94, 0x04FD1798) == 1, "MenuUtility submenu 0x4fd1798 (Log Shooting Setting) col 3 == 1")
+    check(call(0x01ADADA4, 0x04F04740) == 1, "MenuUtility leaf 0x561 (Log Shooting) col 3 == 1")
+    check(call(0x01ADADA4, 0x04EF2F00) == 1, "MenuUtility leaf 0x612 (Base ISO) col 3 == 1 (was 0 at stock)")
+    r0_561 = struct.unpack_from("<Q", z, 0x04F04740 - 0x10000 + 0x58)[0]
+    rows_561_applied = [struct.unpack("<H", uc.mem_read(r0_561 + r * 0xB0 + 0x1C + 6, 2))[0] for r in range(5)]
+    rows_561_stock = [struct.unpack_from("<H", z, (r0_561 - 0x10000) + r * 0xB0 + 0x1C + 6)[0] for r in range(5)]
+    check(rows_561_stock == [1, 1, 0, 0, 0] and rows_561_applied == [1, 1, 0, 1, 1],
+          f"leaf 0x561 col 3 rows: stock={rows_561_stock} applied={rows_561_applied}")
+    check(struct.unpack_from("<H", z, 0x04EF2F00 - 0x10000 + 0x2C + 6)[0] == 0,
+          "regression guard: stock leaf 0x612 col 3 was 0 before fix")
 
     # 2. Base ISO High formatter (0x01ac9c4c) with applied 0x09ffac90 == 0x13 -> sid 0x65e ("2500")
     FAKE_OBJ = 0x18012000

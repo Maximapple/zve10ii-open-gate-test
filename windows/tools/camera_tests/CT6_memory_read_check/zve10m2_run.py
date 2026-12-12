@@ -112,12 +112,12 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
-    # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
-    "C36": ("libJit_zve10m2_sa36.so", "318415041beb565a1d32e57599435db573e563949a14f7c1a7b506c4cd23b73f",
+    # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+    "C36": ("libJit_zve10m2_sa36.so", "826fe0c3c4455e61ee8bcd782c0bd0773a488c813bd05e7a48fe6c1b949f3be2",
             "read-only check for shutterangle3_zve10m2_v1 in appFw.so (173 sites, 0 writes)"),
-    "C37": ("libJit_zve10m2_sa37.so", "b0a39f829284034d023da875e7c19a06c3efc4cb7705d135cec6260341fc8ca4",
+    "C37": ("libJit_zve10m2_sa37.so", "75c59955ba27d4764de1bfb5b18448be2b1b9e0f069df460d79bcb94ccbc8f0a",
             "apply True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: 19 angles, centered dual-plane OSD, FPS/S&Q sync, C1 toggle)"),
-    "C38": ("libJit_zve10m2_sa38.so", "f6f21dc14ef40ae2310a5353c4884c921ccae7c8bb20c224fc7b7a680e109b8f",
+    "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003",
             "put back True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: remove 14 hooks and zero RX cave)"),
     # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
     "E36": ("libJit_zve10m2_cineei2_36.so", "2337dd62e27a6b6389d5d0655f0dba14360120d715e23ec27d96cb71beab8e68",

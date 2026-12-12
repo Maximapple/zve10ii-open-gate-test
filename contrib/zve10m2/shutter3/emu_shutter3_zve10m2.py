@@ -41,6 +41,7 @@ from consts_zve10m2 import (
     ADDR_VIEW_MP_UPDATE_RET,
     ADDR_WIDGET_GET_MODE,
     ADDR_WIDGET_SET_MODE,
+    ANGLES_OSD,
     APPFW_MAPPED,
     DEFAULT_ANGLE_IDX,
     KEY_CUR_SHUTTER,
@@ -61,6 +62,7 @@ from consts_zve10m2 import (
     STATE_MAGIC,
     TOGGLE_KEY_C1,
     TOGGLE_KEY_C1_OFF,
+    TOGGLE_KEY_C1_REPEAT,
 )
 
 X = lambda n: getattr(A, f"UC_ARM64_REG_X{n}")
@@ -74,7 +76,8 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     code_regions = [
         (0x015FF000, 0x00004000),  # .rela.dyn RX cave (0x01600008)
         (0x0160F000, 0x00004000),  # ADDR_MEMSET_PLT / WIDGET_GET_MODE / WIDGET_SET_MODE
-        (0x01751000, 0x00002000),  # ADDR_KEY_REMAP_FN (0x01751C14)
+        (0x0174F000, 0x00004000),  # ADDR_KEY_REMAP_FN (0x01751C14) + 0x0174FDF0 + 0x017507B4
+        (0x01757000, 0x00002000),  # post-remap 0x01757C6C
         (0x0176A000, 0x00002000),  # ADDR_TOKEN_LIST_CLEAR (0x0176AEC4)
         (0x01793000, 0x00002000),  # ADDR_OSD_TOKEN_SET_STR (0x01793108)
         (0x017D0000, 0x00003000),  # view_mp_shutter_speed, update, desc, sync
@@ -265,9 +268,21 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
             uc.reg_write(A.UC_ARM64_REG_PC, STOP)
         elif addr == ADDR_KEY_REMAP_BL + 4:
             uc.reg_write(A.UC_ARM64_REG_PC, STOP)
-        elif addr == ADDR_KEY_REMAP_FN:
-            events["key_remap_orig"] += 1
+        elif addr == 0x017507B4:
             stop_ret(0)
+        elif addr == 0x0174FDF0:
+            # Custom-key lookup stub inside 0x01751C14: simulate C1 mapped to custom func 0x02070001
+            out_ptr = uc.reg_read(X(1))
+            in_ptr = uc.reg_read(X(2))
+            kc = struct.unpack("<I", uc.mem_read(in_ptr, 4))[0]
+            uc.mem_write(out_ptr, struct.pack("<I", 0x02070001 if kc == TOGGLE_KEY_C1 else KEY_NONE))
+            stop_ret()
+        elif addr == 0x01757C6C:
+            events["key_post_remap_reached"] = events.get("key_post_remap_reached", 0) + 1
+            stop_ret(0)
+        elif addr == 0x01D95CBC or addr == 0x01D95BCC:
+            events["key_remap_exit"] = events.get("key_remap_exit", 0) + 1
+            uc.reg_write(A.UC_ARM64_REG_PC, STOP)
         elif addr == ADDR_OSD_FORMAT + 4:
             events["osd_fmt_orig"] += 1
             stop_ret()
@@ -380,37 +395,67 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     call(labels["hook_sq_fps_sync"])
     assert get_cur_shutter() == (1, 100)
 
-    # C1 toggle in movie manual mode: x1 points directly to keycode slot ([x20 + 8])
+    # C1 toggle in movie manual mode through real 0x01D95B68..0x01D95CBC (pre-remap hook at 0x01D95BB0):
+    # 0x01751C14 remaps C1 -> 0x02070001 if reached; pre-remap hook intercepts C1 first and clears both
+    # [x20,#0] (&[x29,#0x1f8]) and [x21,#0] (&[x29,#0x80]) to KEY_NONE so 0x01D95BB8 exits via 0x01D95CBC.
     KEY_PKT = 0x10010000
+    KEY_OUT = 0x10010400
+    KEY_RAW = 0x10010800
     mu.mem_write(G_SYSMODE, struct.pack("<I", 15))
     set_movie_fps(7, 4)
-    mu.mem_write(KEY_PKT, struct.pack("<IIII", TOGGLE_KEY_C1, 0, 0, 0))
-    call(ADDR_KEY_REMAP_BL, x0=0x10012000, x1=KEY_PKT, lr=STOP)
-    assert struct.unpack("<I", mu.mem_read(st + OFF_ENABLED, 4))[0] == 0
-    assert struct.unpack("<I", mu.mem_read(KEY_PKT, 4))[0] == KEY_NONE
-    mu.mem_write(KEY_PKT, struct.pack("<IIII", TOGGLE_KEY_C1_OFF, 0, 0, 0))
-    call(ADDR_KEY_REMAP_BL, x0=0x10012000, x1=KEY_PKT, lr=STOP)
-    assert struct.unpack("<I", mu.mem_read(KEY_PKT, 4))[0] == KEY_NONE
-    assert events["key_remap_orig"] == 0
 
-    # Stills mode C1 passes through untouched
+    def run_key_dispatch(kc: int):
+        mu.mem_write(KEY_RAW, struct.pack("<IIII", 1, 0, kc, 0))
+        x29_base = STACK - 0x2E0
+        mu.mem_write(x29_base + 0x1F0, struct.pack("<I", 0))
+        mu.mem_write(x29_base + 0x1F8, struct.pack("<I", kc))
+        mu.mem_write(x29_base + 0x80, struct.pack("<I", KEY_NONE))
+        mu.reg_write(A.UC_ARM64_REG_SP, x29_base)
+        mu.reg_write(X(29), x29_base)
+        mu.reg_write(X(20), x29_base + 0x1F0)
+        mu.reg_write(X(21), 0)
+        mu.reg_write(X(24), KEY_RAW - 8)
+        mu.reg_write(X(25), 0)
+        mu.reg_write(X(27), 0x10012000)
+        mu.reg_write(A.UC_ARM64_REG_LR, STOP)
+        mu.emu_start(0x01D95B68, STOP, count=200_000)
+        assert mu.reg_read(A.UC_ARM64_REG_PC) == STOP
+        buf_k = struct.unpack("<I", mu.mem_read(x29_base + 0x1F8, 4))[0]
+        out_k = struct.unpack("<I", mu.mem_read(x29_base + 0x80, 4))[0]
+        return buf_k, out_k
+
+    # Regression check: stock 0x01751C14 would remap C1 -> 0x02070001 if not intercepted before 0x01D95BB0
+    mu.mem_write(KEY_PKT, struct.pack("<I", TOGGLE_KEY_C1))
+    mu.mem_write(KEY_OUT, struct.pack("<I", KEY_NONE))
+    mu.mem_write(KEY_RAW, struct.pack("<I", TOGGLE_KEY_C1))
+    call(ADDR_KEY_REMAP_FN, x0=0x10012058, x1=KEY_PKT, x2=KEY_OUT, x3=KEY_RAW)
+    assert struct.unpack("<I", mu.mem_read(KEY_PKT, 4))[0] == 0x02070001
+
+    # Movie manual: C1 press toggles OFF and suppresses both buf_key & out_key to KEY_NONE
+    buf_k, out_k = run_key_dispatch(TOGGLE_KEY_C1)
+    assert struct.unpack("<I", mu.mem_read(st + OFF_ENABLED, 4))[0] == 0
+    assert buf_k == KEY_NONE and out_k == KEY_NONE
+    for k_extra in (TOGGLE_KEY_C1_OFF, TOGGLE_KEY_C1_REPEAT):
+        buf_k, out_k = run_key_dispatch(k_extra)
+        assert buf_k == KEY_NONE and out_k == KEY_NONE
+    assert events.get("key_post_remap_reached", 0) == 0
+
+    # Stills mode: C1 passes straight through to 0x01751C14 custom remapper (0x02070001)
     mu.mem_write(G_SYSMODE, struct.pack("<I", 1))
-    mu.mem_write(KEY_PKT, struct.pack("<IIII", TOGGLE_KEY_C1, 0, 0, 0))
-    call(ADDR_KEY_REMAP_BL, x0=0x10012000, x1=KEY_PKT, lr=STOP)
-    assert struct.unpack("<I", mu.mem_read(KEY_PKT, 4))[0] == TOGGLE_KEY_C1
-    assert events["key_remap_orig"] == 1
+    buf_k, _ = run_key_dispatch(TOGGLE_KEY_C1)
+    assert buf_k == 0x02070001
 
     # Back to movie mode, C1 toggles ON -> 180 deg @ 23.98p -> 1/50
     mu.mem_write(G_SYSMODE, struct.pack("<I", 15))
-    mu.mem_write(KEY_PKT, struct.pack("<IIII", TOGGLE_KEY_C1, 0, 0, 0))
-    call(ADDR_KEY_REMAP_BL, x0=0x10012000, x1=KEY_PKT, lr=STOP)
+    buf_k, out_k = run_key_dispatch(TOGGLE_KEY_C1)
+    assert buf_k == KEY_NONE and out_k == KEY_NONE
     assert struct.unpack("<I", mu.mem_read(st + OFF_ENABLED, 4))[0] == 1
     assert get_cur_shutter() == (1, 50)
-    log.append("PASS A1 state/C1/FPS: Movie/FileFormat/S&Q sync, attr+8 fallback, C1 toggle + stills passthrough")
+    log.append("PASS A1 state/C1/FPS: Movie/FileFormat/S&Q sync, attr+8 fallback, pre-remap C1 toggle + stills remapper passthrough")
 
-    # A2: Angle stepping + clamping + bypass callers
+    # A2: Angle stepping (including w2=1 dial/button callers) + clamping + 3 LR bypasses
     for _ in range(30):
-        call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=0)
+        call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=1)  # w2=1 must step angle too!
     assert struct.unpack("<I", mu.mem_read(st + OFF_ANGLE_IDX, 4))[0] == 18
     assert get_cur_shutter() == (1, 1600)
     for _ in range(30):
@@ -418,17 +463,15 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     assert struct.unpack("<I", mu.mem_read(st + OFF_ANGLE_IDX, 4))[0] == 0
     assert get_cur_shutter() == (1, 25)
     for _ in range(6):
-        call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=0)
+        call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=1)
     assert struct.unpack("<I", mu.mem_read(st + OFF_ANGLE_IDX, 4))[0] == 6
     assert get_cur_shutter() == (1, 50)
 
     before_orig = len(events["set_shut_seq_orig"])
-    call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=2, x2=1)
-    assert len(events["set_shut_seq_orig"]) == before_orig + 1
     for bp in (RET_BYPASS_MODE_SYNC, RET_BYPASS_ABS_A, RET_BYPASS_ABS_B):
         call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=0, lr=bp)
-    assert len(events["set_shut_seq_orig"]) == before_orig + 1 + 3
-    log.append("PASS A2 stepping/bypasses: 360..5.6 clamp, real BUILD_VALID_LIST quantization, w2 & 3 LR bypasses")
+    assert len(events["set_shut_seq_orig"]) == before_orig + 3
+    log.append("PASS A2 stepping/bypasses: w2=0/1 dial step 360..5.6 clamp, real BUILD_VALID_LIST quantization, 3 LR bypasses")
 
     # A3: Mode gating & lock-free dual-plane OSD
     for sm, ftv, exp in (
@@ -526,14 +569,37 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     assert events["locks"] == events["unlocks"]
     log.append("PASS A3/A4 OSD & Flex gating: lock-free dual-plane 180° OSD, LV1-3, MP hide/mode=3, FooterTouch, balanced locks")
 
-    # A5: Verify real shutter table quantization across angles @ 59.94p & 23.98p
-    for angle_idx in (0, 6, 10, 18):
-        mu.mem_write(st + OFF_ANGLE_IDX, struct.pack("<I", angle_idx))
-        set_movie_fps(7, 0)
-        call(labels["hook_movie_fps_sync"])
-        n, d = get_cur_shutter()
-        assert (n, d) in HW_SHUTTERS[1] and n == 1 and d >= 50
-    log.append("PASS A5 angle quantization sweep against real ZV-E10 II 1.02 shutter table")
+    # A5: Verify real shutter table quantization + all 19 "${v1}" OSD strings @ 25p, 50p, 23.98p, 59.94p
+    assert OSD_RAW_STR_PAT == 0x0200A0C2 and OSD_FOOTER_PAT == 0x0200A0B3
+    for ff_idx, fps_val, min_denom in ((7, 3, 25), (7, 1, 50), (7, 4, 25), (7, 0, 50)):
+        set_movie_fps(ff_idx, fps_val)
+        call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=(-30) & 0xFFFFFFFF, x2=1)
+        seen_osd = []
+        for angle_idx in range(len(ANGLES_OSD)):
+            assert struct.unpack("<I", mu.mem_read(st + OFF_ANGLE_IDX, 4))[0] == angle_idx
+            n, d = get_cur_shutter()
+            assert (n, d) in HW_SHUTTERS[1] and n == 1 and d >= min_denom
+            mu.mem_write(OSD_OBJ, bytes(0x400))
+            mu.reg_write(A.UC_ARM64_REG_SP, STACK - 0x30)
+            mu.mem_write(STACK - 0x30, struct.pack("<QQQQQ", 0, STOP, 0, 0, 0))
+            mu.reg_write(X(19), OSD_OBJ)
+            mu.reg_write(X(21), OSD_OBJ + 0x4C)
+            mu.reg_write(A.UC_ARM64_REG_PC, ADDR_OSD_FORMAT)
+            mu.emu_start(ADDR_OSD_FORMAT, STOP, count=200_000)
+            assert mu.mem_read(OSD_OBJ + 0x4B, 1)[0] == OSD_SENTINEL
+            seen_osd.append(events["osd_set_str"][-1][1])
+            mu.reg_write(A.UC_ARM64_REG_SP, STACK - 0x40)
+            mu.mem_write(STACK - 0x40, struct.pack("<QQQQ", 0, STOP, FTR_OBJ, 0))
+            mu.reg_write(X(1), FTR_OBJ)
+            mu.reg_write(X(3), FTR_VAL)
+            mu.reg_write(X(19), FTR_OBJ)
+            mu.reg_write(A.UC_ARM64_REG_PC, ADDR_FOOTER_TOUCH_SHUTTER)
+            mu.emu_start(ADDR_FOOTER_TOUCH_SHUTTER, STOP, count=200_000)
+            assert struct.unpack("<I", mu.mem_read(FTR_OBJ + 0x30, 4))[0] == 0x0200A0B3
+            assert events["osd_set_str"][-1][1] == ANGLES_OSD[angle_idx]
+            call(ADDR_SET_SHUT_SEQ, x0=0x10013000, x1=1, x2=1)
+        assert seen_osd == ANGLES_OSD
+    log.append("PASS A5 19-angle full sweep @ 25p/50p/23.98p/59.94p + pure ${v1} OSD check")
 
 
 def run_pb_so(so_path: Path, app_mem: bytearray, fail_write=None):

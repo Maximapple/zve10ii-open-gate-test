@@ -18,9 +18,9 @@ DESIGNS = REPO / "windows" / "tools" / "modding" / "designs"
 SHUTTER_DIR = REPO / "contrib" / "zve10m2" / "shutter3"
 
 EXPECTED_SO = {
-    "C36": ("libJit_zve10m2_sa36.so", "318415041beb565a1d32e57599435db573e563949a14f7c1a7b506c4cd23b73f"),
-    "C37": ("libJit_zve10m2_sa37.so", "b0a39f829284034d023da875e7c19a06c3efc4cb7705d135cec6260341fc8ca4"),
-    "C38": ("libJit_zve10m2_sa38.so", "f6f21dc14ef40ae2310a5353c4884c921ccae7c8bb20c224fc7b7a680e109b8f"),
+    "C36": ("libJit_zve10m2_sa36.so", "826fe0c3c4455e61ee8bcd782c0bd0773a488c813bd05e7a48fe6c1b949f3be2"),
+    "C37": ("libJit_zve10m2_sa37.so", "75c59955ba27d4764de1bfb5b18448be2b1b9e0f069df460d79bcb94ccbc8f0a"),
+    "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003"),
 }
 
 
