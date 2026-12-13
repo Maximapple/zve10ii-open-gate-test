@@ -17,7 +17,7 @@
   python zve10m2_apply.py clear-57k-setting  [--dry-run]     (2026-12-23) clear the scaler unit-count setting that the 5.76K step of kits before 0.4 left
                  behind: the read-only check, then UC16, which writes 0 only if the byte reads 3. The camera SAVES that setting (a battery pull does
                  not clear it): switch off with the power switch afterwards. putback57 ends with the same step
-  every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
+  every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check, --firmware VERSION and -y/--yes (below)
 
 WHAT RAN ON REAL CAMERAS (testers' reports up to 24 December 2026; README, What testers found). The steps went in (DONE) in every report. Two
 cameras then record 3840x2560 and 5760x3840 at 24p with this kit (issues 6 and 14; only issue 14 measured that the picture is taller, and only with
@@ -584,6 +584,27 @@ CREDIT = ["%s %s (build %s) - Copyright (C) 2026 Arcane Lantern, https://github.
           "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."]
 
 
+def firmware_shown(given):
+    """The firmware version the camera shows: --firmware VERSION if given, else asked. Either way it must be FIRMWARE."""
+    if given is None:
+        shown = input("Firmware version in the camera's menu: ")
+    else:
+        shown = given
+        say("Firmware version in the camera's menu (--firmware): %s" % shown.strip())
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    return shown
+
+
+def confirmed(yes):
+    """YES before anything is sent: typed, or -y / --yes on the command line (every other check still runs)."""
+    if yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+        return True
+    return input("Type YES to write to the camera's memory: ").strip() == "YES"
+
+
 def main():
     for line in CREDIT:                                                     # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
@@ -607,6 +628,8 @@ def main():
     ap.add_argument("--no-vdseq-panic", action="store_true", help="only with putback or putback57: P17 goes first and clears the flag that this option of kits 0.2 to 0.4 set. The "
                                                                   "option itself (P16) was withdrawn in kit 0.5: testers' cameras froze instead of restarting, and the camera SAVES the flag, "
                                                                   "so it can outlast a battery pull")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), so the script does not ask")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -705,19 +728,18 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     else:
         say("Before you go on: a charged battery. %s" % LEAVE_MODE)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    shown = firmware_shown(a.firmware)
+    if not confirmed(a.yes):
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, oplan, FIRMWARE, applying)
+        one_session_apply(a.what, oplan, shown, applying)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1, how_to_connect(a.what, True)):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, zve10m2_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", shown]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
