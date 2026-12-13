@@ -112,10 +112,22 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_zve10m2_v1; OFFLINE-EMULATED ONLY - not yet tested on physical hardware).
+    "FHD41": ("libJit_zve10m2_fhd41.so", "293b18ae5cb6729c08772a4db9b399f7b58658ba924f5beb1e3bd88cb9e0afbd",
+              "apply fhd60_oversample_zve10m2_v1 (1080p 59.94p/50p 6K oversampling: 4 Thumb-2 sites 0x0B20->0x0830 + stock sensor-window guards; OFFLINE-EMULATED ONLY)"),
+    "FHD42": ("libJit_zve10m2_fhd42.so", "8364b2c6994547a9933a5433224d16f3851dff4c5fab0851a639b7a1ddef635a",
+              "put back fhd60_oversample_zve10m2_v1 (restore stock 1080p 59.94p/50p 0x0B20 readout)"),
 }
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "FHD": 6500}
+
+
+def _step_parts(k):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", k)
+    return (m.group(1), m.group(2)) if m else (k, "0")
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -142,7 +154,8 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    lvl = _step_parts(WHICH)[1]
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -456,7 +469,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zve10m2

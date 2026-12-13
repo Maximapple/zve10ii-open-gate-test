@@ -39,7 +39,8 @@
   "--no-screen",
   "--no-meta",
   "--a6700-window",
-  "--dsq-menu"
+  "--dsq-menu",
+  "--fhd60-oversample"
  ],
  "modes": [
   {
@@ -190,6 +191,20 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "6K-oversampled 1080p 50p/60p apply (offline-emulated)",
+   "args": [
+    "fhd60-oversample"
+   ],
+   "text": "Redirect 1080p 59.94p/50p from 3x3 line-skipping (0x0B20) to uncropped 6K 1:1 readout (0x0830, 5952x3348) with stock sensor-window guards (FHD41). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "6K-oversampled 1080p 50p/60p putback",
+   "args": [
+    "fhd60-oversample-putback"
+   ],
+   "text": "Put 1080p 59.94p/50p back to stock 0x0B20 readout (FHD42)."
   }
  ]
 }

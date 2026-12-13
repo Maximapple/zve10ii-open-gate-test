@@ -114,6 +114,10 @@ then send the folder (see below).
   FX3 a retry froze the camera); check the clips on a computer.
 - The 5.7K file is an enlargement of the 4336 x 2438 front end (as on the A6700), not more sensor detail than the 4K file.
 
+## 6K-oversampled 1080p 50p/60p (`fhd60_oversample_apply` / `fhd60_oversample_putback`, optional)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Launches `FHD41`/`FHD42` (`fhd60_oversample_zve10m2_v1`; see `contrib/zve10m2/fhd60_oversample/README.md`) to redirect 1080p 59.94p/50p from `0x0B20` (1984×1116 3×3 skip) to `0x0830` (5952×3348 uncropped 6K 1:1 readout) instead of the 1.06× cropped `0x0820`. Requires the stock 3348-row sensor window (`FHD41` enforces stock sensor-window guards and cannot be combined with Open Gate `L5`/`W5`).
+
 ## What nobody knows yet
 
 These come from the port notes (`PORT_NOTES.md`); a camera run answers them:

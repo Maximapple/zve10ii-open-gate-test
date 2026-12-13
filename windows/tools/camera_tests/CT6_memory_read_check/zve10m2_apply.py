@@ -93,7 +93,9 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # 6K-oversampled 1080p 59.94p/50p (fhd60_oversample_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "fhd60-oversample": ("FHD41",), "fhd60-oversample-putback": ("FHD42",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -385,7 +387,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "fhd60-oversample") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -402,6 +404,11 @@ def plan(a):
         raise SystemExit("--keep-records goes with apply, apply57, their putbacks or a test. Nothing was sent.")
     if getattr(a, "no_vdseq_panic", False) and a.what not in WINDOW_SETS:
         raise SystemExit("--no-vdseq-panic goes with apply, apply57, their putbacks or a test. Nothing was sent.")
+    if getattr(a, "fhd60_oversample", False):
+        if a.what in WINDOW_SETS:
+            raise SystemExit("--fhd60-oversample is incompatible with Open Gate sensor steps (L5/W5 widen 0x0830 to 3968/3876 rows > 16.68 ms 59.94p budget). Cold-boot and run fhd60-oversample standalone. Nothing was sent.")
+        if a.what not in ("fhd60-oversample", "fhd60-oversample-putback", "screen", "screen-putback"):
+            raise SystemExit("--fhd60-oversample goes with fhd60-oversample, fhd60-oversample-putback, screen, or screen-putback. Nothing was sent.")
     if a.no_meta:
         steps = tuple({"L19": "N19", "K19": "J19"}.get(k, k) for k in steps)
     if a.a6700_window:
@@ -432,6 +439,11 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "fhd60_oversample", False) and a.what not in ("fhd60-oversample", "fhd60-oversample-putback"):
+        if a.what == "screen-putback":
+            steps = ("FHD42",) + steps
+        else:
+            steps = steps + ("FHD41",)
     return steps
 
 
@@ -454,6 +466,7 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--fhd60-oversample", action="store_true", help="with fhd60-oversample, fhd60-oversample-putback, screen, or screen-putback: also apply/put back 1080p 59.94p/50p 6K oversampling (FHD41/FHD42; incompatible with Open Gate L5/W5)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -580,6 +593,12 @@ def main():
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+    if a.what == "fhd60-oversample" or "FHD41" in steps:
+        say("6K-oversampled 1080p 59.94p/50p (fhd60_oversample_zve10m2_v1, FHD41): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  1080p 59.94p (NTSC) / 50p (PAL) now selects 0x0830 (5952x3348 uncropped 6K 1:1 readout) instead of 0x0B20 (1984x1116 3x3 skip).")
+        say("  To return to stock: fhd60-oversample-putback (FHD42), or battery out for 10 seconds.")
+    elif a.what == "fhd60-oversample-putback":
+        say("fhd60_oversample_zve10m2_v1 (FHD42) is put back to stock (1080p 59.94p/50p uses 0x0B20 again).")
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

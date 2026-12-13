@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "design": "fhd60_oversample_zve10m2_v1",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "artifact": "cpapp-b.bin",
+  "load_base": "0x00108000",
+  "artifact_sha256": {
+    "cpapp-b.bin": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c"
+  },
+  "steps": {
+    "apply": "FHD41",
+    "putback": "FHD42"
+  },
+  "levels": {
+    "FHD41": 6541,
+    "FHD42": 6542
+  },
+  "site_pages": [
+    "0x00482000",
+    "0x00abc000"
+  ],
+  "sensor_guard_pages": [
+    "0x00d5b000",
+    "0x00e54000",
+    "0x00e55000",
+    "0x0105c000"
+  ],
+  "patches": [
+    {
+      "id": "A1",
+      "function": "LiveGetMode",
+      "ram_address": "0x00abc3a8",
+      "file_off": "0x9b43a8",
+      "page": "0x00abc000",
+      "length": 4,
+      "old": "4ff43266",
+      "new": "4ff40366",
+      "note": "mov.w r6, #0xb20 -> mov.w r6, #0x830"
+    },
+    {
+      "id": "A2",
+      "function": "LiveGetMode",
+      "ram_address": "0x00abc3ac",
+      "file_off": "0x9b43ac",
+      "page": "0x00abc000",
+      "length": 4,
+      "old": "4ff43261",
+      "new": "4ff40361",
+      "note": "mov.w r1, #0xb20 -> mov.w r1, #0x830"
+    },
+    {
+      "id": "A3",
+      "function": "RecGetMode",
+      "ram_address": "0x00482df2",
+      "file_off": "0x37adf2",
+      "page": "0x00482000",
+      "length": 4,
+      "old": "4ff43266",
+      "new": "4ff40366",
+      "note": "mov.w r6, #0xb20 -> mov.w r6, #0x830"
+    },
+    {
+      "id": "A4",
+      "function": "RecGetMode",
+      "ram_address": "0x00482df6",
+      "file_off": "0x37adf6",
+      "page": "0x00482000",
+      "length": 4,
+      "old": "4ff43261",
+      "new": "4ff40361",
+      "note": "mov.w r1, #0xb20 -> mov.w r1, #0x830"
+    }
+  ],
+  "guards": [
+    {
+      "kind": "code_anchor",
+      "ram_address": "0x00482ddc",
+      "file_off": "0x37addc",
+      "page": "0x00482000",
+      "length": 8,
+      "bytes": "4ff438614ff43866",
+      "note": "RecGetMode 1080p low-fps path mov.w r1, #0xb80; mov.w r6, #0xb80"
+    },
+    {
+      "kind": "code_anchor",
+      "ram_address": "0x00482e64",
+      "file_off": "0x37ae64",
+      "page": "0x00482000",
+      "length": 8,
+      "bytes": "4ff402664ff40261",
+      "note": "RecGetMode 4K60 crop path mov.w r6, #0x820; mov.w r1, #0x820"
+    },
+    {
+      "kind": "code_anchor",
+      "ram_address": "0x00abc3b2",
+      "file_off": "0x9b43b2",
+      "page": "0x00abc000",
+      "length": 8,
+      "bytes": "4ff402664ff40261",
+      "note": "LiveGetMode 4K60 crop path mov.w r6, #0x820; mov.w r1, #0x820"
+    },
+    {
+      "kind": "sensor_window",
+      "ram_address": "0x00d5bbf2",
+      "file_off": "0xc53bf2",
+      "page": "0x00d5b000",
+      "length": 2,
+      "bytes": "9601",
+      "note": "crop[2] (0x0830) start row 406 (L5=94, W5=214)"
+    },
+    {
+      "kind": "sensor_window",
+      "ram_address": "0x00e54bf4",
+      "file_off": "0xd4cbf4",
+      "page": "0x00e54000",
+      "length": 2,
+      "bytes": "140d",
+      "note": "stream0[2] (0x0830) height 3348 (L5=3968, W5=3876)"
+    },
+    {
+      "kind": "sensor_window",
+      "ram_address": "0x00e554e6",
+      "file_off": "0xd4d4e6",
+      "page": "0x00e55000",
+      "length": 2,
+      "bytes": "9601",
+      "note": "lc[2] (0x0830) reg start row 406 (L5=94, W5=214)"
+    },
+    {
+      "kind": "sensor_window",
+      "ram_address": "0x0105c0a1",
+      "file_off": "0xf540a1",
+      "page": "0x0105c000",
+      "length": 1,
+      "bytes": "e7",
+      "note": "register matrix col 1 first_row low byte 0xe7 (L5=0xaf, W5=0x27)"
+    }
+  ]
+}
