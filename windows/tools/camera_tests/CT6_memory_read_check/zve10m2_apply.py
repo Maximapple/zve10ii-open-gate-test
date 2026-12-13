@@ -6,7 +6,7 @@
   python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
   python zve10m2_apply.py screen | screen-putback  [--dsq-menu] [--dry-run]
   python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--no-vdseq-panic] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
-  every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
+  every one also takes --selftest (each step's self-test, nothing sent), --replug, --movie-check, --firmware VERSION and -y/--yes (below)
 
 NOTHING OF THIS KIT HAS RUN ON A ZV-E10 II. Every step was built from the 1.02 firmware files and checked in emulation only.
 
@@ -435,6 +435,27 @@ def plan(a):
     return steps
 
 
+def firmware_shown(given):
+    """The firmware version the camera shows: --firmware VERSION if given, else asked. Either way it must be FIRMWARE."""
+    if given is None:
+        shown = input("Firmware version in the camera's menu: ")
+    else:
+        shown = given
+        say("Firmware version in the camera's menu (--firmware): %s" % shown.strip())
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    return shown
+
+
+def confirmed(yes):
+    """YES before anything is sent: typed, or -y / --yes on the command line (every other check still runs)."""
+    if yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+        return True
+    return input("Type YES to write to the camera's memory: ").strip() == "YES"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
@@ -454,6 +475,8 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), so the script does not ask")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -532,19 +555,18 @@ def main():
         say("(If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
     else:
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    shown = firmware_shown(a.firmware)
+    if not confirmed(a.yes):
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, oplan, FIRMWARE, applying)
+        one_session_apply(a.what, oplan, shown, applying)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, zve10m2_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", shown]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
