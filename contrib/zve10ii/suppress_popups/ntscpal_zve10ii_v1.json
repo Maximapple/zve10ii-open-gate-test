@@ -1,0 +1,87 @@
+{
+ "schema_version": 1,
+ "design": "ntscpal_zve10ii_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+ "title": "ZV-E10 II 1.02 NTSC/PAL boot caution suppression (0x344/0x34c)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "timing_note": "Applies to warm standby/resume cycles only (not cold boot). Cold boot runs rep_boot_controller::init before USB upload.",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "caution_ids": {
+  "ntsc": "0x344",
+  "pal": "0x34c",
+  "no_caution": "0x46d"
+ },
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "patches": [
+  {
+   "id": "NTSCPAL-boot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x1f5a604",
+   "va": "0x1f5a604",
+   "old": "95050034",
+   "new": "2c000014",
+   "code": true,
+   "note": "cbz w21, #0x1f5a6b4 -> b #0x1f5a6b4 (skip NTSC/PAL modal 1)"
+  },
+  {
+   "id": "NTSCPAL-boot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x1f5ab10",
+   "va": "0x1f5ab10",
+   "old": "55040034",
+   "new": "22000014",
+   "code": true,
+   "note": "cbz w21, #0x1f5ab98 -> b #0x1f5ab98 (skip NTSC/PAL modal 2)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5a5f8",
+   "va": "0x1f5a5f8",
+   "len": 12,
+   "expected": "150040b9e00313aa969f3094",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5a608",
+   "va": "0x1f5a608",
+   "len": 16,
+   "expected": "f7040034ff060071e004005474c800d0",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5ab04",
+   "va": "0x1f5ab04",
+   "len": 12,
+   "expected": "150040b9e00313aa539e3094",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1f5ab14",
+   "va": "0x1f5ab14",
+   "len": 16,
+   "expected": "77030034ff060071a003005474c800d0",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 post-guard"
+  }
+ ]
+}

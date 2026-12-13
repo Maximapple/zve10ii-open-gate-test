@@ -112,10 +112,35 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Erlla Method 13 popup suppression (contrib/zve10ii/suppress_popups; 100% volatile RAM-only appFw.so patches; OFFLINE-EMULATED ONLY):
+    "HS36": ("libJit_zve10m2_HS36.so", "3755347235d95353950f5d2f8393aca2145d130e8dd40a787ff9099821e9fa74",
+             "check (read-only) hs10bit_zve10ii_v1: 28 guards and 26 sites (13 seg0 + 13 .data.rel.ro, caution 0x415 -> 0x46d) in appFw.so"),
+    "HS37": ("libJit_zve10m2_HS37.so", "c7729af1874fe326f1816fc67d6f1c24051ceca2f035890d9daa270bd2991dc9",
+             "apply hs10bit_zve10ii_v1 (suppress XAVC HS 4:2:2 10bit caution 0x415 -> 0x46d in appFw.so; immediate in RAM; OFFLINE-EMULATED ONLY)"),
+    "HS38": ("libJit_zve10m2_HS38.so", "8c92d4257a0d4c0ff611b609d7b7f4818d28642f7ef281536760089be5c83110",
+             "put back hs10bit_zve10ii_v1 (restore 26 sites to stock 0x415 / branch in appFw.so)"),
+    "NP36": ("libJit_zve10m2_NP36.so", "2fa82730a9e5f934ff2501232b06d7f11139e9e4c7eebd40ef0221450afa1251",
+             "check (read-only) ntscpal_zve10ii_v1: 5 guards and 2 sites (0x1f5a604, 0x1f5ab10) in appFw.so"),
+    "NP37": ("libJit_zve10m2_NP37.so", "a10876219cc08c647facbdf7d006fc6d5ecf6de764c3f5ddec49a6958a2f735a",
+             "apply ntscpal_zve10ii_v1 (skip NTSC/PAL cautions 0x344/0x34c in appFw.so; warm standby/resume cycles only; OFFLINE-EMULATED ONLY)"),
+    "NP38": ("libJit_zve10m2_NP38.so", "ea542f60f06ecad1ec840dbb8965c1ec64492e27fd47086dde4437c1ee7c589f",
+             "put back ntscpal_zve10ii_v1 (restore 2 cbz w21 branches in appFw.so)"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "HS": 3600, "NP": 3700}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -138,15 +163,18 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = pick("== level 36 verdict: ")
+    verdict_val = verdict.split(": ", 1)[1].split(":", 1)[0].strip() if verdict and ": " in verdict else None
+    outcome = (verdict_val if verdict_val else
+               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "READY", "APPLIED", "PARTLY APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -456,7 +484,10 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        last = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)" if WHICH in ("HS36", "NP36")
+                else "DONE: every site holds the target bytes (canned)")
+        lvl = step_level(WHICH)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\n%s\n== done, bytes written before this line: 0\n" % (lvl, lvl, last)
         return text.encode(), "canned"
     try:
         import emu_zve10m2

@@ -145,4 +145,15 @@ bytes with the stock firmware's and writes nothing if anything differs; a step t
 sensor steps refuse each other's state, and so do the 4K and 5.7K encoder steps; the camera's identity is checked by four code pages
 unique to ZV-E10 II 1.02 and three library files (another camera, or another firmware version, is refused).
 
+### Suppress Common Modal Popups (`--suppress-popups`, `--suppress-hs10bit`, `--suppress-ntsc-pal`)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+100% volatile RAM-only `appFw.so` patches implementing Erlla Method 13 (`contrib/zve10ii/suppress_popups`, zero flash/NAND/`Backup.bin`/`sdboot-loader` writes):
+
+- `hs10bit_zve10ii_v1` (26 sites: 13 `seg0` + 13 `.data.rel.ro`, `HS36`/`HS37`/`HS38`, `0x415` → `0x46d`): suppresses the XAVC HS 4:2:2 10bit playback environment popup across File Format/Rec Setting selection, 12 caution getters, and 13 static option rows. **`hs10bit` takes effect immediately in RAM.**
+- `ntscpal_zve10ii_v1` (2 sites, `NP36`/`NP37`/`NP38`, `0x344`/`0x34c` in `rep_boot_controller::init`): skips the "Running on NTSC." / "Running on PAL." boot modal checks. **`ntsc-pal` applies to warm standby/resume cycles only (not cold boot).**
+
+Launchers: `macos/suppress_popups_{check,apply,putback}.command`, `windows/suppress_popups_{check,apply,putback}.cmd`, and `linux/suppress_popups_{check,apply,putback}.sh` (or `--suppress-popups` / `--suppress-hs10bit` / `--suppress-ntsc-pal` with `zve10m2_apply.py`, and `--popup-mode {both,hs10bit,ntsc-pal}`).
+
 Licence: GPL-3.0 (see `LICENSE`). Use at your own risk.

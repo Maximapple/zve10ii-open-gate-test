@@ -93,7 +93,37 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Erlla Method 13 popup suppression (contrib/zve10ii/suppress_popups): 100% volatile RAM-only appFw.so patches (zero flash/NAND/Backup writes).
+         # OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+         "suppress-popups-check": ("HS36", "NP36"),
+         "suppress-popups": ("HS37", "NP37"),
+         "suppress-popups-putback": ("NP38", "HS38"),
+         "suppress-hs10bit-check": ("HS36",),
+         "suppress-hs10bit": ("HS37",),
+         "suppress-hs10bit-putback": ("HS38",),
+         "suppress-ntsc-pal-check": ("NP36",),
+         "suppress-ntsc-pal": ("NP37",),
+         "suppress-ntsc-pal-putback": ("NP38",)}
+POPUP_FLAG_MAP = {
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+}
+POPUP_FORMS = tuple(POPUP_FLAG_MAP.values())
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_zve10ii_v1, 26 sites: 13 seg0 + 13 .data.rel.ro, 0x415 -> 0x46d): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_zve10ii_v1, 2 sites, 0x344/0x34c): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -294,10 +324,14 @@ def one_session_plan(steps, applying):
     return (("check",) if applying else ()) + tuple(steps)
 
 
+ALSO_OK = {(k, o) for k in ("HS36", "NP36") for o in ("READY", "APPLIED", "PARTLY APPLIED")}
+
+
 def kit_adapter(plan):
     import one_session as osn
     screen = "S16" in plan
-    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, check_ok=lambda facts: check_ready(facts, screen),
+    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, also_ok=ALSO_OK,
+                               check_ok=lambda facts: check_ready(facts, screen),
                                name="zve10m2_one_session_%dsteps" % len(plan))
 
 
@@ -392,6 +426,9 @@ def plan(a):
     """The steps of a run, from the form and its options (a: what, no_screen, no_meta, a6700_window, keep_records, no_vdseq_panic): the launchers,
     the app and the publish's verify all take a run's steps from here."""
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and getattr(a, "popup_mode", "both") != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in APPLY_SETS:
@@ -432,10 +469,26 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "suppress_popups", False) or getattr(a, "suppress_hs10bit", False) or getattr(a, "suppress_ntsc_pal", False):
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        pmode = getattr(a, "popup_mode", "both")
+        want_hs = getattr(a, "suppress_hs10bit", False) or (getattr(a, "suppress_popups", False) and pmode in ("both", "hs10bit"))
+        want_np = getattr(a, "suppress_ntsc_pal", False) or (getattr(a, "suppress_popups", False) and pmode in ("both", "ntsc-pal"))
+        pop_apply = tuple((["HS37"] if want_hs else []) + (["NP37"] if want_np else []))
+        pop_putback = tuple((["NP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        steps = (pop_putback + steps) if (a.what in PUTBACK_SETS or a.what == "screen-putback") else (steps + pop_apply)
     return steps
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -454,7 +507,13 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
-    a = ap.parse_args()
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_zve10ii_v1 + ntscpal_zve10ii_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x415 -> 0x46d suppression (hs10bit_zve10ii_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x344/0x34c suppression (ntscpal_zve10ii_v1, NP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = plan(a)
@@ -505,16 +564,24 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
-    say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
-    say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if a.what in POPUP_CHECK_FORMS:
+        say("This only READS appFw.so in camera memory: nothing is written.")
+        for line in POPUP_NOTES:
+            say("  " + line)
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
+        say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
+        say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
+    elif a.what in POPUP_FORMS and a.what not in POPUP_CHECK_FORMS:
+        for line in POPUP_NOTES:
+            say("  " + line)
     elif not applying:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -523,8 +590,9 @@ def main():
         say("--keep-records: includes R16 (or R17 on putback) to keep L5 / W5 stored_records intact across drive-mode switches.")
     if a.no_vdseq_panic:
         say("--no-vdseq-panic (DIAGNOSTIC ONLY): includes P16 (or P17 on putback) to bypass CAM_VD_SEQUENCE fault 0x00481c16.")
-    say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the ZV-E10 II is not known:")
-    say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
+    if a.what not in POPUP_CHECK_FORMS:
+        say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does on the ZV-E10 II is not known:")
+        say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
     if a.what in APPLY_SETS + TESTS:
         say("Before you go on: the camera in %s, a charged battery," % STILL)
         say("and a camera that was cold booted and has not been on Movie or S&Q since. (If it starts on Movie: switch it to Still,")
@@ -534,7 +602,7 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.what not in POPUP_CHECK_FORMS and input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
