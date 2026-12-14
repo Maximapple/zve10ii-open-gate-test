@@ -1,0 +1,110 @@
+{
+ "schema_version": 1,
+ "design": "aspect16_zve10ii_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II (ZV-E10M2), firmware 1.02",
+ "title": "Unlock 16:9 Aspect Marker (val=8, 16/16 total options) in appFw.so RAM; Variable Shutter already stock",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "stock_parity_note": "ZV-E10 II 1.02 defines all 16 Aspect Marker options (val=0..15) and ships 15/16 enabled; only 16:9 (val=8) is disabled. Variable Shutter (HIGH_RES_SS) is already 100% enabled in stock 1.02 firmware.",
+ "target_library": "appFw.so",
+ "patches": [
+  {
+   "id": "ASP-branch-16x9",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "asp_guard_0x25216b8",
+   "file_off": "0x25216b8",
+   "va": "0x25216b8",
+   "len": 4,
+   "old": "41030054",
+   "new": "1a000014",
+   "code": true,
+   "note": "cmp w21, #8; b.ne -> b #0x2521720 (unconditionally permit 16:9 val=8)"
+  },
+  {
+   "id": "ASP-haita-0x5fa-8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "HAITA_0x5FA[8..11]",
+   "file_off": "0x40d52b0",
+   "va": "0x40d52b0",
+   "len": 4,
+   "old": "00010101",
+   "new": "01010101",
+   "code": true,
+   "note": "HAITA[0x5FA][8] availability flag: 0 -> 1 (.rodata word)"
+  },
+  {
+   "id": "ASP-row8-c13",
+   "binary": "appFw.so",
+   "kind": "data.rel.ro",
+   "function": "menu_row[8].c13",
+   "file_off": "0x4f4e2ea",
+   "va": "0x4f5e2ea",
+   "len": 2,
+   "old": "0000",
+   "new": "0100",
+   "code": false,
+   "note": "Aspect Marker row[8] (16:9, val=8) c13 +0x32: 0 -> 1 (.data.rel.ro)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x25216a8",
+   "va": "0x25216a8",
+   "len": 16,
+   "expected": "150040b9e00313aa6a831994bf220071",
+   "note": "pre-guard before 0x25216b8"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x25216bc",
+   "va": "0x25216bc",
+   "len": 16,
+   "expected": "e00314aad0b3c897b52f40f9ffd10594",
+   "note": "post-guard after 0x25216b8"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x40d52a0",
+   "va": "0x40d52a0",
+   "len": 16,
+   "expected": "01010101010000000101010101010101",
+   "note": "pre-guard before HAITA[0x5FA][8]"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x40d52b4",
+   "va": "0x40d52b4",
+   "len": 16,
+   "expected": "01010101000000000000000001010101",
+   "note": "post-guard after HAITA[0x5FA][8]"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4f4e2da",
+   "va": "0x4f5e2da",
+   "len": 16,
+   "expected": "00000100000000000000000000000000",
+   "note": "pre-guard before row[8] c13"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x4f4e2ec",
+   "va": "0x4f5e2ec",
+   "len": 16,
+   "expected": "000000000000000000000000ffffffff",
+   "note": "post-guard after row[8] c13"
+  }
+ ]
+}

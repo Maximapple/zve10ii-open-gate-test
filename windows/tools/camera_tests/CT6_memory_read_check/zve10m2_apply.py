@@ -93,7 +93,16 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Movie Aspect Markers 16:9 (val=8) + Backup_write@PLT+8 safety clamp (Variable Shutter already stock; OFFLINE-EMULATED ONLY)
+         "aspect-markers-check": ("AB36", "AS36"), "aspect-markers": ("AB37", "AS37"), "aspect-markers-putback": ("AS38", "AB38")}
+ASPECT_CHECK_FORMS = ("aspect-markers-check",)
+ASPECT_FORMS = ("aspect-markers-check", "aspect-markers", "aspect-markers-putback")
+ASPECT_FLAG_MAP = {
+    "--aspect-markers-check": "aspect-markers-check",
+    "--aspect-markers-only": "aspect-markers",
+    "--aspect-markers-putback": "aspect-markers-putback",
+}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -291,13 +300,16 @@ def check_ready(facts, screen=False):
 
 def one_session_plan(steps, applying):
     """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
-    return (("check",) if applying else ()) + tuple(steps)
+    return (("check",) if applying and "AB36" not in steps else ()) + tuple(steps)
+
+
+ALSO_OK = {(k, o) for k in ("AB36", "AS36") for o in ("READY", "APPLIED", "PARTLY APPLIED")}
 
 
 def kit_adapter(plan):
     import one_session as osn
     screen = "S16" in plan
-    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, check_ok=lambda facts: check_ready(facts, screen),
+    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, also_ok=ALSO_OK, check_ok=lambda facts: check_ready(facts, screen),
                                name="zve10m2_one_session_%dsteps" % len(plan))
 
 
@@ -385,13 +397,15 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "aspect-markers") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
-    """The steps of a run, from the form and its options (a: what, no_screen, no_meta, a6700_window, keep_records, no_vdseq_panic): the launchers,
+    """The steps of a run, from the form and its options (a: what, no_screen, no_meta, a6700_window, keep_records, no_vdseq_panic, aspect_markers): the launchers,
     the app and the publish's verify all take a run's steps from here."""
     steps = STEPS[a.what]
+    if getattr(a, "aspect_markers", False) and a.what in ASPECT_CHECK_FORMS:
+        raise SystemExit("%s is read-only; --aspect-markers applies to write forms only. Nothing was sent." % a.what)
     if a.no_screen and a.what not in APPLY_SETS + PUTBACK_SETS:
         raise SystemExit("--no-screen goes with apply, apply57 or their putbacks. Nothing was sent.")
     if a.no_meta and a.what not in APPLY_SETS:
@@ -432,10 +446,22 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "aspect_markers", False) and a.what not in ASPECT_FORMS:
+        if a.what in APPLYING:
+            steps = steps + ("AB37", "AS37")
+        else:
+            steps = ("AS38", "AB38") + steps
     return steps
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_asp = [f for f in ASPECT_FLAG_MAP if f in raw_argv]
+    if len(found_asp) > 1:
+        raise SystemExit("Choose only one --aspect-markers-check / -only / -putback flag. Nothing was sent.")
+    if found_asp:
+        f = found_asp[0]
+        raw_argv = [ASPECT_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -454,7 +480,8 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
-    a = ap.parse_args()
+    ap.add_argument("--aspect-markers", action="store_true", help="append 16:9 Aspect Marker unlock (AB37 clamp + AS37; Variable Shutter already stock; OFFLINE-EMULATED ONLY)")
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     steps = plan(a)

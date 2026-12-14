@@ -134,6 +134,13 @@ Zip `windows/camera_private` (every OS writes there; the Android app has an Expo
 - for a recording: the file's resolution and whether the picture is the whole 3:2 frame,
 - the `panel types:` line.
 
+## Movie Aspect Markers (16 options, RAM-only)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+- **Variable Shutter (`HIGH_RES_SS`)**: already 100% enabled in stock ZV-E10 II 1.02 firmware.
+- **Aspect Markers (`aspect16_zve10ii_v1` + `aspect_bkclamp_zve10ii_v1`)**: ZV-E10 II 1.02 ships 15/16 Aspect Marker options enabled and hides only `16:9` (`val=8`). Run `aspect_markers_apply` (or pass `--aspect-markers` to `zve10m2_apply.py apply`) to install the `Backup_write@PLT+8` safety clamp (`AB37`, clamping `0x02CF0328`/`0x02CF0329` `val==8` or `>=16` to `0`) and unlock `16:9` (`AS37`), all in RAM (`aspect_markers_putback` or battery pull restores stock). See `contrib/zve10ii/aspect_markers/README.md`.
+
 ## What is inside
 
 `windows/tools` holds everything every OS runs: the session scripts, 22 pinned helper libraries with their C source and build scripts,
