@@ -93,9 +93,19 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # ARRI LogC4 / AWG4 and RED Log3G10 / RWG curves (offline-emulated only)
+         "arri-curves": ("LC16", "AW16"), "arri-curves-putback": ("AW17", "LC17"),
+         "logc4": ("LC16",), "logc4-putback": ("LC17",),
+         "awg4": ("AW16",), "awg4-putback": ("AW17",),
+         "red-curves": ("LG16", "RW16"), "red-curves-putback": ("RW17", "LG17"),
+         "log3g10": ("LG16",), "log3g10-putback": ("LG17",),
+         "rwg": ("RW16",), "rwg-putback": ("RW17",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
-WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
+WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")
+ARRI_RED_APPLY = ("arri-curves", "logc4", "awg4", "red-curves", "log3g10", "rwg")
+ARRI_RED_PUTBACK = ("arri-curves-putback", "logc4-putback", "awg4-putback", "red-curves-putback", "log3g10-putback", "rwg-putback")
+ARRI_RED = ARRI_RED_APPLY + ARRI_RED_PUTBACK       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
 EXPECT = {"test1": "the taller sensor window (5952x3968, or 5952x3876 with --a6700-window) with the stock output size. Expected: a steady picture on MOVIE and 3840x2160 clips that hold the 3:2 window squeezed.",
@@ -137,6 +147,17 @@ def last_check():
         if res.get("which") in ("check", "dump") and f:       # a dump makes every check the check makes, and gives the same verdict
             current = any(v in f.get("header", "") for v in zve10m2_run.READ_LABELS) and zve10m2_run.HEADER_ID in f.get("header", "")
             return folder.name, current and bool(f.get("ready")) and not f.get("identity_differs"), f.get("panel")
+    return None
+
+
+def last_identity():
+    """Newest saved read-only check of this kit: (folder name, identity ok?) without requiring open-gate VERDICT READY."""
+    for folder, man in sessions():
+        res = man.get("results", {})
+        f = (res.get("ct6", {}).get("result") or {}).get("s3")
+        if res.get("which") in ("check", "dump") and f:
+            current = any(v in f.get("header", "") for v in zve10m2_run.READ_LABELS) and zve10m2_run.HEADER_ID in f.get("header", "")
+            return folder.name, current and not f.get("identity_differs")
     return None
 
 
@@ -256,6 +277,7 @@ def stop_hints(k, f):
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
 
 NOT_READY_TEXT = b"zve10m2read zve10m2read_v1 check for ZV-E10M2 1.02; read-only\n== summary\nVERDICT NOT READY (simulated)\n== done\n"
+DIFFERS_TEXT = NOT_READY_TEXT.replace(b"== summary", b"identity DIFFERS from the 1.02 update\n== summary")
 
 
 PANEL_4X3_TEXT = NOT_READY_TEXT.replace(b"VERDICT NOT READY (simulated)", b"VERDICT READY (simulated)").replace(
@@ -289,28 +311,43 @@ def check_ready(facts, screen=False):
     return True, f.get("verdict", "VERDICT READY")
 
 
+def check_identity(facts):
+    """For independent volatile curve/matrix steps: require this kit's helper and matching 1.02 identity, without requiring open-gate VERDICT READY."""
+    f = facts.get("s3") or {}
+    head = f.get("header", "")
+    current = any(v in head for v in zve10m2_run.READ_LABELS) and zve10m2_run.HEADER_ID in head
+    ok = bool(facts.get("header_ok")) and current and not f.get("identity_differs")
+    if not ok:
+        return False, "firmware identity does not match 1.02 (%s): nothing is written" % f.get("verdict", "no verdict line")
+    return True, f.get("verdict", "identity matches 1.02")
+
+
 def one_session_plan(steps, applying):
     """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
     return (("check",) if applying else ()) + tuple(steps)
 
 
-def kit_adapter(plan):
+def kit_adapter(plan, identity=False):
     import one_session as osn
     screen = "S16" in plan
-    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, check_ok=lambda facts: check_ready(facts, screen),
+    fn = check_identity if identity else (lambda facts: check_ready(facts, screen))
+    return osn, osn.KitAdapter(zve10m2_run.R, zve10m2_run.c, zve10m2_run, check_ok=fn,
                                name="zve10m2_one_session_%dsteps" % len(plan))
 
 
-def one_session_selftest(plan):
+def one_session_selftest(plan, identity=False):
     """The whole plan as ONE session on the simulated camera (one_session.selftest). Nothing is sent to any device."""
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity=identity)
     libs = osn.libraries(plan, ad)
     good, bad = osn.selftest(plan, libs, ad)
     if plan[0] == "check":                                         # this kit's gates: a check that does not allow the run stops before any write
-        cases = [(NOT_READY_TEXT, "the read-only check says NOT READY: the session stops after it, no write step is sent")]
-        if "S16" in plan:
-            cases.append((PANEL_4X3_TEXT, "the read-only check says READY but reads rear panel type 2 (4:3): the session stops after it, no write step "
-                                          "is sent (the screen step is for a 3:2 panel)"))
+        if identity:
+            cases = [(DIFFERS_TEXT, "the read-only check says firmware identity DIFFERS from 1.02: the session stops after it, no write step is sent")]
+        else:
+            cases = [(NOT_READY_TEXT, "the read-only check says NOT READY: the session stops after it, no write step is sent")]
+            if "S16" in plan:
+                cases.append((PANEL_4X3_TEXT, "the read-only check says READY but reads rear panel type 2 (4:3): the session stops after it, no write step "
+                                              "is sent (the screen step is for a 3:2 panel)"))
         for canned, text in cases:
             keep = zve10m2_run.run_helper
             zve10m2_run.run_helper = lambda data, canned=canned, keep=keep: (canned, "canned") if zve10m2_run.WHICH == "check" else keep(data)   # use() puts it in the runner
@@ -329,7 +366,7 @@ def one_session_selftest(plan):
     say("The %d steps in ONE session on the simulated camera: every check passed. Nothing was sent to any device." % len(plan))
 
 
-def one_session_apply(what, plan, shown, applying):
+def one_session_apply(what, plan, shown, applying, identity=False):
     """Every step in ONE USB session: one wait for the camera, the read-only check first (a run that writes), no replug. Stops at the first
     step that is not done; a step whose undo did not complete always stops."""
     try:
@@ -340,7 +377,7 @@ def one_session_apply(what, plan, shown, applying):
         say()
         say("STOPPED: the camera did not show up as a USB drive. Nothing was sent.")
         raise SystemExit(1)
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity=identity)
     libs = osn.libraries(plan, ad)
     say()
     say("All %d steps in ONE USB connection (no replug)%s. Each library is the pinned one; the session stops at the first step that is not"
@@ -385,7 +422,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen",) + TESTS + ARRI_RED_APPLY    # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -471,8 +508,11 @@ def main():
     say("ZV-E10 II 1.02, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
                                            "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
     if not a.replug and applying:
-        say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it says VERDICT READY"
-                                                 + (" and reads rear panel type 3 (3:2: the screen step)" if "S16" in steps else ""), zve10m2_run.PINS["check"][1][:16]))
+        gate_msg = ("the read-only check: nothing is written unless firmware identity matches 1.02"
+                    if a.what in ARRI_RED else
+                    "the read-only check: nothing is written unless it says VERDICT READY"
+                    + (" and reads rear panel type 3 (3:2: the screen step)" if "S16" in steps else ""))
+        say("  0. check  %s  (library %s...)" % (gate_msg, zve10m2_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, zve10m2_run.WRITE_STEPS[k][2], zve10m2_run.WRITE_STEPS[k][1][:16]))
     if movie:
@@ -491,19 +531,25 @@ def main():
                 raise SystemExit("STOP: %s's %s failed:\n%s" % (k, mode, (r.stderr or r.stdout)[-1200:]))
         if not a.replug:
             say()
-            one_session_selftest(oplan)
+            one_session_selftest(oplan, identity=a.what in ARRI_RED)
         say()
         say("Self-test only: nothing was sent to any device." if a.selftest else "Dry run only: nothing was sent to any device.")
         return
-    chk = last_check()
     if a.replug and applying:                        # in one session the check runs first in the same connection instead
-        if chk is None or not chk[1]:
-            raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
-                             % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
-        if "S16" in steps:
-            pok, ptext = panel_ok(chk[2])
-            if not pok:
-                raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
+        if a.what in ARRI_RED:
+            chk = last_identity()
+            if chk is None or not chk[1]:
+                raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and confirm 1.02 identity. Nothing was sent."
+                                 % ("does not exist" if chk is None else "(%s) does not match 1.02 identity" % chk[0]))
+        else:
+            chk = last_check()
+            if chk is None or not chk[1]:
+                raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
+                                 % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
+            if "S16" in steps:
+                pok, ptext = panel_ok(chk[2])
+                if not pok:
+                    raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
@@ -537,7 +583,7 @@ def main():
     if input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, oplan, FIRMWARE, applying)
+        one_session_apply(a.what, oplan, FIRMWARE, applying, identity=a.what in ARRI_RED)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
@@ -580,6 +626,26 @@ def main():
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+    if "LC16" in steps:
+        say("ARRI LogC4 (LC16, offline-emulated only — not yet tested on physical hardware): 903 words in cpapp-b.bin volatile RAM replaced S-Log3 LUTs.")
+    if "LC17" in steps:
+        say("ARRI LogC4 putback (LC17): stock S-Log3 gamma LUTs restored.")
+    if "AW16" in steps:
+        say("ARRI Wide Gamut 4 (AW16, offline-emulated only — not yet tested on physical hardware): 39 words in coprocessor Table A (0x02a4000d) replaced S-Gamut3.Cine; run awg4-putback (AW17) to restore before power-off if 0x02a4000d flushes.")
+    if "AW17" in steps:
+        say("ARRI Wide Gamut 4 putback (AW17): stock S-Gamut3.Cine Table A matrices restored.")
+    if "LG16" in steps:
+        say("RED Log3G10 (LG16, offline-emulated only — not yet tested on physical hardware): 903 words in cpapp-b.bin volatile RAM replaced S-Log3 LUTs.")
+    if "LG17" in steps:
+        say("RED Log3G10 putback (LG17): stock S-Log3 gamma LUTs restored.")
+    if "RW16" in steps:
+        say("REDWideGamutRGB (RW16, offline-emulated only — not yet tested on physical hardware): 39 words in coprocessor Table A (0x02a4000d) replaced S-Gamut3.Cine; run rwg-putback (RW17) to restore before power-off if 0x02a4000d flushes.")
+    if "RW17" in steps:
+        say("REDWideGamutRGB putback (RW17): stock S-Gamut3.Cine Table A matrices restored.")
+    if a.what in ARRI_RED:
+        if applying:
+            say("Use Picture Profile Gamma: S-Log3 and Color Mode: S-Gamut3.Cine while active. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        return
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

@@ -24,7 +24,7 @@ cd "${RC_DIR:-$H/../helper}"
 CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
-ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19"
+ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19 LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17"
 STEPS="${ONLY_STEPS:-$ALL_STEPS}"
 want_step() {
   [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]
@@ -62,6 +62,18 @@ for L in 16 17; do
   fi
   if want_step "P$L"; then
     "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_novdpanic_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_P$L.so"
+  fi
+  if want_step "LC$L"; then
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_logc4_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_LC$L.so"
+  fi
+  if want_step "AW$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awg4_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_AW$L.so"
+  fi
+  if want_step "LG$L"; then
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_log3g10_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_LG$L.so"
+  fi
+  if want_step "RW$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_rwg_zve10m2_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_zve10m2_RW$L.so"
   fi
 done
 for L in 19 20; do

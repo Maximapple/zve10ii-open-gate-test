@@ -112,10 +112,34 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # ARRI LogC4 / AWG4 and RED Log3G10 / RWG (offline-emulated only -- not yet tested on physical hardware):
+    # Gamma LUTs (LC16/17, LG16/17) replace S-Log3 LUTs in volatile cpapp-b.bin RAM (903 words); Table A (AW16/17, RW16/17) updates 0x02a4000d in coprocessor RAM (39 words).
+    "LC16": ("libJit_zve10m2_LC16.so", "cc2ebb8d761b109b9620ec5b608e776973f0c4029ffce0f508dcedd099a5004c",
+             "apply logc4_zve10m2_v1 (ARRI LogC4 in place of S-Log3; 903 words in volatile RAM; offline-emulated only)"),
+    "LC17": ("libJit_zve10m2_LC17.so", "8690100851fa4f2eb486ee26de01f5079d7be85f0388663704378705be89ebda",
+             "put back logc4_zve10m2_v1 (restore stock S-Log3 gamma LUTs)"),
+    "AW16": ("libJit_zve10m2_AW16.so", "c4f219eae02a6deb878d47a30715b5cc20c0802009743ccbb986e84be3cfdd65",
+             "apply awg4_zve10m2_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine Table A in 0x02a4000d; 39 words; offline-emulated only)"),
+    "AW17": ("libJit_zve10m2_AW17.so", "5b72be0046cbdb0214333c27ca1920017c2e53f15fade5107b6f844392d1d8ba",
+             "put back awg4_zve10m2_v1 (restore stock S-Gamut3.Cine Table A matrices)"),
+    "LG16": ("libJit_zve10m2_LG16.so", "c80382ab16c15feec628be70522adeddf9416139ed94ee575ced66f7b272e4b6",
+             "apply log3g10_zve10m2_v1 (RED Log3G10 v3 in place of S-Log3; 903 words in volatile RAM; offline-emulated only)"),
+    "LG17": ("libJit_zve10m2_LG17.so", "d83f7a212574899d27a2d1a0afe69479ddec8cabf8d01f89d5f43f3f24034f30",
+             "put back log3g10_zve10m2_v1 (restore stock S-Log3 gamma LUTs)"),
+    "RW16": ("libJit_zve10m2_RW16.so", "14213f0403e8014b4a284eb703c2bbedff3c2dcc1e1346683ed1c6b42ca0f2bb",
+             "apply rwg_zve10m2_v1 (REDWideGamutRGB in place of S-Gamut3.Cine Table A in 0x02a4000d; 39 words; offline-emulated only)"),
+    "RW17": ("libJit_zve10m2_RW17.so", "3b66ec96da8bfea638fb8dd1fe40346bf616c8a4d137478110e84365788695da",
+             "put back rwg_zve10m2_v1 (restore stock S-Gamut3.Cine Table A matrices)"),
 }
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800,
+               "LC": 3100, "AW": 3200, "LG": 3300, "RW": 3400}
+
+def _split_step(step):
+    i = next(idx for idx, ch in enumerate(step) if ch.isdigit())
+    return step[:i], int(step[i:])
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[p] + n for k in WRITE_STEPS for p, n in (_split_step(k),)})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -142,7 +166,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %d" % _split_step(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -456,7 +480,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _split_step(WHICH)[1]
+        text = "readcheck 1 level %d\neuid 0\n== level %d\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zve10m2
