@@ -4,7 +4,7 @@ title ZV-E10 II open gate 57k putback - kit %VERSION%
 rem ZV-E10 II (firmware 1.02): put the 5.76K state back to stock: S17, K20, K17, L6, L14.
 rem UNTESTED ON A ZV-E10 II. WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; so does a restart of the camera core. Whether the power switch alone does is not known on the ZV-E10 II: keep the camera switched on.
 cd /d "%~dp0"
-echo ==== ZV-E10 II open gate 57k putback, kit %VERSION%: zve10m2_apply.py putback57 (73bd464e558c); S17 45c76d58 K20 0d365c13 K17 afc40ab8 L6 e73b6c4c L14 ddc7e1f9 ====
+echo ==== ZV-E10 II open gate 57k putback, kit %VERSION%: zve10m2_apply.py putback57 (124d124493b8); S17 45c76d58 K20 0d365c13 K17 afc40ab8 L6 e73b6c4c L14 ddc7e1f9 ====
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.
   pause

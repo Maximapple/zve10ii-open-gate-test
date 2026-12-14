@@ -66,6 +66,8 @@ def main():
             "--collect-submodules", "usb", "--collect-submodules", "Cryptodome", "--hidden-import", "run_child", "--paths", str(DESK)]
     if importlib.util.find_spec("libusb_package") is not None:
         args += ["--collect-all", "libusb_package"]
+    if importlib.util.find_spec("keyring") is not None:                    # macOS: the window's "remember password" Keychain box
+        args += ["--collect-all", "keyring"]
     for m in hidden_imports():
         args += ["--hidden-import", m]
     print("PyInstaller with %d hidden imports from the kit's code" % sum(1 for a in args if a == "--hidden-import"))

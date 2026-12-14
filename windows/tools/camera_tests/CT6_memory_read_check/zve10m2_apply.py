@@ -1,11 +1,11 @@
 """ZV-E10 II (ZV-E10M2) firmware 1.02: apply, or put back, the open-gate state in the camera's MEMORY.
 
-  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
-  python zve10m2_apply.py putback    [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
-  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]      (5760x3840 files)
-  python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--dry-run]
-  python zve10m2_apply.py screen | screen-putback  [--dsq-menu] [--dry-run]
-  python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--no-vdseq-panic] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
+  python zve10m2_apply.py apply      [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--firmware VERSION] [-y] [--dry-run]
+  python zve10m2_apply.py putback    [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--firmware VERSION] [-y] [--dry-run]
+  python zve10m2_apply.py apply57    [--no-screen] [--no-meta] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--firmware VERSION] [-y] [--dry-run]      (5760x3840 files)
+  python zve10m2_apply.py putback57  [--no-screen] [--a6700-window] [--dsq-menu] [--keep-records] [--no-vdseq-panic] [--firmware VERSION] [-y] [--dry-run]
+  python zve10m2_apply.py screen | screen-putback  [--dsq-menu] [--firmware VERSION] [-y] [--dry-run]
+  python zve10m2_apply.py test1 | test2  [--a6700-window] [--keep-records] [--no-vdseq-panic] [--firmware VERSION] [-y] [--dry-run]       (DIAGNOSTICS, not usable states: see below)
   every one also takes --selftest (each step's self-test, nothing sent), --replug and --movie-check (below)
 
 NOTHING OF THIS KIT HAS RUN ON A ZV-E10 II. Every step was built from the 1.02 firmware files and checked in emulation only.
@@ -454,6 +454,8 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--firmware", default="", help="camera firmware version (skip the firmware prompt)")
+    ap.add_argument("-y", "--yes", action="store_true", help="skip the YES prompt")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -532,9 +534,10 @@ def main():
         say("(If the open-gate state is already applied in this power-on, its steps will say NOTHING TO DO: that is fine.)")
     else:
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
+    fw = (a.firmware or "").strip() or input("Firmware version in the camera's menu: ").strip()
+    if fw != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if not a.yes and input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
