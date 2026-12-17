@@ -113,8 +113,58 @@ WRITE_STEPS = {
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "SD": 7100}
+def step_prefix(key):
+    p = key.rstrip("0123456789")
+    return p if p and len(p) < len(key) and key[len(p):].isdigit() else key[:1]
+def step_level(key):
+    return key[len(step_prefix(key)):]
+# --- loader steps: begin (helper_zve10m2/sdboot/update_runner.py writes this block)
+# The start-up loader, build zv2boot_v1 ("sdboot": helper_zve10m2/sdboot/, offline-emulated only; NOT run on hardware).
+# SD1..SD17 stage its files to RAM (/tmp_wbshd/zv2boot), SD50..SD57 choose a RAM-run plan, SD30 runs from RAM, SD42 reads status;
+# SD40 installs on flash (/etc/zv2boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/zv2boot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "SD1": ("sdboot/libJit_zve10m2_SD1.so", "bd6e59843c6d4cb598be16b75f4455c0b72776ed6d13fe521b63dc1da294ef37", "RAM only: bring zv2boot_helper (32040 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD2": ("sdboot/libJit_zve10m2_SD2.so", "96a6350c27c5f6a00f538e1c045c8d818af4cb2b8ad1ea4314ae10246a1e05d1", "RAM only: bring zv2boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_zve10m2_SD3.so", "7d7b4b7d1df6c90dde35088424aef9a8a7547b3f05fd37a13b5d58343d516be9", "RAM only: bring zv2boot_hook.so (7592 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD4": ("sdboot/libJit_zve10m2_SD4.so", "b4bf47522907c1a0de79c69cfb139620870fac503fdabee4cfb81f31865f6188", "RAM only: bring libJit_zve10m2_SD61.so (47192 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD5": ("sdboot/libJit_zve10m2_SD5.so", "b10cdbc33658db775fcfed40745e8361d06e76a86b78c7c11cb5d6115af67134", "RAM only: bring libJit_zve10m2_SD60.so (26864 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD6": ("sdboot/libJit_zve10m2_SD6.so", "b83b166d4b7408a5129fe05377e184879c0b5307bf7b4dbb95ee040bcdc1e1f9", "RAM only: bring libJit_zve10m2_SD62.so (27672 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD7": ("sdboot/libJit_zve10m2_SD7.so", "69648670a725995b491301175f5164ab71e64e89c1785454823b9e3313645e87", "RAM only: bring libJit_zve10m2_SD63.so (27688 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD8": ("sdboot/libJit_zve10m2_SD8.so", "321826e10cc1633d8b08adcc472d1a02866a8f89f0b0dac60471bac960175d87", "RAM only: bring libJit_zve10m2_SD64.so (36912 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD9": ("sdboot/libJit_zve10m2_SD9.so", "24516cd5b9d37d167f29f6e1e62d604b709037212b60496c8754530f85b8bc30", "RAM only: bring libJit_zve10m2_SD65.so (36920 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD10": ("sdboot/libJit_zve10m2_SD10.so", "1675c50ca96d2f59d27f94f03031b051f1ebcac0968dc553b6baf9fc81ec39f2", "RAM only: bring libJit_zve10m2_SD66.so (27256 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD11": ("sdboot/libJit_zve10m2_SD11.so", "d9669f8689b029a4e4b79501ba703aacb5b84242008644795039225d024dd91b", "RAM only: bring libJit_zve10m2_SD67.so (35432 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD12": ("sdboot/libJit_zve10m2_SD12.so", "6cff091b0d5322ac56bb5943c5a2da0fdd6dfd9c02d021759e905fcfe332804a", "RAM only: bring libJit_zve10m2_L13.so (19864 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD13": ("sdboot/libJit_zve10m2_SD13.so", "0fad441a750dc663876aabcc91a58c0408d9f3e6411faaa56f946e4cee19dbff", "RAM only: bring libJit_zve10m2_L5.so (38840 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD14": ("sdboot/libJit_zve10m2_SD14.so", "5ced790d15993af922f01e5320df7a5973ecf270865259aeda4a843b8048365a", "RAM only: bring libJit_zve10m2_W5.so (38728 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD15": ("sdboot/libJit_zve10m2_SD15.so", "e191713968d81a842ff98009b7d1a76708ec921be6c9f5f5b071ac67738abe92", "RAM only: bring libJit_zve10m2_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD16": ("sdboot/libJit_zve10m2_SD16.so", "0265d55027f72611b509c0f443503207088de6dc1e2d495b9acc05b2cb174ef7", "RAM only: bring libJit_zve10m2_S16.so (16728 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD17": ("sdboot/libJit_zve10m2_SD17.so", "c8c85a84f2d1ca609ec908186d79fc091cd5f9d685753970265d2d6fcbf98f41", "RAM only: bring libJit_zve10m2_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD30": ("sdboot/libJit_zve10m2_SD30.so", "3979faacb98b95748e8d8def0e880067fde7f46160f8310fb1e7b2aa58701e94", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_zve10m2_SD40.so", "9bbc91e10ade41c3cd3cea94c8ea4ceffc63f35e2dc1023950306da34ae163cf", "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"),
+    "SD41": ("sdboot/libJit_zve10m2_SD41.so", "f110fbbc574b5c1d739b4c30f85bb59ff623070735026210a98ad0760d6eadd6", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zv2boot and RAM marks)"),
+    "SD42": ("sdboot/libJit_zve10m2_SD42.so", "d0950c9a36c31eafdb862b25ac7649359f8ca976e9d16763be2181e6512e3d0a", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD50": ("sdboot/libJit_zve10m2_SD50.so", "4c6127869e524841ee7eccb056b81cd41bbac9e4a8c1364a843346749f19d20f", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
+    "SD51": ("sdboot/libJit_zve10m2_SD51.so", "89690a3c6f28dca6fc66e025dfd8a6bf22251a08429021b30ec08bc535fb976e", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
+    "SD52": ("sdboot/libJit_zve10m2_SD52.so", "4fd3b07898576ae9343c189ec31e1ddd1585bd6c09f1c6031631363c98b72b17", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
+    "SD53": ("sdboot/libJit_zve10m2_SD53.so", "1bcec0a8cdd6ec4a21a71c81e0ebef3067cd5d2a750a3c11a01a9e4a914b4323", "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without rear-screen step)"),
+    "SD54": ("sdboot/libJit_zve10m2_SD54.so", "af373260ab907c5d426e3e4d300bbe76a17442422502684a0acea1c13b971dff", "RAM only: choose the helper's plan for SD30: og2560a (3840x2560 A6700 window W5)"),
+    "SD55": ("sdboot/libJit_zve10m2_SD55.so", "d152b25ee24df86daae9495392f06627a77898a7a1d4f50bed9afa8b2391a2b9", "RAM only: choose the helper's plan for SD30: og2560anometa (3840x2560 A6700 window W5 without MP4 headers)"),
+    "SD56": ("sdboot/libJit_zve10m2_SD56.so", "83ae3eaa81ee7b44ed274af205a8100578da0b8cfcc529645ec84137bb0bde80", "RAM only: choose the helper's plan for SD30: og57 (5760x3840 open gate, 300 Mbps, MP4 headers)"),
+    "SD57": ("sdboot/libJit_zve10m2_SD57.so", "0e4fe76f16f64aa11279c8c5d2e8f403652b9f9f9b94a845407b24645d525ee8", "RAM only: choose the helper's plan for SD30: og57nometa (5760x3840 open gate without MP4 headers)"),
+    "SD58": ("sdboot/libJit_zve10m2_SD58.so", "185eb4bf9c943b5b74cbbe7a1b54d0107964806f3b829d280088b0cfec18c9b7", "FLASH (one empty file): switch the start-up hook off (/etc/zv2boot/off)"),
+    "SD59": ("sdboot/libJit_zve10m2_SD59.so", "8901cdc3196bfce8c558b477120c4833c488b8a8c90d4fccb99a8a494c995f78", "FLASH: switch the start-up hook on again (removes /etc/zv2boot/off)"),
+}
+LOADER_STAGE = ("SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "SD10", "SD11", "SD12", "SD13", "SD14", "SD15", "SD16", "SD17")
+LOADER_PLANS = {"check": "SD50", "og2560": "SD51", "og2560nometa": "SD52", "og2560noscreen": "SD53", "og2560a": "SD54", "og2560anometa": "SD55", "og57": "SD56", "og57nometa": "SD57"}
+LOADER_FLASH = ("SD40", "SD41", "SD58", "SD59")
+LOADER_BUILD = "zv2boot_v1"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k))
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
@@ -142,7 +192,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -456,7 +506,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lv = step_level(WHICH)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lv, lv)
         return text.encode(), "canned"
     try:
         import emu_zve10m2
@@ -698,9 +749,12 @@ def main():
                                                                "only if its SHA-256 is this (a library of this kit is deleted without being named)")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
+    ap.add_argument("--writes-flash", action="store_true", help="needed for a flash-install/uninstall loader step: it modifies /etc on camera flash")
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zve10m2_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in globals().get("LOADER_FLASH", ()) and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s writes to camera flash (%s). It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
             raise SystemExit("--remove-library takes the 64 hexadecimal digits of the file's SHA-256 (the stopped run prints them). Nothing was sent.")

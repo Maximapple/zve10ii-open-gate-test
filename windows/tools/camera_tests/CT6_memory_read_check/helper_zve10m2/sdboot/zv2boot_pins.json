@@ -1,0 +1,428 @@
+{
+ "build": "zv2boot_v1",
+ "readcheck_c_sha256_of_generated_source": "d1d58b76cc8389be1fa2c5a51787503ce5912837f48d07da117be3c3dff18bb2",
+ "stage_order": [
+  "SD1",
+  "SD2",
+  "SD3",
+  "SD4",
+  "SD5",
+  "SD6",
+  "SD7",
+  "SD8",
+  "SD9",
+  "SD10",
+  "SD11",
+  "SD12",
+  "SD13",
+  "SD14",
+  "SD15",
+  "SD16",
+  "SD17"
+ ],
+ "plans": {
+  "check": {
+   "steps": [
+    "SD61"
+   ],
+   "backs": [],
+   "is_read": true
+  },
+  "og2560": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560nometa": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD66",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560noscreen": {
+   "steps": [
+    "L13",
+    "L5",
+    "L16",
+    "SD62"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560a": {
+   "steps": [
+    "L13",
+    "W5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560anometa": {
+   "steps": [
+    "L13",
+    "W5",
+    "L16",
+    "SD66",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og57": {
+   "steps": [
+    "L13",
+    "L5",
+    "K16",
+    "SD64",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  },
+  "og57nometa": {
+   "steps": [
+    "L13",
+    "L5",
+    "K16",
+    "SD67",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  }
+ },
+ "files": {
+  "zv2boot_helper": {
+   "sha256": "46f49e4fe9208a461f859baef43429d47989203a8461b10eaf276095c4fe3184",
+   "size": 32040
+  },
+  "zv2boot_cp.so": {
+   "sha256": "a3c5a610b7537318e460816e65442f496373f650272b7017c36c8a6918ce74f4",
+   "size": 6064
+  },
+  "zv2boot_hook.so": {
+   "sha256": "8ec80ed4e315a53ba74d52ef2679eec58d7e9d33fcf9af53c41f0d34182eeb70",
+   "size": 7592
+  },
+  "libJit_zve10m2_SD61.so": {
+   "sha256": "8c0f12df175dc8d1f7fe77ccf0c921f8e36af5dcd3ed6ed29e0a1822f8fb0cb6",
+   "size": 47192
+  },
+  "libJit_zve10m2_SD60.so": {
+   "sha256": "94b56858e02a27df29b9e258a7ea988f5983f869ee3de247c97b69b323d26a95",
+   "size": 26864
+  },
+  "libJit_zve10m2_SD62.so": {
+   "sha256": "323babd7c48b2feab93e813f3af240c38b993d7ab9d694f379281d975602f506",
+   "size": 27672
+  },
+  "libJit_zve10m2_SD63.so": {
+   "sha256": "5c5962e3a6cd585fe0199623cd7b95d9c6ae5b12d9041fb19d9899a553dadba7",
+   "size": 27688
+  },
+  "libJit_zve10m2_SD64.so": {
+   "sha256": "f9a8acde096c3e069b56468177606fe69f85eabf91c0270849580557e99a3d23",
+   "size": 36912
+  },
+  "libJit_zve10m2_SD65.so": {
+   "sha256": "35b35e4b8ebfa8b8b962ebc6e0226336219b4c909ec00c469e1365f18d7a7be1",
+   "size": 36920
+  },
+  "libJit_zve10m2_SD66.so": {
+   "sha256": "2f4451d052532b1975541285f5647fd54458571bed462d442d0c36d199adf9c3",
+   "size": 27256
+  },
+  "libJit_zve10m2_SD67.so": {
+   "sha256": "aedf9b93c38d60268854d3caa256e273dc18f8c1211cd6694e5812445f947caa",
+   "size": 35432
+  },
+  "libJit_zve10m2_L13.so": {
+   "sha256": "fe15ab1ef2aa4951179db80be7788799aa4c53740280b9fc2118f3cdf789fbdb",
+   "size": 19864
+  },
+  "libJit_zve10m2_L5.so": {
+   "sha256": "655a13779e6d19c0129e0756639b2a1c74953a448f5b0d26394acb9f886b4192",
+   "size": 38840
+  },
+  "libJit_zve10m2_W5.so": {
+   "sha256": "cb410bd4140a36661715a8c8b43e98ce3d2a321ef1c9396350ec54acd0be6049",
+   "size": 38728
+  },
+  "libJit_zve10m2_L16.so": {
+   "sha256": "95422e7cae6d2a83d55f37427969394a69be183b0cc9c7d588c3f64b2cb4982a",
+   "size": 16232
+  },
+  "libJit_zve10m2_S16.so": {
+   "sha256": "36c1791d0d8c79ab37f2eabf360401e0d4b5e06b2f42c1cafc8bb1491650a68c",
+   "size": 16728
+  },
+  "libJit_zve10m2_K16.so": {
+   "sha256": "b553099c172836121373bbeac9a749822f551c696a7ae0d7a4b2377e0e56674d",
+   "size": 16840
+  }
+ },
+ "steps": {
+  "SD60": {
+   "file": "libJit_zve10m2_SD60.so",
+   "sha256": "94b56858e02a27df29b9e258a7ea988f5983f869ee3de247c97b69b323d26a95",
+   "size": 26864,
+   "what": "outside im.elf: read-only check of ogfile2560_hs_s_zve10m2_v2"
+  },
+  "SD62": {
+   "file": "libJit_zve10m2_SD62.so",
+   "sha256": "323babd7c48b2feab93e813f3af240c38b993d7ab9d694f379281d975602f506",
+   "size": 27672,
+   "what": "outside im.elf: apply ogfile2560_hs_s_zve10m2_v2 (3840x2560 encoder + MP4 headers)"
+  },
+  "SD63": {
+   "file": "libJit_zve10m2_SD63.so",
+   "sha256": "5c5962e3a6cd585fe0199623cd7b95d9c6ae5b12d9041fb19d9899a553dadba7",
+   "size": 27688,
+   "what": "outside im.elf: put back ogfile2560_hs_s_zve10m2_v2 (or v1)"
+  },
+  "SD64": {
+   "file": "libJit_zve10m2_SD64.so",
+   "sha256": "f9a8acde096c3e069b56468177606fe69f85eabf91c0270849580557e99a3d23",
+   "size": 36912,
+   "what": "outside im.elf: apply ogfile57r300m1_zve10m2_v4 (5760x3840 300 Mbps + MP4 headers)"
+  },
+  "SD65": {
+   "file": "libJit_zve10m2_SD65.so",
+   "sha256": "35b35e4b8ebfa8b8b962ebc6e0226336219b4c909ec00c469e1365f18d7a7be1",
+   "size": 36920,
+   "what": "outside im.elf: put back ogfile57r300m1_zve10m2_v4 (or v3)"
+  },
+  "SD66": {
+   "file": "libJit_zve10m2_SD66.so",
+   "sha256": "2f4451d052532b1975541285f5647fd54458571bed462d442d0c36d199adf9c3",
+   "size": 27256,
+   "what": "outside im.elf: apply ogfile2560_hs_s_zve10m2_v1 (3840x2560 without MP4 headers)"
+  },
+  "SD67": {
+   "file": "libJit_zve10m2_SD67.so",
+   "sha256": "aedf9b93c38d60268854d3caa256e273dc18f8c1211cd6694e5812445f947caa",
+   "size": 35432,
+   "what": "outside im.elf: apply ogfile57r300m1_zve10m2_v3 (5760x3840 without MP4 headers)"
+  },
+  "SD61": {
+   "file": "libJit_zve10m2_SD61.so",
+   "sha256": "8c0f12df175dc8d1f7fe77ccf0c921f8e36af5dcd3ed6ed29e0a1822f8fb0cb6",
+   "size": 47192,
+   "what": "outside im.elf: read-only check zve10m2read_v1 reading im.elf maps and memory"
+  },
+  "SD1": {
+   "file": "libJit_zve10m2_SD1.so",
+   "sha256": "bd6e59843c6d4cb598be16b75f4455c0b72776ed6d13fe521b63dc1da294ef37",
+   "size": 38952,
+   "what": "RAM only: bring zv2boot_helper (32040 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD2": {
+   "file": "libJit_zve10m2_SD2.so",
+   "sha256": "96a6350c27c5f6a00f538e1c045c8d818af4cb2b8ad1ea4314ae10246a1e05d1",
+   "size": 12888,
+   "what": "RAM only: bring zv2boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD3": {
+   "file": "libJit_zve10m2_SD3.so",
+   "sha256": "7d7b4b7d1df6c90dde35088424aef9a8a7547b3f05fd37a13b5d58343d516be9",
+   "size": 14504,
+   "what": "RAM only: bring zv2boot_hook.so (7592 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD4": {
+   "file": "libJit_zve10m2_SD4.so",
+   "sha256": "b4bf47522907c1a0de79c69cfb139620870fac503fdabee4cfb81f31865f6188",
+   "size": 54136,
+   "what": "RAM only: bring libJit_zve10m2_SD61.so (47192 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD5": {
+   "file": "libJit_zve10m2_SD5.so",
+   "sha256": "b10cdbc33658db775fcfed40745e8361d06e76a86b78c7c11cb5d6115af67134",
+   "size": 33736,
+   "what": "RAM only: bring libJit_zve10m2_SD60.so (26864 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD6": {
+   "file": "libJit_zve10m2_SD6.so",
+   "sha256": "b83b166d4b7408a5129fe05377e184879c0b5307bf7b4dbb95ee040bcdc1e1f9",
+   "size": 34616,
+   "what": "RAM only: bring libJit_zve10m2_SD62.so (27672 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD7": {
+   "file": "libJit_zve10m2_SD7.so",
+   "sha256": "69648670a725995b491301175f5164ab71e64e89c1785454823b9e3313645e87",
+   "size": 34632,
+   "what": "RAM only: bring libJit_zve10m2_SD63.so (27688 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD8": {
+   "file": "libJit_zve10m2_SD8.so",
+   "sha256": "321826e10cc1633d8b08adcc472d1a02866a8f89f0b0dac60471bac960175d87",
+   "size": 43784,
+   "what": "RAM only: bring libJit_zve10m2_SD64.so (36912 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD9": {
+   "file": "libJit_zve10m2_SD9.so",
+   "sha256": "24516cd5b9d37d167f29f6e1e62d604b709037212b60496c8754530f85b8bc30",
+   "size": 43864,
+   "what": "RAM only: bring libJit_zve10m2_SD65.so (36920 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD10": {
+   "file": "libJit_zve10m2_SD10.so",
+   "sha256": "1675c50ca96d2f59d27f94f03031b051f1ebcac0968dc553b6baf9fc81ec39f2",
+   "size": 34200,
+   "what": "RAM only: bring libJit_zve10m2_SD66.so (27256 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD11": {
+   "file": "libJit_zve10m2_SD11.so",
+   "sha256": "d9669f8689b029a4e4b79501ba703aacb5b84242008644795039225d024dd91b",
+   "size": 42376,
+   "what": "RAM only: bring libJit_zve10m2_SD67.so (35432 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD12": {
+   "file": "libJit_zve10m2_SD12.so",
+   "sha256": "6cff091b0d5322ac56bb5943c5a2da0fdd6dfd9c02d021759e905fcfe332804a",
+   "size": 26800,
+   "what": "RAM only: bring libJit_zve10m2_L13.so (19864 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD13": {
+   "file": "libJit_zve10m2_SD13.so",
+   "sha256": "0fad441a750dc663876aabcc91a58c0408d9f3e6411faaa56f946e4cee19dbff",
+   "size": 45776,
+   "what": "RAM only: bring libJit_zve10m2_L5.so (38840 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD14": {
+   "file": "libJit_zve10m2_SD14.so",
+   "sha256": "5ced790d15993af922f01e5320df7a5973ecf270865259aeda4a843b8048365a",
+   "size": 45664,
+   "what": "RAM only: bring libJit_zve10m2_W5.so (38728 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD15": {
+   "file": "libJit_zve10m2_SD15.so",
+   "sha256": "e191713968d81a842ff98009b7d1a76708ec921be6c9f5f5b071ac67738abe92",
+   "size": 23168,
+   "what": "RAM only: bring libJit_zve10m2_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD16": {
+   "file": "libJit_zve10m2_SD16.so",
+   "sha256": "0265d55027f72611b509c0f443503207088de6dc1e2d495b9acc05b2cb174ef7",
+   "size": 23664,
+   "what": "RAM only: bring libJit_zve10m2_S16.so (16728 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD17": {
+   "file": "libJit_zve10m2_SD17.so",
+   "sha256": "c8c85a84f2d1ca609ec908186d79fc091cd5f9d685753970265d2d6fcbf98f41",
+   "size": 23776,
+   "what": "RAM only: bring libJit_zve10m2_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD30": {
+   "file": "libJit_zve10m2_SD30.so",
+   "sha256": "3979faacb98b95748e8d8def0e880067fde7f46160f8310fb1e7b2aa58701e94",
+   "size": 11736,
+   "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
+  },
+  "SD40": {
+   "file": "libJit_zve10m2_SD40.so",
+   "sha256": "9bbc91e10ade41c3cd3cea94c8ea4ceffc63f35e2dc1023950306da34ae163cf",
+   "size": 14640,
+   "what": "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"
+  },
+  "SD41": {
+   "file": "libJit_zve10m2_SD41.so",
+   "sha256": "f110fbbc574b5c1d739b4c30f85bb59ff623070735026210a98ad0760d6eadd6",
+   "size": 7288,
+   "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zv2boot and RAM marks)"
+  },
+  "SD42": {
+   "file": "libJit_zve10m2_SD42.so",
+   "sha256": "d0950c9a36c31eafdb862b25ac7649359f8ca976e9d16763be2181e6512e3d0a",
+   "size": 21072,
+   "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
+  },
+  "SD50": {
+   "file": "libJit_zve10m2_SD50.so",
+   "sha256": "4c6127869e524841ee7eccb056b81cd41bbac9e4a8c1364a843346749f19d20f",
+   "size": 4208,
+   "what": "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"
+  },
+  "SD51": {
+   "file": "libJit_zve10m2_SD51.so",
+   "sha256": "89690a3c6f28dca6fc66e025dfd8a6bf22251a08429021b30ec08bc535fb976e",
+   "size": 4232,
+   "what": "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"
+  },
+  "SD52": {
+   "file": "libJit_zve10m2_SD52.so",
+   "sha256": "4fd3b07898576ae9343c189ec31e1ddd1585bd6c09f1c6031631363c98b72b17",
+   "size": 4312,
+   "what": "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"
+  },
+  "SD53": {
+   "file": "libJit_zve10m2_SD53.so",
+   "sha256": "1bcec0a8cdd6ec4a21a71c81e0ebef3067cd5d2a750a3c11a01a9e4a914b4323",
+   "size": 4856,
+   "what": "RAM only: choose the helper's plan for SD30: og2560noscreen (3840x2560 without rear-screen step)"
+  },
+  "SD54": {
+   "file": "libJit_zve10m2_SD54.so",
+   "sha256": "af373260ab907c5d426e3e4d300bbe76a17442422502684a0acea1c13b971dff",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: og2560a (3840x2560 A6700 window W5)"
+  },
+  "SD55": {
+   "file": "libJit_zve10m2_SD55.so",
+   "sha256": "d152b25ee24df86daae9495392f06627a77898a7a1d4f50bed9afa8b2391a2b9",
+   "size": 4328,
+   "what": "RAM only: choose the helper's plan for SD30: og2560anometa (3840x2560 A6700 window W5 without MP4 headers)"
+  },
+  "SD56": {
+   "file": "libJit_zve10m2_SD56.so",
+   "sha256": "83ae3eaa81ee7b44ed274af205a8100578da0b8cfcc529645ec84137bb0bde80",
+   "size": 4200,
+   "what": "RAM only: choose the helper's plan for SD30: og57 (5760x3840 open gate, 300 Mbps, MP4 headers)"
+  },
+  "SD57": {
+   "file": "libJit_zve10m2_SD57.so",
+   "sha256": "0e4fe76f16f64aa11279c8c5d2e8f403652b9f9f9b94a845407b24645d525ee8",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: og57nometa (5760x3840 open gate without MP4 headers)"
+  },
+  "SD58": {
+   "file": "libJit_zve10m2_SD58.so",
+   "sha256": "185eb4bf9c943b5b74cbbe7a1b54d0107964806f3b829d280088b0cfec18c9b7",
+   "size": 4304,
+   "what": "FLASH (one empty file): switch the start-up hook off (/etc/zv2boot/off)"
+  },
+  "SD59": {
+   "file": "libJit_zve10m2_SD59.so",
+   "sha256": "8901cdc3196bfce8c558b477120c4833c488b8a8c90d4fccb99a8a494c995f78",
+   "size": 3768,
+   "what": "FLASH: switch the start-up hook on again (removes /etc/zv2boot/off)"
+  }
+ }
+}
