@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: hbr_zve10m2_v1 (ZV-E10 II 1.02)
+e19: libJit_zve10m2_e19.so 27576 B sha256=baf591b9ca7bb2cab737cdb513844a6dfb258a96b04cbea818d153604bde62fe
+e20: libJit_zve10m2_e20.so 27584 B sha256=7aca360b304495873f01f581b22f93ac8b271abdb145b625bbe8646e4bf0f6cf
+PASS apply: 0B lm + 458B av writes (160 sites, 40 profiles: 16x 300M/L6.1 + 24x 200M/L6.0)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (0 lm + av restored writes)
+PASS 1-bit flip refusals: 204/204 (0 writes)
+PASS 4224-width conflict refusal: 0 writes

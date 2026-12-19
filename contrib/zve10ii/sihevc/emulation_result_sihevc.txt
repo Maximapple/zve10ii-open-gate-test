@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: ogfilesih2560_zve10m2_v1 (ZV-E10 II 1.02)
+s29: libJit_zve10m2_s29.so 20976 B sha256=9423a6b804a9c53e29bf6b8de116ce84958611694475ddd0a77a085e5c14b915
+s30: libJit_zve10m2_s30.so 20984 B sha256=981b05ce0bbbded3ed87e41c3c2c139cf53d4b690a87e80b1eaee9c32bb6c04e
+PASS track-switch jt: row 9 0x1fd818 -> 0x1fd7f0 (matches row 7 hvc1 4:2:2 10-bit)
+PASS apply: 4B lm + 82B av writes (30 data sites: 2 libmpr.so + 28 av-cam.bin, 0 code sites)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (2 lm + av restored writes)
+PASS 1-bit flip refusals: 43/43 (0 writes)
