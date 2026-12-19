@@ -1,0 +1,64 @@
+{
+ "schema_version": 1,
+ "design": "lensaf_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10M2, firmware 1.02",
+ "title": "Third-party E-mount lens model-ID filter bypass (cp_Mount_IsModelIdFiltered returns 0; volatile DMA RAM only)",
+ "kind": "ram_words",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+ "persistent_writes": false,
+ "reference": "xcsilent/a7iv-video-extensions@ad4f4d63 (feature=lens-af)",
+ "sites": [
+  {
+   "ram_address": "0xa336a4",
+   "file_off": "0x92b6a4",
+   "len": 4,
+   "old": "6b100078",
+   "new": "6b100020",
+   "note": "0xa336a4 (getter 0xa3369e+6): keep movt halfword 6b10, replace ldrb r0, [r0] (0078) -> movs r0, #0 (0020) before bx lr (7047); single atomic aligned 4-byte write with zero cache-line crossing"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa33696",
+   "file_off": "0x92b696",
+   "len": 8,
+   "bytes": "00e0012008707047",
+   "note": "8B guard: classifier tail before getter entry (cl_off=22)"
+  },
+  {
+   "ram_address": "0xa3369e",
+   "file_off": "0x92b69e",
+   "len": 6,
+   "bytes": "4ff61820c0f2",
+   "note": "6B guard: getter entry (movw + movt halfword 1) (cl_off=30)"
+  },
+  {
+   "ram_address": "0xa336a8",
+   "file_off": "0x92b6a8",
+   "len": 8,
+   "bytes": "7047014611f8012f",
+   "note": "8B guard: getter bx lr + following code (cl_off=40)"
+  },
+  {
+   "ram_address": "0xa3365c",
+   "file_off": "0x92b65c",
+   "len": 8,
+   "bytes": "4ff618210022c0f2",
+   "note": "8B guard: classifier entry (movw/movs/movt) (cl_off=28)"
+  }
+ ],
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "patch_mode": "ldrb_at_plus6",
+  "classifier_va": "0xa3365c",
+  "getter_va": "0xa3369e",
+  "flag_va": "0x16bfa18",
+  "config_va": "0x1164c07",
+  "getter_callers": 13,
+  "classifier_callers": 2
+ }
+}
