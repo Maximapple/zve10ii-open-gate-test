@@ -1,0 +1,58 @@
+{
+  "design": "ntsc30_hevc_zve10m2_v1",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "artifact": "appFw.so (PT_LOAD[0] RAM via COW mprotect)",
+  "appfw_sha256": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "rd_func": {
+    "off": "0x3180344",
+    "len": "0x1284",
+    "sha256": "6b82b2b7b2f6be8a4c80ffa1f090254a5868e5e0b534e4dd3b6b9c1c1ef40d9c"
+  },
+  "s_func": {
+    "off": "0x3179d30",
+    "len": "0x2cf0",
+    "sha256": "3c50281a76f9805ce2c4ad3ca1ba9bbb3100124c5c19a58eb4da31675ad003dc"
+  },
+  "sites": [
+    {
+      "name": "rd_420_mov",
+      "off": "0x31809fc",
+      "old": "0xb90477bf",
+      "new": "0x528000a0"
+    },
+    {
+      "name": "rd_420_b",
+      "off": "0x3180a00",
+      "old": "0x17ffffb7",
+      "new": "0x17ffffb6"
+    },
+    {
+      "name": "rd_422_mov",
+      "off": "0x3180a04",
+      "old": "0x52800040",
+      "new": "0x528000e0"
+    },
+    {
+      "name": "s_420_mov",
+      "off": "0x317a360",
+      "old": "0xb900027f",
+      "new": "0x528000a0"
+    },
+    {
+      "name": "s_420_b",
+      "off": "0x317a364",
+      "old": "0x17fffff5",
+      "new": "0x17fffff4"
+    },
+    {
+      "name": "s_422_mov",
+      "off": "0x317a330",
+      "old": "0x52800040",
+      "new": "0x528000e0"
+    }
+  ],
+  "rate_check_note": "libmpr.so getMediaTransferRateCheckType_Normal_HEVC_Long_4K contains rows only for fps_cls 0 (50/60p), 3 (24p), and 4 (100/120p). NTSC 29.97p (fps_code 4/6 -> fps_cls 1) returns rate_class 0 unless card-speed check is disabled or norm_fps maps 4,6->3."
+}
