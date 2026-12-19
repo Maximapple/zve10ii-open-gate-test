@@ -28,7 +28,7 @@ import zve10m2_run as ZV10M2  # noqa: E402
 FIRMWARE = "1.02"
 MODEL = "ZV-E10M2"
 LIB_PATH = HERE / "libJit_zve10m2_usb_ssd_ram.so"
-LIB_SHA256 = "133965ef0d6e7caa989793cb681776c5a5b8ce802229b0c115f851a6c0a4fb0d"
+LIB_SHA256 = "a23d272d4b4ecc48c717563603a854b0aa78a0438826e2f88c138bd80e9ffddd"
 DEVINFO = CT6 / "helper_zve10m2" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
