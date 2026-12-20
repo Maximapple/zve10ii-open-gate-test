@@ -148,7 +148,7 @@ def test_real_binary_unicorn():
         if fw_dir:
             app = str(Path(fw_dir) / "nflasha15_unpacked" / "lib" / "appFw.so")
     if not app or not Path(app).is_file():
-        pytest.fail("Set ZVE10II_FW_DIR or ZVE10M2_APPFW to local ZV-E10 II 1.02 firmware")
+        pytest.skip("Set ZVE10II_FW_DIR or ZVE10M2_APPFW to local ZV-E10 II 1.02 firmware")
     r = subprocess.run(
         [sys.executable, str(SHUTTER_DIR / "build_shutter3_zve10m2.py"), "--verify-only"],
         capture_output=True,
