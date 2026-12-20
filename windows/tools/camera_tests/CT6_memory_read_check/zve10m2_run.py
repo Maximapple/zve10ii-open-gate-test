@@ -150,9 +150,14 @@ WRITE_STEPS = {
              "put back awbprio88_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
     "LK16": ("libJit_zve10m2_lutck_apply.so", "73c8230e9cde53cb9f4d37128d460d533df5422ed4e91ed7fbbcd0c70c82203e", "apply lutck_zve10m2_v1 (Display LUT Switch 0x511 + Select LUT 0x1c4; Still=0; OFFLINE-EMULATED ONLY)"),
     "LK17": ("libJit_zve10m2_lutck_putback.so", "458371c1dc5d92e43605f32e9a0c3efa6483d49580ca6dbd24b98f655607d4d3", "put back lutck_zve10m2_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
+    # ZP16 / ZP17: OpenGate ZpdController SensorIF height fix (opengate_zpd_fix_zve10m2_v1; 7 u32 = 28 B in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    "ZP16": ("libJit_zve10m2_zpd_apply.so", "a3bb1939906109dfcb296fc8d7130adcbcac5af88111a1f90a2559f9e591e405",
+             "apply opengate_zpd_fix_zve10m2_v1 (ZpdController SensorIF height fix: 7 words in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "ZP17": ("libJit_zve10m2_zpd_putback.so", "6b384a54ca7099a98b9dbee382f192fb1590fa9f196f43b7dda4ab5000399622",
+             "put back opengate_zpd_fix_zve10m2_v1 (restore stock ZpdController SensorIF words; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500}
 
 
 def _step_parts(key):
