@@ -125,9 +125,9 @@ def step_level(key):
 # SD40 installs on flash (/etc/zv2boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/zv2boot/off.
 # Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
 LOADER_STEPS = {
-    "SD1": ("sdboot/libJit_zve10m2_SD1.so", "bd6e59843c6d4cb598be16b75f4455c0b72776ed6d13fe521b63dc1da294ef37", "RAM only: bring zv2boot_helper (32040 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD1": ("sdboot/libJit_zve10m2_SD1.so", "18961338951de6a85ee9ffe455dfe4aa0b6533aec4ecf3a07e5e6043905e3fb9", "RAM only: bring zv2boot_helper (32520 bytes) of the start-up loader to the camera's RAM disk"),
     "SD2": ("sdboot/libJit_zve10m2_SD2.so", "96a6350c27c5f6a00f538e1c045c8d818af4cb2b8ad1ea4314ae10246a1e05d1", "RAM only: bring zv2boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD3": ("sdboot/libJit_zve10m2_SD3.so", "7d7b4b7d1df6c90dde35088424aef9a8a7547b3f05fd37a13b5d58343d516be9", "RAM only: bring zv2boot_hook.so (7592 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_zve10m2_SD3.so", "fe84ec42bb2e77a16c81428d8273015d9de06f0c1cb10942b47dc452f72bd3e5", "RAM only: bring zv2boot_hook.so (7592 bytes) of the start-up loader to the camera's RAM disk"),
     "SD4": ("sdboot/libJit_zve10m2_SD4.so", "b4bf47522907c1a0de79c69cfb139620870fac503fdabee4cfb81f31865f6188", "RAM only: bring libJit_zve10m2_SD61.so (47192 bytes) of the start-up loader to the camera's RAM disk"),
     "SD5": ("sdboot/libJit_zve10m2_SD5.so", "b10cdbc33658db775fcfed40745e8361d06e76a86b78c7c11cb5d6115af67134", "RAM only: bring libJit_zve10m2_SD60.so (26864 bytes) of the start-up loader to the camera's RAM disk"),
     "SD6": ("sdboot/libJit_zve10m2_SD6.so", "b83b166d4b7408a5129fe05377e184879c0b5307bf7b4dbb95ee040bcdc1e1f9", "RAM only: bring libJit_zve10m2_SD62.so (27672 bytes) of the start-up loader to the camera's RAM disk"),
@@ -142,10 +142,10 @@ LOADER_STEPS = {
     "SD15": ("sdboot/libJit_zve10m2_SD15.so", "e191713968d81a842ff98009b7d1a76708ec921be6c9f5f5b071ac67738abe92", "RAM only: bring libJit_zve10m2_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "SD16": ("sdboot/libJit_zve10m2_SD16.so", "0265d55027f72611b509c0f443503207088de6dc1e2d495b9acc05b2cb174ef7", "RAM only: bring libJit_zve10m2_S16.so (16728 bytes) of the start-up loader to the camera's RAM disk"),
     "SD17": ("sdboot/libJit_zve10m2_SD17.so", "c8c85a84f2d1ca609ec908186d79fc091cd5f9d685753970265d2d6fcbf98f41", "RAM only: bring libJit_zve10m2_K16.so (16840 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD30": ("sdboot/libJit_zve10m2_SD30.so", "3979faacb98b95748e8d8def0e880067fde7f46160f8310fb1e7b2aa58701e94", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
-    "SD40": ("sdboot/libJit_zve10m2_SD40.so", "9bbc91e10ade41c3cd3cea94c8ea4ceffc63f35e2dc1023950306da34ae163cf", "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"),
+    "SD30": ("sdboot/libJit_zve10m2_SD30.so", "4ee71f646b9c2d4dccd2a7a973688a025592357637b8cc3e6164e18e09675469", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_zve10m2_SD40.so", "81c39536fd188fd0f85da53d1eedd259984bf2339771816fd28fa4b2080f0b83", "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_zve10m2_SD41.so", "f110fbbc574b5c1d739b4c30f85bb59ff623070735026210a98ad0760d6eadd6", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zv2boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_zve10m2_SD42.so", "d0950c9a36c31eafdb862b25ac7649359f8ca976e9d16763be2181e6512e3d0a", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_zve10m2_SD42.so", "3017fec664afccb15fd5f33cffeadeaebfb520a2082f52518d97c190840438b5", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_zve10m2_SD50.so", "4c6127869e524841ee7eccb056b81cd41bbac9e4a8c1364a843346749f19d20f", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_zve10m2_SD51.so", "89690a3c6f28dca6fc66e025dfd8a6bf22251a08429021b30ec08bc535fb976e", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
     "SD52": ("sdboot/libJit_zve10m2_SD52.so", "4fd3b07898576ae9343c189ec31e1ddd1585bd6c09f1c6031631363c98b72b17", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),

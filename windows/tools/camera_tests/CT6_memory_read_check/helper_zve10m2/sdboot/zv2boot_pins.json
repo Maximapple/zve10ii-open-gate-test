@@ -121,15 +121,15 @@
  },
  "files": {
   "zv2boot_helper": {
-   "sha256": "46f49e4fe9208a461f859baef43429d47989203a8461b10eaf276095c4fe3184",
-   "size": 32040
+   "sha256": "f8e2d88b2cc9d91fe4318946a93e70c927fdaab40c9442cf15057cebe90f4c94",
+   "size": 32520
   },
   "zv2boot_cp.so": {
    "sha256": "a3c5a610b7537318e460816e65442f496373f650272b7017c36c8a6918ce74f4",
    "size": 6064
   },
   "zv2boot_hook.so": {
-   "sha256": "8ec80ed4e315a53ba74d52ef2679eec58d7e9d33fcf9af53c41f0d34182eeb70",
+   "sha256": "b4f973ec89caceccb75b3d68a48b529b05247e345b10b25a74eeb621fa8892ad",
    "size": 7592
   },
   "libJit_zve10m2_SD61.so": {
@@ -240,9 +240,9 @@
   },
   "SD1": {
    "file": "libJit_zve10m2_SD1.so",
-   "sha256": "bd6e59843c6d4cb598be16b75f4455c0b72776ed6d13fe521b63dc1da294ef37",
-   "size": 38952,
-   "what": "RAM only: bring zv2boot_helper (32040 bytes) of the start-up loader to the camera's RAM disk"
+   "sha256": "18961338951de6a85ee9ffe455dfe4aa0b6533aec4ecf3a07e5e6043905e3fb9",
+   "size": 39432,
+   "what": "RAM only: bring zv2boot_helper (32520 bytes) of the start-up loader to the camera's RAM disk"
   },
   "SD2": {
    "file": "libJit_zve10m2_SD2.so",
@@ -252,7 +252,7 @@
   },
   "SD3": {
    "file": "libJit_zve10m2_SD3.so",
-   "sha256": "7d7b4b7d1df6c90dde35088424aef9a8a7547b3f05fd37a13b5d58343d516be9",
+   "sha256": "fe84ec42bb2e77a16c81428d8273015d9de06f0c1cb10942b47dc452f72bd3e5",
    "size": 14504,
    "what": "RAM only: bring zv2boot_hook.so (7592 bytes) of the start-up loader to the camera's RAM disk"
   },
@@ -342,13 +342,13 @@
   },
   "SD30": {
    "file": "libJit_zve10m2_SD30.so",
-   "sha256": "3979faacb98b95748e8d8def0e880067fde7f46160f8310fb1e7b2aa58701e94",
+   "sha256": "4ee71f646b9c2d4dccd2a7a973688a025592357637b8cc3e6164e18e09675469",
    "size": 11736,
    "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
   },
   "SD40": {
    "file": "libJit_zve10m2_SD40.so",
-   "sha256": "9bbc91e10ade41c3cd3cea94c8ea4ceffc63f35e2dc1023950306da34ae163cf",
+   "sha256": "81c39536fd188fd0f85da53d1eedd259984bf2339771816fd28fa4b2080f0b83",
    "size": 14640,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"
   },
@@ -360,7 +360,7 @@
   },
   "SD42": {
    "file": "libJit_zve10m2_SD42.so",
-   "sha256": "d0950c9a36c31eafdb862b25ac7649359f8ca976e9d16763be2181e6512e3d0a",
+   "sha256": "3017fec664afccb15fd5f33cffeadeaebfb520a2082f52518d97c190840438b5",
    "size": 21072,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
