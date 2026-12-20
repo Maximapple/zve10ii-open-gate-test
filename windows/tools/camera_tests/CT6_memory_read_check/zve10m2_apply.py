@@ -100,7 +100,11 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20"),
          # volatile Movie-only HsTypeToIndex & drop-in volatile og57cp (zero writes to 0x015ff090 / BKID 0x00030072; OFFLINE-EMULATED ONLY)
          "vol-hstype": ("VH41",), "vol-hstype-putback": ("VH42",),
-         "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14")}
+         "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14"),
+         # FX2-style AWB priority (volatile CP RX override, zero backup writes; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
+         "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",)}
+AWBPRIO = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
@@ -267,6 +271,8 @@ def stop_hints(k, f):
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
     if k in ("C37", "C38") and "nothing is written" in text:
         say("C37 / C38 inspect appFw.so guards and 173 sites (RX cave + 14 hooks) before writing; cold boot to return to stock.")
+    if k in ("AW16", "AW17", "AE16", "AE17") and "nothing is written" in text:
+        say("AW16/AW17 (erlla-97) and AE16/AE17 (fx2-stock-88) check all 4 RX guards and 3 aligned words before writing; cold boot to return to stock.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -403,7 +409,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -550,6 +556,11 @@ def main():
             say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
         else:
             say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
+    elif a.what in AWBPRIO:
+        say("FX2-style AWB priority (%s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
+        say("  Volatile cpapp-b.bin RX LDRB.W override (0x24235a White / 0x242364 Ambience, 3 aligned 4-byte words; zero BK4/backup writes).")
+        say("  awbprio = erlla-97 (-1/0/97, Erlla M10 custom tuning); awbprio-88 = fx2-stock-88 (-1/0/88, official ILME-FX2 1.01 BK4 factory values).")
+        say("  No guarantee of improved white balance in every scene. Cold boot (battery out 10 s) or putback returns to stock.")
     elif not applying and a.what not in SHUTTER3_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:

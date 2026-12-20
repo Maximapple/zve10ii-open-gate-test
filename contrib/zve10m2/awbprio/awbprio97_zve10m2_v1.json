@@ -1,0 +1,54 @@
+{
+  "design": "awbprio97_zve10m2_v1",
+  "build": "zve10m2_102",
+  "camera": "ZV-E10M2, firmware 1.02",
+  "preset": "erlla-97",
+  "ambience": -1,
+  "standard": 0,
+  "white": 97,
+  "title": "FX2-style AWB priority (erlla-97: -1/0/97, volatile CP RX override, zero backup writes)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c"
+  },
+  "volatile_ram_only": true,
+  "in_backup_block": false,
+  "guards": [
+    {
+      "addr": "0x242354",
+      "bytes": "06d0022b"
+    },
+    {
+      "addr": "0x242360",
+      "bytes": "323906e0"
+    },
+    {
+      "addr": "0x242368",
+      "bytes": "9af8"
+    },
+    {
+      "addr": "0x24236e",
+      "bytes": "00210023"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0x242358",
+      "len": 4,
+      "old": "09d19af8",
+      "new": "09d14ff0"
+    },
+    {
+      "ram_address": "0x24235c",
+      "len": 4,
+      "old": "30199af8",
+      "new": "61019af8"
+    },
+    {
+      "ram_address": "0x242364",
+      "len": 4,
+      "old": "9af83119",
+      "new": "4ff0ff01"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}

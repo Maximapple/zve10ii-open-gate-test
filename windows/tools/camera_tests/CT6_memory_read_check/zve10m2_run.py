@@ -138,9 +138,19 @@ WRITE_STEPS = {
              "apply volatile og57cp (4 .text words + 4 RAM table words; zero write to 0x015ff090 / BKID 0x00030072; OFFLINE-EMULATED ONLY)"),
     "KV44": ("libJit_zve10m2_og57cp_vol_putback.so", "8a7f3e83f142fe22119890ef9c26aa410e120bcb9411d7bd8b395e76d5ae541d",
              "put back volatile og57cp (OFFLINE-EMULATED ONLY)"),
+    # AW16 / AW17 / AE16 / AE17: FX2-style AWB priority (volatile CP RX LDRB.W overrides, 3 aligned words, zero backup writes;
+    # OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "AW16": ("libJit_zve10m2_awb97a.so", "86c692a56b833fce0a46ad8e71595c4041cbb988d784201c46948b36da7ed95f",
+             "apply awbprio97_zve10m2_v1 (FX2-style AWB priority erlla-97: -1/0/97, volatile CP RX override; zero backup writes; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_zve10m2_awb97p.so", "556b137c9869077f67fe92a527844806b29041a94ebcd797debd0d13ac04f88d",
+             "put back awbprio97_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
+    "AE16": ("libJit_zve10m2_awb88a.so", "555d6d77b862c185f6481621d1a4906dbb8bb49d3267d5b17f07cff14bb7a4bf",
+             "apply awbprio88_zve10m2_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, official ILME-FX2 1.01 BK4 stock; zero backup writes; OFFLINE-EMULATED ONLY)"),
+    "AE17": ("libJit_zve10m2_awb88p.so", "c82c5a44aa888039db3589131089c29a3bedf474e8a36d9969ac36cf0f137482",
+             "put back awbprio88_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200}
 
 
 def _step_parts(key):

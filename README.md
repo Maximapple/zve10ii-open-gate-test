@@ -161,3 +161,9 @@ Licence: GPL-3.0 (see `LICENSE`). Use at your own risk.
 > **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
 Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ZV-E10M2 1.02, site `0xa336a4` (getter `0xa3369e+6`), `6b100078` -> `6b100020`, 13 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/zve10m2/lensaf/README.md`](contrib/zve10m2/lensaf/README.md).
+
+## Optional: FX2-Style AWB Priority (`awbprio97_zve10m2_v1` / `awbprio88_zve10m2_v1`, `AW16`/`AW17`, `AE16`/`AE17`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Volatile `cpapp-b.bin` RX `LDRB.W` overrides (`0x24235a` White / `0x242364` Ambience, 3 aligned 4-byte words preserving flanking halfwords; zero BK4/backup writes; cleared on cold boot / battery pull). `zve10m2_apply.py awbprio` (`erlla-97` `-1/0/97`, Erlla M10 custom tuning) or `awbprio-88` (`fx2-stock-88` `-1/0/88`, exact official `ILME-FX2 1.01` BK4 factory values), with `-putback`. No guarantee of improved white balance in every scene. *(Note: third-party lens filter bypass is already covered by `lensaf_zve10m2_v1` above.)*
