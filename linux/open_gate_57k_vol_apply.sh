@@ -1,0 +1,6 @@
+#!/bin/bash
+# ZV-E10 II (firmware 1.02): OFFLINE-EMULATED ONLY — not yet tested on physical hardware:
+# 5.7K volatile open gate apply (KV43).
+# WRITES into camera RAM only (zero writes to 0x015ff090 / BKID 0x00030072). A cold boot returns it to stock.
+cd "$(dirname "$0")" || exit 1
+exec "$PWD/run.sh" apply apply57-vol "$@"

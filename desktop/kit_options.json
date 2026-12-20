@@ -190,6 +190,34 @@
     "--movie-check"
    ],
    "text": "DIAGNOSTIC 2, NOT A STATE TO SHOOT WITH AND NOT MEANT TO RECORD: diagnostic 1 plus the output size 3840x2560 (L13 + L5 + L16), WITHOUT the encoder step, then one read-only session. Expected, and the correct result: a steady picture, and a recording that STOPS BY ITSELF AFTER ABOUT A SECOND (the encoder is still set for 2,160 rows)."
+  },
+  {
+   "name": "Volatile HsTypeToIndex apply",
+   "args": [
+    "vol-hstype"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Apply volatile Movie-only HsTypeToIndex (VH41: 16 bytes at 0x004839aa..0x004839ba; zero writes to 0x015ff090 / BKID 0x00030072)."
+  },
+  {
+   "name": "Volatile HsTypeToIndex putback",
+   "args": [
+    "vol-hstype-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Put back stock HsTypeToIndex (VH42)."
+  },
+  {
+   "name": "Open gate 57k volatile apply",
+   "args": [
+    "apply57-vol"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. 5.76K open gate using volatile Movie-only HsTypeToIndex (KV43) instead of writing 0x015ff090 / BKID 0x00030072 (Still and S&Q HD 240 fps remain stock)."
+  },
+  {
+   "name": "Open gate 57k volatile putback",
+   "args": [
+    "putback57-vol"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Put back 5.76K volatile open gate (KV44)."
   }
  ]
 }

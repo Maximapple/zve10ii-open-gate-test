@@ -1,0 +1,27 @@
+{
+  "design": "volatile_hstype_zve10m2_102",
+  "build": "zve10m2_102",
+  "camera": "ZV-E10M2 (ZV-E10 II), firmware 1.02",
+  "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+  "persistent_writes": false,
+  "artifact_sha256": {
+    "cpapp-b.bin": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c"
+  },
+  "function": "HsTypeToIndex (0x00483950..0x00483a20)",
+  "note": "Movie-only volatile override replacing CamShadow+0x10 (0x015ff090, BKID 0x00030072) read at 0x004839aa..0x004839ba. Returns idx=4 (4 scaler units) for Movie 4K (r0==1, r6 in {2,3}) while leaving Movie HD, Still, and S&Q HD 240 fps 100% stock. Zero writes to 0x015ff090 / BKID 0x00030072.",
+  "patches": [
+    {"ram_address": "0x004839aa", "file_off": "0x0037b9aa", "length": 4, "old": "4ff28002", "new": "01280ad1", "note": "cmp r0, #1; bne #0x4839c4"},
+    {"ram_address": "0x004839ae", "file_off": "0x0037b9ae", "length": 4, "old": "c0f25f12", "new": "b21e012a", "note": "subs r2, r6, #2; cmp r2, #1"},
+    {"ram_address": "0x004839b2", "file_off": "0x0037b9b2", "length": 4, "old": "127c013a", "new": "98bf0421", "note": "it ls; movls r1, #4"},
+    {"ram_address": "0x004839b6", "file_off": "0x0037b9b6", "length": 4, "old": "d3b2022b", "new": "00f005b8", "note": "b.w #0x4839c4"}
+  ],
+  "guards": [
+    {"id": "anchor_1", "kind": "code_anchor", "ram_address": "0x00483950", "file_off": "0x0037b950", "bytes": "f0b503af4df804bd0e46b9681c461546"},
+    {"id": "anchor_2", "kind": "code_anchor", "ram_address": "0x00483960", "file_off": "0x0037b960", "bytes": "002953d1b2f27efe0c2e11d80121b140"},
+    {"id": "anchor_3", "kind": "code_anchor", "ram_address": "0x004839c4", "file_off": "0x0037b9c4", "bytes": "012804d1481e022807d203201de00129"},
+    {"id": "anchor_4", "kind": "code_anchor", "ram_address": "0x004839d4", "file_off": "0x0037b9d4", "bytes": "1ad0022905d1012017e0042908d10420"},
+    {"id": "camshadow_pre", "kind": "nvram_guard", "ram_address": "0x015ff088", "bytes": "0000000000000000"},
+    {"id": "camshadow_word", "kind": "nvram_guard", "ram_address": "0x015ff090", "bytes": "00000000"},
+    {"id": "camshadow_post", "kind": "nvram_guard", "ram_address": "0x015ff094", "bytes": "00000000"}
+  ]
+}

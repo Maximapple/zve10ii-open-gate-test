@@ -93,8 +93,11 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
-APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # volatile Movie-only HsTypeToIndex & drop-in volatile og57cp (zero writes to 0x015ff090 / BKID 0x00030072; OFFLINE-EMULATED ONLY)
+         "vol-hstype": ("VH41",), "vol-hstype-putback": ("VH42",),
+         "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14")}
+APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
@@ -385,7 +388,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "vol-hstype") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
