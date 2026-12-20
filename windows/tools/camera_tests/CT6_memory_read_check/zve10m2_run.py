@@ -172,9 +172,17 @@ WRITE_STEPS = {
     # VN16/VN17: Video NR Off (Temporal+Spatial) vnroff_zve10m2_v1 (3B in-place cpapp-b.bin, 0 caves, 0 overlap; OFFLINE-EMULATED ONLY).
     "VN16": ("libJit_zve10m2_vnroff_apply.so", "99e38bfa184163a569ce33fe525480d42ff8bb73cf2a2150745d8170738a0f05", "apply vnroff_zve10m2_v1 (Video NR Off Temporal+Spatial, 3B in-place; OFFLINE-EMULATED ONLY)"),
     "VN17": ("libJit_zve10m2_vnroff_putback.so", "7552aa5a194f60cd083bb168747ec4e5a7b3913afc11006d73d161e4d77e0391", "put back vnroff_zve10m2_v1 (restore stock CamNrv, CAMNRS & IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
+    # RT16/RT17: og-remaintime-300m (ZV-E10M2 1.02 libmpr.so, 100 B cave @ 0x2bcf54 + 1 bl @ 0x112990, DT_NEEDED=[]; never pair w/ --rate100; OFFLINE-EMULATED ONLY).
+    "RT16": ("libJit_zve10m2_rt300_apply.so", "705f17cd7bea31b05f5ddddf1ce55ffe9b3ae7091f49fce3a818cea542e40ecb", "apply og_rt300_zve10m2_v1 (ZV-E10M2 1.02: CalcRecordableTime 300 Mbps fix; ogfile57r300m1 v4/v3 & 11/16 hbr; never pair w/ --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_zve10m2_rt300_putback.so", "86fe1e3cbd1c20c8409fe224d0755175be787ce924779ab209382e15a35d98bd", "put back og_rt300_zve10m2_v1 (ZV-E10M2 1.02: restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
+    # HF16/HF17 + HM16/HM17: HFR fallback (ZV-E10M2 1.02; CP cave 0xbc35c0 238/256 B + MPR cave 0x66f00 396/400 B; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY).
+    "HF16": ("libJit_zve10m2_hfr_cp_apply.so", "f4d2061ff86427ec1f87221443b1c95e569712b35d36319d1c8eb69e47df0518", "apply hfr_cp_zve10m2_v1 (HFR fallback CP 238/256 B cave @ 0xbc35c0; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY)"),
+    "HF17": ("libJit_zve10m2_hfr_cp_putback.so", "8abfb3a56cb24ce99768daf997ab693f62d643fab1199afe7929994c79807eca", "put back hfr_cp_zve10m2_v1 (restore stock CP HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
+    "HM16": ("libJit_zve10m2_hfr_mpr_apply.so", "a607bf59ed953f75cb35fee85e38f1a02531861196a454b9560560d04edcd80c", "apply hfr_mpr_zve10m2_v1 (HFR fallback libmpr.so 396/400 B cave @ 0x66f00; DT_NEEDED=[]; OFFLINE-EMULATED ONLY)"),
+    "HM17": ("libJit_zve10m2_hfr_mpr_putback.so", "003892fdb61c5337d060b3aa825e0de031832e7d9ea1f80acb754921dcaa6b98", "put back hfr_mpr_zve10m2_v1 (restore stock libmpr.so HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500, "HD": 7600, "HL": 8100, "DC": 8200, "DP": 8300, "VN": 8400}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500, "HD": 7600, "HL": 8100, "DC": 8200, "DP": 8300, "VN": 8400, "RT": 8500, "HF": 8700, "HM": 8710}
 
 
 def _step_parts(key):
@@ -212,7 +220,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % (LEVELS[WHICH] if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17") else _step_parts(WHICH)[1])),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % (LEVELS[WHICH] if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17", "RT16", "RT17", "HF16", "HF17", "HM16", "HM17") else _step_parts(WHICH)[1])),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -526,7 +534,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        lvl = str(LEVELS[WHICH]) if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17") else _step_parts(WHICH)[1]
+        lvl = str(LEVELS[WHICH]) if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17", "RT16", "RT17", "HF16", "HF17", "HM16", "HM17") else _step_parts(WHICH)[1]
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:

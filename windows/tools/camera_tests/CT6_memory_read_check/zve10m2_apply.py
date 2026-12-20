@@ -111,12 +111,14 @@ STEPS = {"apply": ("L13", "L5", "VH41", "ZP16", "L16", "L19"), "putback": ("L20"
          "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
          "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
          "desqueeze-photo-protect": ("DP16",), "desqueeze-photo-protect-putback": ("DP17",),
-         "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",)}
+         "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",),
+         "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",),
+         "hfr-fallback": ("HF16", "HM16"), "hfr-fallback-putback": ("HM17", "HF17")}
 AWBPRIO = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LUTCK = ("lut-custom-keys", "lut-custom-keys-putback")
 ZPD_FIX = ("opengate-zpd-fix", "opengate-zpd-fix-putback")
 HD1080 = ("oversampled-1080p60", "oversampled-1080p60-putback")
-W24A = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback", "video-nr-off", "video-nr-off-putback")
+W24A = ("histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "desqueeze-photo-protect", "desqueeze-photo-protect-putback", "video-nr-off", "video-nr-off-putback", "og-remaintime-300m", "og-remaintime-300m-putback", "hfr-fallback", "hfr-fallback-putback")
 
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
@@ -421,7 +423,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88", "lut-custom-keys", "opengate-zpd-fix", "oversampled-1080p60", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88", "lut-custom-keys", "opengate-zpd-fix", "oversampled-1080p60", "histogram-level-overlay", "lcd-display-cal", "desqueeze-photo-protect", "video-nr-off", "og-remaintime-300m", "hfr-fallback") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
