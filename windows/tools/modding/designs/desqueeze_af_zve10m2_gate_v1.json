@@ -1,0 +1,40 @@
+{
+ "design": "desqueeze_af_zve10m2_gate_v1",
+ "camera": "ZV-E10 II 1.02",
+ "target_binary": "cpapp-b.bin",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "tail_bytes_used": 0,
+ "xn_compliant": true,
+ "sites": [
+  {
+   "ram_address": "0x128628",
+   "old": "b0ee423b",
+   "new": "00f06ab8",
+   "note": "GATE AF"
+  },
+  {
+   "ram_address": "0x1295b4",
+   "old": "01380728",
+   "new": "00f067b8",
+   "note": "GATE TRK"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x128618",
+   "bytes": "0b1b58f8011080ee0b2b22ee0d2b0139"
+  },
+  {
+   "ram_address": "0x128700",
+   "bytes": "012006b0bdec0c8b5df8048bf0bd00bf"
+  },
+  {
+   "ram_address": "0x1295a4",
+   "bytes": "20ee0ccbb0ee4cbb0dee0fbbe5f075f4"
+  },
+  {
+   "ram_address": "0x129686",
+   "bytes": "0125284606b0bdec108b5df8048bf0bd"
+  }
+ ]
+}
