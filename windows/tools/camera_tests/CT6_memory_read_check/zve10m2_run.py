@@ -119,11 +119,29 @@ WRITE_STEPS = {
             "apply True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: 19 angles, centered dual-plane OSD, FPS/S&Q sync, C1 toggle)"),
     "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003",
             "put back True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: remove 14 hooks and zero RX cave)"),
+    # In-camera playback of 10-bit 5760x3840 clips (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "PL19": ("libJit_zve10m2_PL19.so", "eddf79ab748519994916fa50ebd55ccfa703d1878e9ba6b4decde1fa3db766ca",
+             "apply play57_zve10m2_v1 (libmpr.so 0xf4f80: 5760-wide clip gets 8K stream type on top of K19; OFFLINE-EMULATED ONLY)"),
+    "PL20": ("libJit_zve10m2_PL20.so", "cb85f690b2a3593c81b01c375ad252131a806244eab5d0442ce5d587806e2c4f",
+             "put back play57_zve10m2_v1 (before removing K19)"),
+    "PL29": ("libJit_zve10m2_PL29.so", "db2b596accc7b9e66678ca331e46c6d6f718cb14cd7592006743d87f12c303e6",
+             "apply play57end_zve10m2_v1 (av-cam.bin 0xfc1d0/0xfc1d4/0xfc1dc: allow one missed slot for 4320-line label, on top of K19 + PL19; OFFLINE-EMULATED ONLY)"),
+    "PL30": ("libJit_zve10m2_PL30.so", "0b3939eec2a57189766068ff484225e40e7c86a3e31affc069880a26c64b8422",
+             "put back play57end_zve10m2_v1 (before PL20)"),
 }
 READ_ONLY_STEPS = ("C36",)
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600}
+
+
+def _step_parts(key):
+    m = re.fullmatch(r"([A-Za-z]+)(\d+)", key)
+    if not m:
+        raise ValueError("unexpected step key: %r" % (key,))
+    return m.group(1), m.group(2)
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[_step_parts(k)[0]] + int(_step_parts(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -150,7 +168,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -464,7 +482,8 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_parts(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zve10m2

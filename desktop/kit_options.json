@@ -211,6 +211,20 @@
     "shutterangle3-putback"
    ],
    "text": "put back True Shutter Angle 3.0 (C38): remove the 14 appFw.so hooks and zero the RX cave."
+  },
+  {
+   "name": "Playback 5760x3840 apply",
+   "args": [
+    "playback57"
+   ],
+   "text": "5.7K 10-bit in-camera playback (K19 + PL19 + PL29, STILL ONLY). Ported from fx2#37. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Playback 5760x3840 putback",
+   "args": [
+    "playback57-putback"
+   ],
+   "text": "put back PL30 then PL20 (cold boot to restore K19)."
   }
  ]
 }

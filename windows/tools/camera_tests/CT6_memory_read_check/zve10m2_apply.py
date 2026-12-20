@@ -95,7 +95,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
-         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",)}
+         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
+         # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
@@ -397,7 +399,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -536,6 +538,14 @@ def main():
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
     elif a.what == "shutterangle3-putback":
         say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
+    elif a.what in ("playback57", "playback57-putback"):
+        say("5.7K 10-bit in-camera playback (play57_zve10m2_v1 / play57end_zve10m2_v1, PL19/PL20 + PL29/PL30): OFFLINE-EMULATED ONLY — not yet tested on physical ZV-E10 II hardware.")
+        say("  Ported from @yanispap's ArcaneLantern/fx2-open-gate-test#37 (FX2 1.01 result is FX2-only).")
+        if a.what == "playback57":
+            say("  STILL ONLY: applies K19 (ogfile57r300m1_zve10m2_v4) + PL19 + PL29. Do NOT record while applied; battery pull 10 s when finished.")
+            say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
+        else:
+            say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
     elif not applying and a.what not in SHUTTER3_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -592,6 +602,10 @@ def main():
         say("  (on an FX3 a retry froze the camera); check the clips on a computer.")
     if a.what == "apply57":
         say("The files are 5760x3840. They are not set up to play in the camera: check them on a computer. Do not open playback while this is applied.")
+    elif a.what == "playback57":
+        say("5.7K playback applied (RAM only, STILL ONLY, OFFLINE-EMULATED ONLY). Do NOT record; cold boot (battery out 10 s) when finished.")
+    elif a.what == "playback57-putback":
+        say("PL30 and PL20 put back. Cold boot (battery out 10 s) to restore K19 to stock.")
     if "U37" in steps:
         say("The De-Squeeze Display menu (U37): MENU, the page of Brightness Setup, De-Squeeze Display: 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1, 1.33V,")
         say("  1.5V, 1.6V, 1.7V, for movie and stills (greyed in playback). Built and emulated, NOT YET RUN ON A ZV-E10 II: if the item does not")
