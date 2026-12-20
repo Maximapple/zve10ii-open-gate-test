@@ -146,3 +146,9 @@ sensor steps refuse each other's state, and so do the 4K and 5.7K encoder steps;
 unique to ZV-E10 II 1.02 and three library files (another camera, or another firmware version, is refused).
 
 Licence: GPL-3.0 (see `LICENSE`). Use at your own risk.
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_zve10m2_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ZV-E10M2 1.02, site `0xa336a4` (getter `0xa3369e+6`), `6b100078` -> `6b100020`, 13 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/zve10m2/lensaf/README.md`](contrib/zve10m2/lensaf/README.md).
