@@ -93,8 +93,16 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
+SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
+SHUTTER3_NOTES = [
+    "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
+    "173 write sites in appFw.so (RX cave 0x01600008..0x01602000, RW state 0x0b7ba000, 14 hooks); zero flash or Backup.bin writes.",
+]
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
 TESTS = ("test1", "test2")
@@ -251,6 +259,8 @@ def stop_hints(k, f):
         say("R16 / R17 expect drvparam vtable slot +0x10 (0x00d5ce68) and its guards to match stock or keeprec_zve10m2_v1: cold boot in Still mode.")
     if k in ("P16", "P17") and "nothing is written" in text:
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
+    if k in ("C37", "C38") and "nothing is written" in text:
+        say("C37 / C38 inspect appFw.so guards and 173 sites (RX cave + 14 hooks) before writing; cold boot to return to stock.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
@@ -367,7 +377,9 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0:
+        if written == 0 and what == "shutterangle3-check":
+            say("The Shutter Angle 3 check (C36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+        elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
             say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
@@ -505,17 +517,26 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
-    say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
-    say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if a.what == "shutterangle3-check":
+        say("This only READS: C36 reports what the shutterangle3_zve10m2_v1 guards and 173 sites in appFw.so hold now. Nothing is written.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+        if a.what in SHUTTER3_STATES:
+            for line in SHUTTER3_NOTES:
+                say("  " + line)
+        else:
+            say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
+            say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
+            say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
-    elif not applying:
+    elif a.what == "shutterangle3-putback":
+        say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
+    elif not applying and a.what not in SHUTTER3_STATES:
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")
@@ -534,7 +555,7 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what == "shutterangle3-check" else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
@@ -544,7 +565,10 @@ def main():
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, zve10m2_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go"]
+        if k not in zve10m2_run.READ_ONLY_STEPS:
+            cmd.append("--writes-memory")
+        cmd += ["--firmware-shown", FIRMWARE]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
