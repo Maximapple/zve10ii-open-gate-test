@@ -360,8 +360,8 @@
   },
   "SD42": {
    "file": "libJit_zve10m2_SD42.so",
-   "sha256": "3017fec664afccb15fd5f33cffeadeaebfb520a2082f52518d97c190840438b5",
-   "size": 21072,
+   "sha256": "6b642132a7953722452e3ed10767e15ca16a93cae1e49a402e5920ca73ddda59",
+   "size": 22520,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
   "SD50": {

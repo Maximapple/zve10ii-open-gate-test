@@ -145,7 +145,7 @@ LOADER_STEPS = {
     "SD30": ("sdboot/libJit_zve10m2_SD30.so", "4ee71f646b9c2d4dccd2a7a973688a025592357637b8cc3e6164e18e09675469", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
     "SD40": ("sdboot/libJit_zve10m2_SD40.so", "81c39536fd188fd0f85da53d1eedd259984bf2339771816fd28fa4b2080f0b83", "FLASH: install the start-up loader (copies its checked files to /etc/zv2boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_zve10m2_SD41.so", "f110fbbc574b5c1d739b4c30f85bb59ff623070735026210a98ad0760d6eadd6", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/zv2boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_zve10m2_SD42.so", "3017fec664afccb15fd5f33cffeadeaebfb520a2082f52518d97c190840438b5", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_zve10m2_SD42.so", "6b642132a7953722452e3ed10767e15ca16a93cae1e49a402e5920ca73ddda59", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_zve10m2_SD50.so", "4c6127869e524841ee7eccb056b81cd41bbac9e4a8c1364a843346749f19d20f", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_zve10m2_SD51.so", "89690a3c6f28dca6fc66e025dfd8a6bf22251a08429021b30ec08bc535fb976e", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 24p/25p NTSC/PAL)"),
     "SD52": ("sdboot/libJit_zve10m2_SD52.so", "4fd3b07898576ae9343c189ec31e1ddd1585bd6c09f1c6031631363c98b72b17", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
