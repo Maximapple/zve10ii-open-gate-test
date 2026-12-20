@@ -1,0 +1,62 @@
+{
+  "design": "vnroff_zve10m2_v1",
+  "feature": "vnroff",
+  "module": "video_nr_off",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "vnroff (video_nr_off) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x7416a0",
+      "bytes": "06e0002313604df6400290f8240088500120c1f810097047"
+    },
+    {
+      "addr": "0x342e1c",
+      "bytes": "91f8a211012904d17082c6e90000b060d5e0069991f89111"
+    },
+    {
+      "addr": "0x344660",
+      "bytes": "1af80010032902d201f0010004e00ff6444093f3a1f10020"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x7416ae",
+      "old": "88",
+      "new": "8b"
+    },
+    {
+      "addr": "0x342e22",
+      "old": "04",
+      "new": "ff"
+    },
+    {
+      "addr": "0x344668",
+      "old": "01",
+      "new": "41"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "VN16",
+      "level": 8416,
+      "file": "libJit_zve10m2_vnroff_apply.so",
+      "bytes": 9280,
+      "sha256": "99e38bfa184163a569ce33fe525480d42ff8bb73cf2a2150745d8170738a0f05"
+    },
+    "putback": {
+      "step": "VN17",
+      "level": 8417,
+      "file": "libJit_zve10m2_vnroff_putback.so",
+      "bytes": 8832,
+      "sha256": "7552aa5a194f60cd083bb168747ec4e5a7b3913afc11006d73d161e4d77e0391"
+    }
+  },
+  "header": "expected_patchset_vnroff_zve10m2_v1.h",
+  "func_check": "0x7416ae: 'str r0, [r1, r2]' -> 'str r3, [r1, r2]'; 0x342e22: 'bne #0x342e2e' -> 'bne #0x342e24'; 0x344668: 'and r0, r1, #1' -> 'orr r0, r1, #1'"
+}

@@ -1,0 +1,57 @@
+{
+  "design": "histlvl_zve10m2_v1",
+  "feature": "hist",
+  "module": "histogram_level",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "artifact": "appFw.so",
+  "artifact_sha256": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "space": "app",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "hist (histogram_level) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000"
+    },
+    {
+      "addr": "0x387ef40",
+      "bytes": "00000100"
+    },
+    {
+      "addr": "0x3884ab4",
+      "bytes": "00000100"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x387ef43",
+      "old": "00",
+      "new": "01"
+    },
+    {
+      "addr": "0x3884ab7",
+      "old": "00",
+      "new": "01"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "HL16",
+      "level": 8116,
+      "file": "libJit_zve10m2_histlvl_apply.so",
+      "bytes": 6320,
+      "sha256": "1513c638e0db99b8cf2ae57d3202f8ae46e1babca8ec30fb8ce5ce9e2bb41add"
+    },
+    "putback": {
+      "step": "HL17",
+      "level": 8117,
+      "file": "libJit_zve10m2_histlvl_putback.so",
+      "bytes": 6304,
+      "sha256": "efb93d91e7242f4025813ca8ad5c6a7e323e663c9234134b660dc6639747747a"
+    }
+  },
+  "header": "expected_app_histlvl_zve10m2_v1.h",
+  "func_check": "2 raw PT_LOAD[0] bytes flipped 0x00->0x01 (0x387ef43, 0x3884ab7)"
+}

@@ -160,9 +160,21 @@ WRITE_STEPS = {
              "apply oversampled_1080p60_zve10m2_v1 (6K->1080p 24/25/30/50/60p + PSF slot B + SPC clamp; OFFLINE-EMULATED ONLY)"),
     "HD17": ("libJit_zve10m2_hd1080_putback.so", "a1c491750b174eeb9379ac4bc20f829374c54c0774e79f8fbf497ed4b17b8a1e",
              "put back oversampled_1080p60_zve10m2_v1 (restore stock HD video routing and SPC; OFFLINE-EMULATED ONLY)"),
+    # HL16/HL17: Electronic level on Histogram DISP screen histlvl_zve10m2_v1 (2 raw appFw.so PT_LOAD[0] bytes; 0 caves; OFFLINE-EMULATED ONLY).
+    "HL16": ("libJit_zve10m2_histlvl_apply.so", "1513c638e0db99b8cf2ae57d3202f8ae46e1babca8ec30fb8ce5ce9e2bb41add", "apply histlvl_zve10m2_v1 (EVF/LCD Histogram DISP electronic level, 2B appFw.so; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_zve10m2_histlvl_putback.so", "efb93d91e7242f4025813ca8ad5c6a7e323e663c9234134b660dc6639747747a", "put back histlvl_zve10m2_v1 (restore stock Histogram DISP bytes; OFFLINE-EMULATED ONLY)"),
+    # DC16/DC17: LCD display color calibration dcal_warm_zve10m2_v1 (132B Thumb-2 stub, warm-d65, LCD r4==0 / EVF stock, 0 flash writes; OFFLINE-EMULATED ONLY).
+    "DC16": ("libJit_zve10m2_dcal_apply.so", "0656c39785e7a316c41b147d4393f02a6513322bde5352dcdd71e94ae92ea152", "apply dcal_warm_zve10m2_v1 (LCD warm-d65 132B stub, EVF stock; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_zve10m2_dcal_putback.so", "af9b121430ec582a5a2a78a8b14945f351109f7474cf7c7aededfced6c616226", "put back dcal_warm_zve10m2_v1 (restore stock VPH hooks & cave; OFFLINE-EMULATED ONLY)"),
+    # DP16/DP17: De-squeeze photo-mode aspect protection dsqpp_zve10m2_v1 (76B in-place cpapp-b.bin, 0 caves; OFFLINE-EMULATED ONLY).
+    "DP16": ("libJit_zve10m2_dsqpp_apply.so", "c95d0e63d6d83cb94245c76a3078cfe9cc7e6011de6a63e6faafe3ac47f407a3", "apply dsqpp_zve10m2_v1 (de-squeeze photo-mode aspect protection, 76B in-place; OFFLINE-EMULATED ONLY)"),
+    "DP17": ("libJit_zve10m2_dsqpp_putback.so", "6b7a8250620afb3b4a3f97a67d2e6d6b25c88d73fdb75bfaca960b7c723be871", "put back dsqpp_zve10m2_v1 (restore stock DSQ_CALC; OFFLINE-EMULATED ONLY)"),
+    # VN16/VN17: Video NR Off (Temporal+Spatial) vnroff_zve10m2_v1 (3B in-place cpapp-b.bin, 0 caves, 0 overlap; OFFLINE-EMULATED ONLY).
+    "VN16": ("libJit_zve10m2_vnroff_apply.so", "99e38bfa184163a569ce33fe525480d42ff8bb73cf2a2150745d8170738a0f05", "apply vnroff_zve10m2_v1 (Video NR Off Temporal+Spatial, 3B in-place; OFFLINE-EMULATED ONLY)"),
+    "VN17": ("libJit_zve10m2_vnroff_putback.so", "7552aa5a194f60cd083bb168747ec4e5a7b3913afc11006d73d161e4d77e0391", "put back vnroff_zve10m2_v1 (restore stock CamNrv, CAMNRS & IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500, "HD": 7600}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500, "HD": 7600, "HL": 8100, "DC": 8200, "DP": 8300, "VN": 8400}
 
 
 def _step_parts(key):
@@ -200,7 +212,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_parts(WHICH)[1]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % (LEVELS[WHICH] if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17") else _step_parts(WHICH)[1])),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -514,7 +526,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        lvl = _step_parts(WHICH)[1]
+        lvl = str(LEVELS[WHICH]) if WHICH in ("HL16", "HL17", "DC16", "DC17", "DP16", "DP17", "VN16", "VN17") else _step_parts(WHICH)[1]
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:

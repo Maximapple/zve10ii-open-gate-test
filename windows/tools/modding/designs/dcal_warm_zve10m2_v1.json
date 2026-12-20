@@ -1,0 +1,102 @@
+{
+  "design": "dcal_warm_zve10m2_v1",
+  "feature": "dcal",
+  "module": "lcd_dcal_warm_d65",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dcal (lcd_dcal_warm_d65) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0xbc3d00",
+      "bytes": "00000000000000000000000000000000"
+    },
+    {
+      "addr": "0xbc3d7c",
+      "bytes": "0000000000000000"
+    },
+    {
+      "addr": "0x5216a4",
+      "bytes": "59f2adf4"
+    },
+    {
+      "addr": "0xb7535c",
+      "bytes": "05f051fe"
+    },
+    {
+      "addr": "0xb7540a",
+      "bytes": "05f0fafd"
+    },
+    {
+      "addr": "0xb75a62",
+      "bytes": "05f0cefa"
+    },
+    {
+      "addr": "0x521550",
+      "bytes": "59f280f5"
+    },
+    {
+      "addr": "0x521560",
+      "bytes": "59f2f8f5"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0xbc3d00",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "0cb1b7f77eb97fb518a46b460326186814f8015b68434030a0f3c81001c3013ef5d10fbcb7f76df970bd04b910a0b7f791b90cb1b7f70eba70b5cab00ba4e58a6a46932340f2005630f8024b6c4304f50074a40ab44288bf344622f8024b013bf2d16846b7f7f6f94ab070bd858078000002000000000000000200000000000000020004"
+    },
+    {
+      "addr": "0x5216a4",
+      "old": "59f2adf4",
+      "new": "a2f22cf3"
+    },
+    {
+      "addr": "0xb7535c",
+      "old": "05f051fe",
+      "new": "4ef0d0fc"
+    },
+    {
+      "addr": "0xb7540a",
+      "old": "05f0fafd",
+      "new": "4ef079fc"
+    },
+    {
+      "addr": "0xb75a62",
+      "old": "05f0cefa",
+      "new": "4ef04df9"
+    },
+    {
+      "addr": "0x521550",
+      "old": "59f280f5",
+      "new": "a2f2ebf3"
+    },
+    {
+      "addr": "0x521560",
+      "old": "59f2f8f5",
+      "new": "a2f2e7f3"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DC16",
+      "level": 8216,
+      "file": "libJit_zve10m2_dcal_apply.so",
+      "bytes": 11080,
+      "sha256": "0656c39785e7a316c41b147d4393f02a6513322bde5352dcdd71e94ae92ea152"
+    },
+    "putback": {
+      "step": "DC17",
+      "level": 8217,
+      "file": "libJit_zve10m2_dcal_putback.so",
+      "bytes": 11288,
+      "sha256": "af9b121430ec582a5a2a78a8b14945f351109f7474cf7c7aededfced6c616226"
+    }
+  },
+  "header": "expected_patchset_dcal_warm_zve10m2_v1.h",
+  "func_check": "EVF=(100, 100, 100) LCD=(104, 100, 94) vph_gain=0xb7b002"
+}

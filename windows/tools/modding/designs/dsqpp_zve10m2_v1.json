@@ -1,0 +1,62 @@
+{
+  "design": "dsqpp_zve10m2_v1",
+  "feature": "dsqpp",
+  "module": "desqueeze_photo_protect",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c",
+  "space": "cp",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "dsqpp (desqueeze_photo_protect) OFFLINE-EMULATED ONLY",
+  "guards": [
+    {
+      "addr": "0x1e0656",
+      "bytes": "020b1332"
+    },
+    {
+      "addr": "0x1e065a",
+      "bytes": "022e22d0052e15d140f2a32a4ff4d06526e0022e1dd0052e0cd14ff02d0a80251ee0022e19d0052e04d14ff04b0a4ff4807515e0"
+    },
+    {
+      "addr": "0x1e068e",
+      "bytes": "0020a8f80000a8f80200200ca8f80440a8f80600"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x1e0656",
+      "old": "020b1332",
+      "new": "02020202"
+    },
+    {
+      "addr": "0x1e065a",
+      "old": "022e22d0052e15d140f2a32a4ff4d06526e0022e1dd0052e0cd14ff02d0a80251ee0022e19d0052e04d14ff04b0a4ff4807515e0",
+      "new": "022e13d0052e15d1022829d804d040b14ff02d0a802523e04ff04b0a4ff480751ee040f2a32a4ff4d06519e0022817d813d007e0"
+    },
+    {
+      "addr": "0x1e068e",
+      "old": "0020a8f80000a8f80200200ca8f80440a8f80600",
+      "new": "21463346bde80007bde8f04000f04db808b104e0"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "step": "DP16",
+      "level": 8316,
+      "file": "libJit_zve10m2_dsqpp_apply.so",
+      "bytes": 9376,
+      "sha256": "c95d0e63d6d83cb94245c76a3078cfe9cc7e6011de6a63e6faafe3ac47f407a3"
+    },
+    "putback": {
+      "step": "DP17",
+      "level": 8317,
+      "file": "libJit_zve10m2_dsqpp_putback.so",
+      "bytes": 8992,
+      "sha256": "6b7a8250620afb3b4a3f97a67d2e6d6b25c88d73fdb75bfaca960b7c723be871"
+    }
+  },
+  "header": "expected_patchset_dsqpp_zve10m2_v1.h",
+  "func_check": "76 B decoded cleanly into 30 Thumb-2 insns"
+}
