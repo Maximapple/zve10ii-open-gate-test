@@ -128,9 +128,19 @@ WRITE_STEPS = {
              "apply play57end_zve10m2_v1 (av-cam.bin 0xfc1d0/0xfc1d4/0xfc1dc: allow one missed slot for 4320-line label, on top of K19 + PL19; OFFLINE-EMULATED ONLY)"),
     "PL30": ("libJit_zve10m2_PL30.so", "0b3939eec2a57189766068ff484225e40e7c86a3e31affc069880a26c64b8422",
              "put back play57end_zve10m2_v1 (before PL20)"),
+    # VH41 / VH42 / KV43 / KV44: volatile Movie-only HsTypeToIndex & drop-in volatile og57cp (zero writes to 0x015ff090 / BKID 0x00030072;
+    # OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "VH41": ("libJit_zve10m2_vol_hstype_apply.so", "1a4bb2c5fe6e4c7ec968a0cd35efecbedb08f1e508eeb336b95efde682790503",
+             "apply volatile Movie-only HsTypeToIndex (4 .text words at 0x004839aa..0x004839ba; zero write to 0x015ff090; OFFLINE-EMULATED ONLY)"),
+    "VH42": ("libJit_zve10m2_vol_hstype_putback.so", "0e9e271191b3ca7a40e6ebbb858c398b4c59cc679825f0b544f7185adcdcc43b",
+             "put back stock HsTypeToIndex (0x004839aa..0x004839ba; OFFLINE-EMULATED ONLY)"),
+    "KV43": ("libJit_zve10m2_og57cp_vol_apply.so", "2d407549e40e83758b2055231fab36e670bdbd434783c832ca2762c39655a8fa",
+             "apply volatile og57cp (4 .text words + 4 RAM table words; zero write to 0x015ff090 / BKID 0x00030072; OFFLINE-EMULATED ONLY)"),
+    "KV44": ("libJit_zve10m2_og57cp_vol_putback.so", "8a7f3e83f142fe22119890ef9c26aa410e120bcb9411d7bd8b395e76d5ae541d",
+             "put back volatile og57cp (OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100}
 
 
 def _step_parts(key):

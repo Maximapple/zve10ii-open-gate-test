@@ -97,8 +97,12 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
          "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
          # 5.7K 10-bit in-camera playback (ported from @yanispap's fx2#37; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20")}
-APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
+         "playback57": ("K19", "PL19", "PL29"), "playback57-putback": ("PL30", "PL20"),
+         # volatile Movie-only HsTypeToIndex & drop-in volatile og57cp (zero writes to 0x015ff090 / BKID 0x00030072; OFFLINE-EMULATED ONLY)
+         "vol-hstype": ("VH41",), "vol-hstype-putback": ("VH42",),
+         "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14")}
+
+APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
@@ -399,7 +403,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "playback57") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
