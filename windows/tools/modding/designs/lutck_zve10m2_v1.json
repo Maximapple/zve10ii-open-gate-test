@@ -1,0 +1,51 @@
+{
+  "design": "lutck_zve10m2_v1",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_code_slots": true,
+  "still_flags_zero": true,
+  "artifact": "appFw.so (PT_LOAD[0] RX flag bytes only; zero flash/backup writes)",
+  "appfw_sha256": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",
+  "model_col": 17,
+  "ncols": 18,
+  "display_lut_switch_menu_id": "0x511",
+  "select_lut_menu_id": "0x1c4",
+  "overlaps_native_3dlut": false,
+  "hw_caveat": "Unverified on physical hardware whether stock User-LUT bodies use legacy menu IDs or a separate LUT key path.",
+  "words": [
+    {
+      "va": "0x37b04c4",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x37b04c8",
+      "stock": "00000000",
+      "patched": "00010000"
+    },
+    {
+      "va": "0x37ee2ec",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x37ee2f0",
+      "stock": "00000000",
+      "patched": "00010101"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_zve10m2_lutck_apply.so",
+      "bytes": 6088,
+      "sha256": "73c8230e9cde53cb9f4d37128d460d533df5422ed4e91ed7fbbcd0c70c82203e"
+    },
+    "putback": {
+      "file": "libJit_zve10m2_lutck_putback.so",
+      "bytes": 6056,
+      "sha256": "458371c1dc5d92e43605f32e9a0c3efa6483d49580ca6dbd24b98f655607d4d3"
+    }
+  }
+}

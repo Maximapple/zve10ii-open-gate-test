@@ -148,9 +148,11 @@ WRITE_STEPS = {
              "apply awbprio88_zve10m2_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, official ILME-FX2 1.01 BK4 stock; zero backup writes; OFFLINE-EMULATED ONLY)"),
     "AE17": ("libJit_zve10m2_awb88p.so", "c82c5a44aa888039db3589131089c29a3bedf474e8a36d9969ac36cf0f137482",
              "put back awbprio88_zve10m2_v1 (OFFLINE-EMULATED ONLY)"),
+    "LK16": ("libJit_zve10m2_lutck_apply.so", "73c8230e9cde53cb9f4d37128d460d533df5422ed4e91ed7fbbcd0c70c82203e", "apply lutck_zve10m2_v1 (Display LUT Switch 0x511 + Select LUT 0x1c4; Still=0; OFFLINE-EMULATED ONLY)"),
+    "LK17": ("libJit_zve10m2_lutck_putback.so", "458371c1dc5d92e43605f32e9a0c3efa6483d49580ca6dbd24b98f655607d4d3", "put back lutck_zve10m2_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400}
 
 
 def _step_parts(key):

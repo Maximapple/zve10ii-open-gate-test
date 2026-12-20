@@ -103,8 +103,10 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57-vol": ("L13", "L5", "KV43", "K19"), "putback57-vol": ("K20", "KV44", "L6", "L14"),
          # FX2-style AWB priority (volatile CP RX override, zero backup writes; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
          "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
-         "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",)}
+         "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
+         "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",)}
 AWBPRIO = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
+LUTCK = ("lut-custom-keys", "lut-custom-keys-putback")
 
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
@@ -409,7 +411,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88", "lut-custom-keys") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -556,6 +558,9 @@ def main():
             say("  Keep OFF the card: 8-bit 5.7K clips, clips made with --no-meta, and 5760x4224 clips.")
         else:
             say("  Puts back PL30 then PL20. Cold boot (battery out 10 s) to restore K19 to stock.")
+    elif a.what in LUTCK:
+        say("LUT custom keys unlock (%s, 0x511/0x1c4): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
+        say("  8 flag bytes in appFw.so PT_LOAD[0] RX (zero code slots, Still=0). Caveat: unverified on HW whether stock User-LUT bodies use these IDs or a separate LUT key path.")
     elif a.what in AWBPRIO:
         say("FX2-style AWB priority (%s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
         say("  Volatile cpapp-b.bin RX LDRB.W override (0x24235a White / 0x242364 Ambience, 3 aligned 4-byte words; zero BK4/backup writes).")
