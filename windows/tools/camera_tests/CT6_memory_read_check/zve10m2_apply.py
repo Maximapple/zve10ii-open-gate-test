@@ -105,10 +105,12 @@ STEPS = {"apply": ("L13", "L5", "VH41", "ZP16", "L16", "L19"), "putback": ("L20"
          "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
          "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
          "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",),
-         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",)}
+         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",),
+         "oversampled-1080p60": ("HD16",), "oversampled-1080p60-putback": ("HD17",)}
 AWBPRIO = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback")
 LUTCK = ("lut-custom-keys", "lut-custom-keys-putback")
 ZPD_FIX = ("opengate-zpd-fix", "opengate-zpd-fix-putback")
+HD1080 = ("oversampled-1080p60", "oversampled-1080p60-putback")
 
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57", "apply57-vol"), ("putback", "putback57", "putback57-vol")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
@@ -413,7 +415,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88", "lut-custom-keys", "opengate-zpd-fix") + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "playback57", "vol-hstype", "awbprio", "awbprio-88", "lut-custom-keys", "opengate-zpd-fix", "oversampled-1080p60") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -556,6 +558,10 @@ def main():
         say("OpenGate ZpdController SensorIF height fix (%s, opengate_zpd_fix_zve10m2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
         say("  7 words (28 B) in cpapp-b.bin (0xcdb2c8 / 0xcdb828 / 0xcdbad8); fixes Still->Movie pink/black bottom band on open gate.")
         say("  Cold boot (battery out 10 s) or opengate-zpd-fix-putback returns to stock.")
+    elif a.what in HD1080:
+        say("6K->1080p oversampled HD video (%s, oversampled_1080p60_zve10m2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
+        say("  13 guards/writes in cpapp-b.bin (HD 24/25/30/50/60p -> 6K readout, PSF slot B, SPC clamp <=2048 -> 5952x3348).")
+        say("  Incompatible with Open Gate L5/W5 (widens 0x0820). Cold boot (battery out 10 s) or oversampled-1080p60-putback returns to stock.")
     elif a.what == "shutterangle3-putback":
         say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
     elif a.what in ("playback57", "playback57-putback"):

@@ -155,9 +155,14 @@ WRITE_STEPS = {
              "apply opengate_zpd_fix_zve10m2_v1 (ZpdController SensorIF height fix: 7 words in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
     "ZP17": ("libJit_zve10m2_zpd_putback.so", "6b384a54ca7099a98b9dbee382f192fb1590fa9f196f43b7dda4ab5000399622",
              "put back opengate_zpd_fix_zve10m2_v1 (restore stock ZpdController SensorIF words; OFFLINE-EMULATED ONLY)"),
+    # HD16 / HD17: 6K->1080p oversampled HD video (oversampled_1080p60_zve10m2_v1; 13 guards/writes in cpapp-b.bin; OFFLINE-EMULATED ONLY).
+    "HD16": ("libJit_zve10m2_hd1080_apply.so", "99a8538ea21bf8b01ff40c64242c49f8a241338b017958f8f9a286dbde528204",
+             "apply oversampled_1080p60_zve10m2_v1 (6K->1080p 24/25/30/50/60p + PSF slot B + SPC clamp; OFFLINE-EMULATED ONLY)"),
+    "HD17": ("libJit_zve10m2_hd1080_putback.so", "a1c491750b174eeb9379ac4bc20f829374c54c0774e79f8fbf497ed4b17b8a1e",
+             "put back oversampled_1080p60_zve10m2_v1 (restore stock HD video routing and SPC; OFFLINE-EMULATED ONLY)"),
 }
 READ_ONLY_STEPS = ("C36",)
-_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500}
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "PL": 6600, "VH": 6000, "KV": 6100, "AW": 7100, "AE": 7200, "LK": 7400, "ZP": 7500, "HD": 7600}
 
 
 def _step_parts(key):
