@@ -136,11 +136,19 @@ WRITE_STEPS = {
 # only if it reads 3. There is no UC17: it would write the 3. Emulated only.
 WRITE_STEPS["UC16"] = ("libJit_zve10m2_UC16.so", "6c8ed0a93478e1b22c98b6a76edd4d9464e04b785bb8f461cb81e144fd564a0d",
                        "the saved scaler unit-count setting back to the camera's own 0, if a kit before 0.4 left it at 3 (units0_zve10m2_v1)")
+# ZP16 / ZP17: OpenGate ZpdController SensorIF height fix (opengate_zpd_fix_zve10m2_v1; 7 u32 = 28 B in cpapp-b.bin).
+# Hardware-verified on ZV-E10 II 1.02 NTSC (issue #14): resolves the Photo<->Video drive-mode switch bottom band + CAM_VD_SEQUENCE crash.
+WRITE_STEPS["ZP16"] = ("libJit_zve10m2_zpd_apply.so", "a3bb1939906109dfcb296fc8d7130adcbcac5af88111a1f90a2559f9e591e405",
+                       "apply opengate_zpd_fix_zve10m2_v1 (ZpdController SensorIF height fix: 7 words in cpapp-b.bin)")
+WRITE_STEPS["ZP17"] = ("libJit_zve10m2_zpd_putback.so", "6b384a54ca7099a98b9dbee382f192fb1590fa9f196f43b7dda4ab5000399622",
+                       "put back opengate_zpd_fix_zve10m2_v1 (restore stock ZpdController SensorIF words)")
 WITHDRAWN = {"P16": "it turned the camera's restart into a freeze (issues 3 and 14), and the camera saves the flag it sets (issue 7)"}      # never sent again: main()
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS if k != "UC16"})
+               for k in WRITE_STEPS if k not in ("UC16", "ZP16", "ZP17")})
 LEVELS["UC16"] = 2616
+LEVELS["ZP16"] = 2916
+LEVELS["ZP17"] = 2917
 
 
 def step_level(k):

@@ -117,10 +117,12 @@ import ct1_common as c  # noqa: E402
 import zve10m2_run  # noqa: E402
 
 FIRMWARE = zve10m2_run.FIRMWARE
-STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
+STEPS = {"apply": ("L13", "L5", "ZP16", "L16", "L19"), "putback": ("L20", "L17", "ZP17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14", "UC16"),
+         "opengate-zpd-fix": ("ZP16",), "opengate-zpd-fix-putback": ("ZP17",)}
+ZPD_FIX = ("opengate-zpd-fix", "opengate-zpd-fix-putback")
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.6"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -532,7 +534,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "opengate-zpd-fix") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):

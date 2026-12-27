@@ -1,0 +1,103 @@
+{
+  "design": "opengate_zpd_fix_zve10m2_v1",
+  "build": "zve10m2_102",
+  "model": "ZV-E10M2",
+  "firmware": "1.02",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_flash_writes": true,
+  "based_on": "Himpq/FireHydrant (opengate_glitch/) & Himpq/Pilot (al6k_tables.h, MIT)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "99a1d5ac2f1c873cb560cdb8983c9f001fcdf3efbc1f0b68a323fbfb86f7331c"
+  },
+  "guards": [
+    {
+      "addr": "0xcdb828",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xcdb838",
+      "bytes": "0800000000000000"
+    },
+    {
+      "addr": "0xcdbad8",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xcdbae8",
+      "bytes": "08000000000000000000000088000000"
+    },
+    {
+      "addr": "0xcdbaf8",
+      "bytes": "0700000001000000"
+    },
+    {
+      "addr": "0xcdbb10",
+      "bytes": "01000100020002000000c400"
+    },
+    {
+      "addr": "0xcdb2c8",
+      "bytes": "fe020000f502f5020200020003000300"
+    },
+    {
+      "addr": "0xcdb2f8",
+      "bytes": "0000010000000000"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0xcdb844",
+      "len": 4,
+      "old": "56000000",
+      "new": "62000000"
+    },
+    {
+      "ram_address": "0xcdb854",
+      "len": 4,
+      "old": "af0d0000",
+      "new": "cb0f0000"
+    },
+    {
+      "ram_address": "0xcdb868",
+      "len": 4,
+      "old": "12009200",
+      "new": "12009e00"
+    },
+    {
+      "ram_address": "0xcdbb04",
+      "len": 4,
+      "old": "e10d0000",
+      "new": "f10f0000"
+    },
+    {
+      "ram_address": "0xcdb2e4",
+      "len": 4,
+      "old": "54000000",
+      "new": "60000000"
+    },
+    {
+      "ram_address": "0xcdb2f4",
+      "len": 4,
+      "old": "ed0c0000",
+      "new": "390f0000"
+    },
+    {
+      "ram_address": "0xcdb308",
+      "len": 4,
+      "old": "12009000",
+      "new": "12009c00"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_zve10m2_zpd_apply.so",
+      "bytes": 16592,
+      "sha256": "a3bb1939906109dfcb296fc8d7130adcbcac5af88111a1f90a2559f9e591e405"
+    },
+    "putback": {
+      "file": "libJit_zve10m2_zpd_putback.so",
+      "bytes": 16608,
+      "sha256": "6b384a54ca7099a98b9dbee382f192fb1590fa9f196f43b7dda4ab5000399622"
+    }
+  }
+}
