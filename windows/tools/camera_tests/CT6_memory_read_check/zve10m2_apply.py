@@ -101,7 +101,7 @@ SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-chec
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
-    "173 write sites in appFw.so (RX cave 0x01600008..0x01602000, RW state 0x0b7ba000, 14 hooks); zero flash or Backup.bin writes.",
+    "174 write sites in appFw.so (RX cave 0x01600008..0x01602000, RW state 0x0b7b9e00..0x0b7ba000, 14 hooks); zero flash or Backup.bin writes.",
 ]
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -518,7 +518,7 @@ def main():
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
     if a.what == "shutterangle3-check":
-        say("This only READS: C36 reports what the shutterangle3_zve10m2_v1 guards and 173 sites in appFw.so hold now. Nothing is written.")
+        say("This only READS: C36 reports what the shutterangle3_zve10m2_v1 guards and 174 sites in appFw.so hold now. Nothing is written.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
         if a.what in SHUTTER3_STATES:

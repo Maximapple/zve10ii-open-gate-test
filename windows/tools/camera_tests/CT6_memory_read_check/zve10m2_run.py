@@ -113,11 +113,11 @@ WRITE_STEPS = {
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
     # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-    "C36": ("libJit_zve10m2_sa36.so", "826fe0c3c4455e61ee8bcd782c0bd0773a488c813bd05e7a48fe6c1b949f3be2",
-            "read-only check for shutterangle3_zve10m2_v1 in appFw.so (173 sites, 0 writes)"),
-    "C37": ("libJit_zve10m2_sa37.so", "75c59955ba27d4764de1bfb5b18448be2b1b9e0f069df460d79bcb94ccbc8f0a",
+    "C36": ("libJit_zve10m2_sa36.so", "776bd5b18620eaa49d987db5edb048e4fe4cf049a51a5e16ba39a4791328ca4b",
+            "read-only check for shutterangle3_zve10m2_v1 in appFw.so (174 sites, 0 writes)"),
+    "C37": ("libJit_zve10m2_sa37.so", "0705cae6aa64f0f6dcebd4bd8392f395dcca1bb273f74995ddad9aa91d962173",
             "apply True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: 19 angles, centered dual-plane OSD, FPS/S&Q sync, C1 toggle)"),
-    "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003",
+    "C38": ("libJit_zve10m2_sa38.so", "e661685428a4231e3de381fe4580b6dc8ff3365bde21534de75b0ba559d98ed0",
             "put back True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: remove 14 hooks and zero RX cave)"),
 }
 READ_ONLY_STEPS = ("C36",)
@@ -146,15 +146,16 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % re.sub(r"^[A-Za-z]+", "", WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 

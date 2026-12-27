@@ -10,7 +10,7 @@
 - **Disjoint footprint:**
   - `LEVELS`: `C36` = `5036`, `C37` = `5037`, `C38` = `5038`.
   - RX cave: `0x01600008..0x01602000` (`.rela.dyn` pure type `0x101` `R_AARCH64_ABS64` records).
-  - RW state page: `0x0B7BA000..0x0B7BB000` (past `appFw.so` `PT_LOAD[1]` end `0x0B7B9BA0`).
+  - RW state block: `0x0B7B9E00..0x0B7BA000` (512 B strictly inside `appFw.so` `PT_LOAD[1]`'s mapped trailing `.bss` page `0x0B7B9BA0..0x0B7BA000`, clear of `cineei2` `0x0B7B9C00..0x0B7B9D00` and `bkclamp3` `0x0B7B9D20..0x0B7B9D30`).
 
 ## Usage
 ```bash
