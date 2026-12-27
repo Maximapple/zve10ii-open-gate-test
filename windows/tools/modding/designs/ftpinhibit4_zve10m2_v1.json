@@ -2,7 +2,7 @@
  "design": "ftpinhibit4_zve10m2_v1",
  "build": "zve10m2_102",
  "camera": "ZV-E10 II, firmware 1.02",
- "title": "FTP class-5 inhibit clear (41 pure FTP / server / secure-protocol counters in appFw.so .bss; Wi-Fi Connect must be On)",
+ "title": "FTP class-5 inhibit clear (38 Wi-Fi FTP / server / secure-protocol counters in appFw.so .bss; Wi-Fi Connect must be On; excludes USB-LAN/tethering #14)",
  "library": "appFw.so",
  "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
  "artifact_sha256": {
@@ -11,6 +11,9 @@
  },
  "counters_base": "0x9f33c00",
  "excluded": {
+  "19033": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_WIRED_LAN: Wi-Fi-only on ZV-E10 II (#14).",
+  "19034": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_ETHER: PRM_launch_usb_lan_connect is NOT_EXIST; crashes app on ZV-E10 II (#14).",
+  "19035": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_TETHERING: PRM_launch_usb_tethering_connect is NOT_EXIST; Wi-Fi-only on ZV-E10 II (#14).",
   "22802": "VAL_save_load_settings_operation_destination_SAVE_LOAD_SETTINGS_OPERATION_DESTINATION_MEDIA: cnt=0 in class_list_function; held only by kind-5 PRM_media_mount_state_slot1 (635)."
  },
  "patches": [
@@ -110,36 +113,6 @@
    "va": "0x9f35c2c",
    "id": 2059,
    "name": "PRM_setting_auto_ftp_transfer_target_still",
-   "old": "01000000",
-   "new": "00000000",
-   "code": false
-  },
-  {
-   "binary": "appFw.so",
-   "kind": "bss",
-   "va": "0x9f46564",
-   "id": 19033,
-   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_WIRED_LAN",
-   "old": "01000000",
-   "new": "00000000",
-   "code": false
-  },
-  {
-   "binary": "appFw.so",
-   "kind": "bss",
-   "va": "0x9f46568",
-   "id": 19034,
-   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_ETHER",
-   "old": "01000000",
-   "new": "00000000",
-   "code": false
-  },
-  {
-   "binary": "appFw.so",
-   "kind": "bss",
-   "va": "0x9f4656c",
-   "id": 19035,
-   "name": "VAL_setting_ftp_connect_method_FTP_CONNECT_METHOD_USB_TETHERING",
    "old": "01000000",
    "new": "00000000",
    "code": false

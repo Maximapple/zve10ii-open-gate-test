@@ -111,9 +111,14 @@ def main(leaf_s, src_s, mode, name, zve_path, av_path, out_dir):
             if any(int(q["va"], 16) == p + ITEM_WORDS + 2 * COLUMN for q in patches):
                 spans.append((p + ITEM_WORDS, p + ITEM_WORDS + 38))
     else:
+        # Exclude USB_ETHER (rec 1, 0x4ff8c80) and USB_TETHERING (rec 2, 0x4ff8d30) on Connection Method
+        # (0x4fecc30, key 0x25f): ZV-E10 II lacks USB-LAN/tethering launch support and crashes when opened (#14).
+        SKIP_RECS = {(0x4FECC30, 1), (0x4FECC30, 2)}
         for obj in objs:
             cnt, arr = u32(obj + 0x50), u64(obj + 0x58)
             for j in range(cnt):
+                if (obj, j) in SKIP_RECS:
+                    continue
                 rec = arr + REC_STRIDE * j
                 site = rec + REC_WORDS + 2 * COLUMN
                 src_va = rec + REC_WORDS + 2 * src

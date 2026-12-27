@@ -17,7 +17,7 @@ HDR = C.REPO / "windows/tools/camera_tests/CT6_memory_read_check/helper"
 DESIGNS = (
     ("ftpsub", "libJit_zve10m2_ftpsub_19.so", "libJit_zve10m2_ftpsub_20.so", 25),
     ("ftpcols2", "libJit_zve10m2_ftpcols2_21.so", "libJit_zve10m2_ftpcols2_22.so", 15),
-    ("ftprecs2", "libJit_zve10m2_ftprecs2_21.so", "libJit_zve10m2_ftprecs2_22.so", 29),
+    ("ftprecs2", "libJit_zve10m2_ftprecs2_21.so", "libJit_zve10m2_ftprecs2_22.so", 27),
 )
 
 

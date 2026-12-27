@@ -106,7 +106,7 @@ def emu_logic(z: bytes, cave_new: bytes, labels: Dict[str, int], hook_specs, log
     for _, va, new_b in hook_specs:
         mu.mem_write(va, new_b)
 
-    mu.mem_map(RW_STATE_BASE, 0x2000)
+    mu.mem_map(RW_STATE_BASE & ~0xFFF, 0x1000)
     mu.mem_map(0x09F60000, 0xB0000)
     mu.mem_map(0x10000000, 0x40000)
     STOP = 0x1003F000

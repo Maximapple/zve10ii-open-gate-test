@@ -22,16 +22,16 @@ EXPECTED_SO = {
     "T36": ("libJit_zve10m2_ftpbkclamp_36.so", "2a267050f8cd925a4742df69fa7305eb3ef82fdc1b12aaed84cf76982494e305"),
     "T37": ("libJit_zve10m2_ftpbkclamp_37.so", "a2f5e5bc49b518f90c91523564db4389544e3669d8a048f22a32fdba28551974"),
     "T38": ("libJit_zve10m2_ftpbkclamp_38.so", "8f8e535df45040fca2b12c910d42ede0f5c7d3ee2e028b1b7cb77712c7afc21c"),
-    "O19": ("libJit_zve10m2_ftpinhibit4_19.so", "8d54fc3f667ac7220e7c06113c85d71b24a1ce6a4f177259194e42ecc18fae9f"),
-    "O20": ("libJit_zve10m2_ftpinhibit4_20.so", "c084d6c24a2c97e0ee13c272c933305ed2dda30a2824350e6e8382b7cab9a4b7"),
+    "O19": ("libJit_zve10m2_ftpinhibit4_19.so", "d03926859b03ba2842a847fb0cc59140746cd8c09a63717be0e258aca326daf0"),
+    "O20": ("libJit_zve10m2_ftpinhibit4_20.so", "08b05f3f329deadba4f7dbafa0ed8841508c4fd290bf2317691846a99e7f8083"),
     "X19": ("libJit_zve10m2_ftpbytes_19.so", "3ca86250fa71c91d5cc0ffed032f8eaa030344d67bb6ae676eb50ea2020c6a18"),
     "X20": ("libJit_zve10m2_ftpbytes_20.so", "f857e7989dac4e1afdaf255c48988fd7df2b430ddd2c171da8169e0d370621ca"),
     "T19": ("libJit_zve10m2_ftpsub_19.so", "6a5a76e63c1446e1048bb23742495e5b895a93fd30ab2201ca0b3ed136733018"),
     "T20": ("libJit_zve10m2_ftpsub_20.so", "6a2ff358efe42d5eb660a0ad80699da790ed2a2d2e2391d08522c790191a6cfb"),
     "O21": ("libJit_zve10m2_ftpcols2_21.so", "2f14f85bbab30d2a3f48f1d856cbd4f3c4d340df53c767b29c98c5551a8779f5"),
     "O22": ("libJit_zve10m2_ftpcols2_22.so", "3f7933e25ec727831ff805087ece80c1e244a56ff77c868361a6536bd0d7c938"),
-    "X21": ("libJit_zve10m2_ftprecs2_21.so", "a1c9abf6fb627af13fea2ba4f65f4355471acaf78df61af5d24d49705aed9323"),
-    "X22": ("libJit_zve10m2_ftprecs2_22.so", "c681e57831bc9e1d855744757bdd23e77c88a8dd8fb5e055a8005fd3870923a4"),
+    "X21": ("libJit_zve10m2_ftprecs2_21.so", "18a10e3daa8eb30f73f2f5e1a7ad7475388bb6620a50df6ee9d64cf6cca0e869"),
+    "X22": ("libJit_zve10m2_ftprecs2_22.so", "2f5a9cee5718abf7388c04eda8843c025660d8f1c479f8d2de183a069136ba64"),
 }
 
 DESIGN_NAMES = (
@@ -98,9 +98,14 @@ def test_pinned_libraries_and_artifacts():
         assert (FTP_DIR / h).read_text(encoding="ascii") == (HELPER / h).read_text(encoding="ascii")
 
     inh = json.loads((DESIGNS / "ftpinhibit4_zve10m2_v1.json").read_text(encoding="utf8"))
-    assert len(inh["patches"]) == 41
+    assert len(inh["patches"]) == 38
     inh_ids = {p["id"] for p in inh["patches"]}
     assert 22802 not in inh_ids and 19036 in inh_ids
+    assert not ({19033, 19034, 19035} & inh_ids)
+    recs = json.loads((DESIGNS / "ftprecs2_zve10m2_v1.json").read_text(encoding="utf8"))
+    assert len(recs["patches"]) == 27
+    rec_vas = {int(p["va"], 16) for p in recs["patches"]}
+    assert 0x4FF8CA2 not in rec_vas and 0x4FF8D52 not in rec_vas
 
     fb = json.loads((DESIGNS / "ftpbytes_zve10m2_v1.json").read_text(encoding="utf8"))
     assert len(fb["rows"]) == 37

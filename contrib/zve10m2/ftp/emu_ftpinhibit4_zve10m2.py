@@ -30,18 +30,18 @@ def run_all(fw_dir: str | None = None):
 
     des = json.loads((DES / "ftpinhibit4_zve10m2_v1.json").read_text(encoding="utf8"))
     patches = des["patches"]
-    assert len(patches) == 41
+    assert len(patches) == 38
     ids = {p["id"] for p in patches}
     assert ID_SD_MOUNT_DEST not in ids
     assert ID_WIFI_METHOD in ids
     vas = [int(p["va"], 16) for p in patches]
 
-    # 1. O19 apply with Wi-Fi ON (all 41 counters == 1) -> DONE -> all 0
+    # 1. O19 apply with Wi-Fi ON (all 38 counters == 1) -> DONE -> all 0
     uc = C.make_camera_uc(appfw_raw, avcam_raw)
     seed_counters(uc, vas, 1)
     out, wr = C.run_elf_ctor(uc, so19, appfw_raw, avcam_raw)
     assert "DONE: every site holds the target bytes (apply)" in out, out
-    assert len(wr) == 41
+    assert len(wr) == 38
     for va in vas:
         assert struct.unpack("<I", uc.mem_read(C.BASE + va, 4))[0] == 0
 
@@ -49,9 +49,9 @@ def run_all(fw_dir: str | None = None):
     out2, wr2 = C.run_elf_ctor(uc, so19, appfw_raw, avcam_raw)
     assert "NOTHING TO DO:" in out2 and not wr2, out2
 
-    # 3. O20 putback restores all 41 counters to 1
+    # 3. O20 putback restores all 38 counters to 1
     out_pb, wr_pb = C.run_elf_ctor(uc, so20, appfw_raw, avcam_raw)
-    assert "DONE: every site holds the target bytes (put back)" in out_pb and len(wr_pb) == 41, out_pb
+    assert "DONE: every site holds the target bytes (put back)" in out_pb and len(wr_pb) == 38, out_pb
     for va in vas:
         assert struct.unpack("<I", uc.mem_read(C.BASE + va, 4))[0] == 1
 

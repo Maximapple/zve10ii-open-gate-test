@@ -11,7 +11,8 @@ This directory builds the memory-only `ftp-v2` stack for ZV-E10 II `1.02`:
    - Hooks all 4 `bl 0x031b49f8` wrapper callers (`0x02cd0a50`, `0x02cd1598`, `0x02ce1f94`, `0x02ce237c`) and `0x031b4974` (`stp x4, x5, [x29, #0x30]` inside Backup thread `0x031b4920`) into a 144-byte cave (`0x01602210..0x016022a0`) in `.rela.dyn`.
    - Uses 0 bytes of `.bss` and does not touch `0x016109b0` (`Backup_write@PLT[0]`), composing cleanly with `bkclamp3` (`I36..I38`) in either order.
 2. **`ftpinhibit4` (`O19` apply / `O20` putback).**
-   - Clears the class-5 startup hold (`1 -> 0`) on the **41** verified FTP/server/FTPES/SFTP exclusion counters in `appFw.so` `.bss` (`0x09f33c00 + 4*id`): 10 FTP `PRM_`s (`2046..2048, 2051..2055, 2058..2059`), 30 `VAL_`s (`19033..19084`), and `21192` (`VAL_setting_set_server_secure_protocol_SET_SERVER_SECURE_PROTOCOL_ON`).
+   - Clears the class-5 startup hold (`1 -> 0`) on the **38** verified Wi-Fi FTP/server/FTPES/SFTP exclusion counters in `appFw.so` `.bss` (`0x09f33c00 + 4*id`): 10 FTP `PRM_`s (`2046..2048, 2051..2055, 2058..2059`), 27 `VAL_`s (`19036, 19038..19084`), and `21192` (`VAL_setting_set_server_secure_protocol_SET_SERVER_SECURE_PROTOCOL_ON`).
+   - Excludes `19033` (`WIRED_LAN`), `19034` (`USB_ETHER`), and `19035` (`USB_TETHERING`) so only Wi-Fi is enabled on ZV-E10 II (where `PRM_launch_usb_lan_connect` is `NOT_EXIST` and opening USB-LAN crashes the app; `#14`).
    - Excludes `22802` (`VAL_save_load_settings_operation_destination_SAVE_LOAD_SETTINGS_OPERATION_DESTINATION_MEDIA`), which has `cnt = 0` in startup `class_list_function` and is held only by `PRM_media_mount_state_slot1` (`635`), preventing a `0 -> -1` underflow on SD mount completion.
    - `19036` (`FTP_CONNECT_METHOD_WIFI`) stays held by `+1` when `PRM_wifi_hw_status` (`2117`) is `WIFI_HARDWARE_ERROR` (Wi-Fi Connect Off), so `O19` refuses cleanly unless Wi-Fi Connect is On.
 3. **`ftpbytes` (`X19` apply / `X20` putback).**
@@ -19,7 +20,7 @@ This directory builds the memory-only `ftp-v2` stack for ZV-E10 II `1.02`:
 4. **`ftpsub` (`T19` apply / `T20` putback).**
    - Enables column `3` (`GL`) from column `15` (`0 -> 1`) on `SAVELOAD_PAGE` (`0x04fae830`, `pid = 0x6c8`), 8 items, and 16 choice records (`25` words total) in `.data.rel.ro`.
 5. **`ftp2`: `ftpcols2` (`O21` / `O22`) + `ftprecs2` (`X21` / `X22`).**
-   - Enables column `3` from column `15` (`0 -> 1`) on `FTP_PAGE` (`0x04fa3688`, `pid = 0x6ba`) and its 14 items (`15` words total in `ftpcols2`) plus its 29 choice records (`ftprecs2`).
+   - Enables column `3` from column `15` (`0 -> 1`) on `FTP_PAGE` (`0x04fa3688`, `pid = 0x6ba`) and its 14 items (`15` words total in `ftpcols2`) plus its 27 Wi-Fi choice records (`ftprecs2`, skipping `0x4fecc30` `USB_ETHER`/`USB_TETHERING` records `#14`).
 
 ## Apply / Putback Order
 

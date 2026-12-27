@@ -113,11 +113,11 @@ WRITE_STEPS = {
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
     # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-    "C36": ("libJit_zve10m2_sa36.so", "826fe0c3c4455e61ee8bcd782c0bd0773a488c813bd05e7a48fe6c1b949f3be2",
-            "read-only check for shutterangle3_zve10m2_v1 in appFw.so (173 sites, 0 writes)"),
-    "C37": ("libJit_zve10m2_sa37.so", "75c59955ba27d4764de1bfb5b18448be2b1b9e0f069df460d79bcb94ccbc8f0a",
+    "C36": ("libJit_zve10m2_sa36.so", "776bd5b18620eaa49d987db5edb048e4fe4cf049a51a5e16ba39a4791328ca4b",
+            "read-only check for shutterangle3_zve10m2_v1 in appFw.so (174 sites, 0 writes)"),
+    "C37": ("libJit_zve10m2_sa37.so", "0705cae6aa64f0f6dcebd4bd8392f395dcca1bb273f74995ddad9aa91d962173",
             "apply True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: 19 angles, centered dual-plane OSD, FPS/S&Q sync, C1 toggle)"),
-    "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003",
+    "C38": ("libJit_zve10m2_sa38.so", "e661685428a4231e3de381fe4580b6dc8ff3365bde21534de75b0ba559d98ed0",
             "put back True Shutter Angle 3.0 (shutterangle3_zve10m2_v1: remove 14 hooks and zero RX cave)"),
     # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
     "E36": ("libJit_zve10m2_cineei2_36.so", "2337dd62e27a6b6389d5d0655f0dba14360120d715e23ec27d96cb71beab8e68",
@@ -145,10 +145,10 @@ WRITE_STEPS = {
             "apply ftpbkclamp_zve10m2_v1 (clamp Backup_write FTP_FUNCTION/AUTO_FTP_TRANSFER 0x00 -> 0x01 OFF)"),
     "T38": ("libJit_zve10m2_ftpbkclamp_38.so", "8f8e535df45040fca2b12c910d42ede0f5c7d3ee2e028b1b7cb77712c7afc21c",
             "put back ftpbkclamp_zve10m2_v1 (remove Backup_write FTP hooks and zero cave)"),
-    "O19": ("libJit_zve10m2_ftpinhibit4_19.so", "8d54fc3f667ac7220e7c06113c85d71b24a1ce6a4f177259194e42ecc18fae9f",
-            "apply ftpinhibit4_zve10m2_v1 (clear class-5 startup hold on 41 pure FTP/server counters; requires Wi-Fi Connect ON)"),
-    "O20": ("libJit_zve10m2_ftpinhibit4_20.so", "c084d6c24a2c97e0ee13c272c933305ed2dda30a2824350e6e8382b7cab9a4b7",
-            "put back ftpinhibit4_zve10m2_v1 (restore 41 FTP/server startup holds)"),
+    "O19": ("libJit_zve10m2_ftpinhibit4_19.so", "d03926859b03ba2842a847fb0cc59140746cd8c09a63717be0e258aca326daf0",
+            "apply ftpinhibit4_zve10m2_v1 (clear class-5 startup hold on 38 Wi-Fi FTP/server counters; requires Wi-Fi Connect ON; excludes USB-LAN/tethering)"),
+    "O20": ("libJit_zve10m2_ftpinhibit4_20.so", "08b05f3f329deadba4f7dbafa0ed8841508c4fd290bf2317691846a99e7f8083",
+            "put back ftpinhibit4_zve10m2_v1 (restore 38 Wi-Fi FTP/server startup holds)"),
     "X19": ("libJit_zve10m2_ftpbytes_19.so", "3ca86250fa71c91d5cc0ffed032f8eaa030344d67bb6ae676eb50ea2020c6a18",
             "apply ftpbytes_zve10m2_v1 (clear 37 FTP page AppData inhibit bytes in .bss)"),
     "X20": ("libJit_zve10m2_ftpbytes_20.so", "f857e7989dac4e1afdaf255c48988fd7df2b430ddd2c171da8169e0d370621ca",
@@ -161,10 +161,10 @@ WRITE_STEPS = {
             "apply ftpcols2_zve10m2_v1 (enable col 3 from col 15 on FTP_PAGE 0x04fa3688 and 14 items, 15 words)"),
     "O22": ("libJit_zve10m2_ftpcols2_22.so", "3f7933e25ec727831ff805087ece80c1e244a56ff77c868361a6536bd0d7c938",
             "put back ftpcols2_zve10m2_v1 (restore FTP_PAGE and item col 3 words to 0)"),
-    "X21": ("libJit_zve10m2_ftprecs2_21.so", "a1c9abf6fb627af13fea2ba4f65f4355471acaf78df61af5d24d49705aed9323",
-            "apply ftprecs2_zve10m2_v1 (enable col 3 from col 15 on FTP_PAGE 29 choice records)"),
-    "X22": ("libJit_zve10m2_ftprecs2_22.so", "c681e57831bc9e1d855744757bdd23e77c88a8dd8fb5e055a8005fd3870923a4",
-            "put back ftprecs2_zve10m2_v1 (restore FTP_PAGE 29 choice record col 3 words to 0)"),
+    "X21": ("libJit_zve10m2_ftprecs2_21.so", "18a10e3daa8eb30f73f2f5e1a7ad7475388bb6620a50df6ee9d64cf6cca0e869",
+            "apply ftprecs2_zve10m2_v1 (enable col 3 from col 15 on FTP_PAGE 27 Wi-Fi choice records; skips USB-LAN/tethering)"),
+    "X22": ("libJit_zve10m2_ftprecs2_22.so", "2f5a9cee5718abf7388c04eda8843c025660d8f1c479f8d2de183a069136ba64",
+            "put back ftprecs2_zve10m2_v1 (restore FTP_PAGE 27 Wi-Fi choice record col 3 words to 0)"),
 }
 READ_ONLY_STEPS = ("C36", "E36", "D36", "I36", "T36")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
@@ -192,15 +192,16 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % re.sub(r"^[A-Za-z]+", "", WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
                    "timing_variant": variant, "problem_lines": problems}}
 
 

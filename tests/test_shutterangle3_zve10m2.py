@@ -18,9 +18,9 @@ DESIGNS = REPO / "windows" / "tools" / "modding" / "designs"
 SHUTTER_DIR = REPO / "contrib" / "zve10m2" / "shutter3"
 
 EXPECTED_SO = {
-    "C36": ("libJit_zve10m2_sa36.so", "826fe0c3c4455e61ee8bcd782c0bd0773a488c813bd05e7a48fe6c1b949f3be2"),
-    "C37": ("libJit_zve10m2_sa37.so", "75c59955ba27d4764de1bfb5b18448be2b1b9e0f069df460d79bcb94ccbc8f0a"),
-    "C38": ("libJit_zve10m2_sa38.so", "e1128cc47bfdbfe92ae52b7b25f839357742e4bc4a953e938ae49d2247082003"),
+    "C36": ("libJit_zve10m2_sa36.so", "776bd5b18620eaa49d987db5edb048e4fe4cf049a51a5e16ba39a4791328ca4b"),
+    "C37": ("libJit_zve10m2_sa37.so", "0705cae6aa64f0f6dcebd4bd8392f395dcca1bb273f74995ddad9aa91d962173"),
+    "C38": ("libJit_zve10m2_sa38.so", "e661685428a4231e3de381fe4580b6dc8ff3365bde21534de75b0ba559d98ed0"),
 }
 
 
@@ -64,8 +64,11 @@ def test_pinned_libraries_and_artifacts():
     j_design = json.loads((DESIGNS / "shutterangle3_zve10m2_v1.json").read_text(encoding="utf8"))
     assert j_contrib == j_design
     assert j_design["design"] == "shutterangle3_zve10m2_v1"
-    assert len(j_design["patches"]) == 173
+    assert len(j_design["patches"]) == 174
     assert j_design["hooks"] == 14
+    rw_base = int(j_design["rw_state"]["base"], 16)
+    rw_size = int(j_design["rw_state"]["size"])
+    assert 0x0B7B9BA0 <= rw_base and rw_base + rw_size <= 0x0B7BA000
 
     h_contrib = (SHUTTER_DIR / "expected_pb_shutterangle3_zve10m2_v1.h").read_text(encoding="utf8")
     h_helper = (CT6 / "helper" / "expected_pb_shutterangle3_zve10m2_v1.h").read_text(encoding="utf8")
@@ -78,7 +81,7 @@ def test_pinned_libraries_and_artifacts():
 def test_disjoint_from_existing_zve10m2_designs():
     j_sh = json.loads((DESIGNS / "shutterangle3_zve10m2_v1.json").read_text(encoding="utf8"))
     sh_addrs = _extract_addrs(j_sh)
-    assert len(sh_addrs) == 173
+    assert len(sh_addrs) == 174
 
     cave_addrs = [a for a in sh_addrs if 0x015F0000 <= a < 0x01610000]
     assert cave_addrs and all(0x01600008 <= a < 0x01602000 for a in cave_addrs)

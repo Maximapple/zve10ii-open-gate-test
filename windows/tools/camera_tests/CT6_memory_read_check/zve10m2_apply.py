@@ -131,7 +131,7 @@ CINEEI_NOTES = [
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
     "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
-    "173 write sites in appFw.so (RX cave 0x01600008..0x01602000, RW state 0x0b7ba000, 14 hooks); zero flash or Backup.bin writes.",
+    "174 write sites in appFw.so (RX cave 0x01600008..0x01602000, RW state 0x0b7b9e00..0x0b7ba000, 14 hooks); zero flash or Backup.bin writes.",
 ]
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -290,9 +290,9 @@ def stop_hints(k, f):
     if k in ("P16", "P17") and "nothing is written" in text:
         say("P16 / P17 expect .bss debug flag word 0x015ff16c and CAM_VD_SEQUENCE guards to match stock or novdpanic_zve10m2_v1: cold boot in Still mode.")
     if k in ("O19", "O20") and "nothing is written" in text:
-        say("O19 expects Wi-Fi Connect ON in Network (PRM_wifi_hw_status == NO_ERROR so counter 19036 == 1, not 2) and all 41 counters == 1.")
+        say("O19 expects Wi-Fi Connect ON in Network (PRM_wifi_hw_status == NO_ERROR so counter 19036 == 1, not 2) and all 38 counters == 1.")
     if k in ("C37", "C38") and "nothing is written" in text:
-        say("C37 / C38 inspect appFw.so guards and 173 sites (RX cave + 14 hooks) before writing; cold boot to return to stock.")
+        say("C37 / C38 inspect appFw.so guards and 174 sites (RX cave + 14 hooks) before writing; cold boot to return to stock.")
 
 
 # ------------------------------------------------------------ one USB session (one_session.py, 2026-11-29)
