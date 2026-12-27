@@ -26,24 +26,25 @@ def run_all(fw_dir: str | None = None):
 
     des = json.loads((DES / "ftpbytes_zve10m2_v1.json").read_text(encoding="utf8"))
     rows = des["rows"]
-    assert len(rows) == 37
+    assert len(rows) == 36
     vas = [int(r["byte"], 16) for r in rows]
     assert 0x09F87B7C in vas
+    assert 0x09F87BC4 not in vas
 
-    # 1. X19 apply (37 bytes 1 -> 0) -> DONE
+    # 1. X19 apply (36 bytes 1 -> 0) -> DONE
     uc = C.make_camera_uc(appfw_raw, avcam_raw)
     seed_bytes(uc, vas, 1)
     out, wr = C.run_elf_ctor(uc, so19, appfw_raw, avcam_raw)
-    assert "DONE: every site holds the target bytes (apply)" in out and len(wr) == 37, out
+    assert "DONE: every site holds the target bytes (apply)" in out and len(wr) == 36, out
     for va in vas:
         assert uc.mem_read(C.BASE + va, 1)[0] == 0
 
     # 2. Idempotent
     assert "NOTHING TO DO:" in C.run_elf_ctor(uc, so19, appfw_raw, avcam_raw)[0]
 
-    # 3. X20 putback restores all 37 bytes to 1
+    # 3. X20 putback restores all 36 bytes to 1
     out_pb, wr_pb = C.run_elf_ctor(uc, so20, appfw_raw, avcam_raw)
-    assert "DONE: every site holds the target bytes (put back)" in out_pb and len(wr_pb) == 37, out_pb
+    assert "DONE: every site holds the target bytes (put back)" in out_pb and len(wr_pb) == 36, out_pb
     for va in vas:
         assert uc.mem_read(C.BASE + va, 1)[0] == 1
 

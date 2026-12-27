@@ -2,7 +2,7 @@
  "design": "ftpbytes_zve10m2_v1",
  "build": "zve10m2_102",
  "camera": "ZV-E10 II, firmware 1.02",
- "title": "FTP page per-item/choice AppData inhibit bytes (37 bytes in appFw.so .bss; leaves 0x25f Connection Method rule-governed)",
+ "title": "FTP page per-item/choice AppData inhibit bytes (36 bytes in appFw.so .bss; leaves 0x25f rule-governed, excludes 0x260/0x261 USB-LAN #14)",
  "library": "appFw.so",
  "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
  "artifact_sha256": {
@@ -28,12 +28,6 @@
    "byte": "0x9f87b7e",
    "function": "0x1b11434",
    "getter": "0x2697cfc"
-  },
-  {
-   "name": "item 0x260",
-   "byte": "0x9f87bc4",
-   "function": "0x1b12e3c",
-   "getter": "0x2697d4c"
   },
   {
    "name": "item 0x264",
@@ -266,9 +260,14 @@
    "left out (held by real rules / live byte 0)"
   ],
   [
+   "item 0x260",
+   "0x9f87bc4",
+   "left out (held by real rules / live byte 0)"
+  ],
+  [
    "item 0x261",
    "0x9f87bc4",
-   "shared byte"
+   "left out (held by real rules / live byte 0)"
   ],
   [
    "item 0x265",

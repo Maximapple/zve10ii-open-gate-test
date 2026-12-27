@@ -2,7 +2,7 @@
  "design": "ftpcols2_zve10m2_v1",
  "build": "zve10m2_102",
  "camera": "ZV-E10 II, firmware 1.02",
- "title": "ZV-E10 II 1.02: class-column flag of column 3 for leaf 0x4fa3688 (cols), copied from column 15 (15 words)",
+ "title": "ZV-E10 II 1.02: class-column flag of column 3 for leaf 0x4fa3688 (cols), copied from column 15 (13 words)",
  "library": "appFw.so",
  "mechanism": "readcheck.c levels 19 / 20 with MP_LD",
  "artifact_sha256": {
@@ -129,32 +129,12 @@
   {
    "binary": "appFw.so",
    "kind": "data",
-   "file_off": "0x4ff3d0a",
-   "va": "0x5003d0a",
-   "old": "0000",
-   "new": "0100",
-   "code": false,
-   "note": "item 0x5003cd8"
-  },
-  {
-   "binary": "appFw.so",
-   "kind": "data",
    "file_off": "0x4fff11a",
    "va": "0x500f11a",
    "old": "0000",
    "new": "0100",
    "code": false,
    "note": "item 0x500f0e8"
-  },
-  {
-   "binary": "appFw.so",
-   "kind": "data",
-   "file_off": "0x4fff1da",
-   "va": "0x500f1da",
-   "old": "0000",
-   "new": "0100",
-   "code": false,
-   "note": "item 0x500f1a8"
   },
   {
    "binary": "appFw.so",

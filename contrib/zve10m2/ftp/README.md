@@ -16,11 +16,11 @@ This directory builds the memory-only `ftp-v2` stack for ZV-E10 II `1.02`:
    - Excludes `22802` (`VAL_save_load_settings_operation_destination_SAVE_LOAD_SETTINGS_OPERATION_DESTINATION_MEDIA`), which has `cnt = 0` in startup `class_list_function` and is held only by `PRM_media_mount_state_slot1` (`635`), preventing a `0 -> -1` underflow on SD mount completion.
    - `19036` (`FTP_CONNECT_METHOD_WIFI`) stays held by `+1` when `PRM_wifi_hw_status` (`2117`) is `WIFI_HARDWARE_ERROR` (Wi-Fi Connect Off), so `O19` refuses cleanly unless Wi-Fi Connect is On.
 3. **`ftpbytes` (`X19` apply / `X20` putback).**
-   - Clears the **37** per-item and per-choice AppData inhibit bytes (`1 -> 0`) in `.bss` (`0x09f87b7c..0x09f87d0e`) across the FTP Transfer page (`0x04fa3688`), skipping `0x25f` (*Connection Method*, held by real rules), shared key `0x261`, `+0xb0` bytes (`0x266`, `0x26c` at `0x0a356d5a`/`d5f`), `0x265` `+0x98` choice bytes (`0x0a356dd2`/`dd5`/`dd8`), and non-class-5 items (`0x265`, `0x26e`).
+   - Clears the **36** per-item and per-choice AppData inhibit bytes (`1 -> 0`) in `.bss` (`0x09f87b7c..0x09f87d0e`) across the FTP Transfer page (`0x04fa3688`), skipping `0x25f` (*Connection Method*, held by real rules), `0x260`/`0x261` (`launch_ftp_tethering_connection`, *"Connect USB-LAN / Connect to Computer"*, shared byte `0x09f87bc4`, `#14`), `+0xb0` bytes (`0x266`, `0x26c` at `0x0a356d5a`/`d5f`), `0x265` `+0x98` choice bytes (`0x0a356dd2`/`dd5`/`dd8`), and non-class-5 items (`0x265`, `0x26e`).
 4. **`ftpsub` (`T19` apply / `T20` putback).**
    - Enables column `3` (`GL`) from column `15` (`0 -> 1`) on `SAVELOAD_PAGE` (`0x04fae830`, `pid = 0x6c8`), 8 items, and 16 choice records (`25` words total) in `.data.rel.ro`.
 5. **`ftp2`: `ftpcols2` (`O21` / `O22`) + `ftprecs2` (`X21` / `X22`).**
-   - Enables column `3` from column `15` (`0 -> 1`) on `FTP_PAGE` (`0x04fa3688`, `pid = 0x6ba`) and its 14 items (`15` words total in `ftpcols2`) plus its 27 Wi-Fi choice records (`ftprecs2`, skipping `0x4fecc30` `USB_ETHER`/`USB_TETHERING` records `#14`).
+   - Enables column `3` from column `15` (`0 -> 1`) on `FTP_PAGE` (`0x04fa3688`, `pid = 0x6ba`) and its 12 Wi-Fi items (`13` words total in `ftpcols2`, excluding `0x260` `0x500f1a8` `launch_ftp_tethering_connection` and its `[0x9f7da98]==0` twin `0x262` `0x5003cd8`, which render *"Connect USB-LAN / Connect to Computer"*, `#14`) plus its 27 Wi-Fi choice records (`ftprecs2`, skipping `0x4fecc30` `USB_ETHER`/`USB_TETHERING` records `#14`).
 
 ## Apply / Putback Order
 

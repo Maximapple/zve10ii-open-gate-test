@@ -1,7 +1,7 @@
 """Design ftpcols2_zve10m2_v1 & ftprecs2_zve10m2_v1 (ZV-E10 II 1.02): enable column 3 (GL)
 from column 15 on a menu leaf (FTP_PAGE 0x04fa3688, pid 0x6ba):
-  - mode 'cols': leaf + item column-3 words (15 sites)
-  - mode 'recs': choice record column-3 words (29 sites)
+  - mode 'cols': leaf + item column-3 words (13 sites)
+  - mode 'recs': choice record column-3 words (27 sites)
 
   python gen_pageunhide_zve10m2.py LEAF SRC_COLUMN MODE NAME ZVE10M2_APPFW AV_CAM_BIN OUT_DIR
 
@@ -97,8 +97,12 @@ def main(leaf_s, src_s, mode, name, zve_path, av_path, out_dir):
 
     patches, entries, spans = [], [], []
     if mode == "cols":
+        # Exclude key 0x260 (0x500f1a8, launch_ftp_tethering_connection) and its [0x9f7da98]==0 twin
+        # key 0x262 (0x5003cd8), which render "Connect USB-LAN / Connect to Computer" (#14).
+        SKIP_ITEMS = {0x500F1A8, 0x5003CD8}
         sites = [(leaf + LEAF_WORDS + 2 * COLUMN, leaf + LEAF_WORDS + 2 * src, "leaf")]
-        sites += [(p + ITEM_WORDS + 2 * COLUMN, p + ITEM_WORDS + 2 * src, "item %#x" % p) for p in objs]
+        sites += [(p + ITEM_WORDS + 2 * COLUMN, p + ITEM_WORDS + 2 * src, "item %#x" % p)
+                  for p in objs if p not in SKIP_ITEMS]
         sites = [s for s in sites if u16(s[0]) == 0 and u16(s[1]) == 1]
         for va, sv, what in sites:
             assert RELRO_LO <= va < RELRO_HI and u16(va) == 0 and u16(sv) == 1
