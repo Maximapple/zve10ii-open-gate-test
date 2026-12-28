@@ -93,7 +93,9 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "xavcsi": ("SI19",), "xavcsi-putback": ("SI20",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -432,6 +434,17 @@ def plan(a):
             steps = ("P17",) + steps
         else:
             steps = steps + ("P16",)
+    if getattr(a, "xavc_si", False):
+        if a.what not in ("apply", "putback"):
+            raise SystemExit("--xavc-si goes with apply or putback (pairs with 4K L19 MP4 headers, not apply57/putback57). Nothing was sent.")
+        if a.no_meta:
+            raise SystemExit("--xavc-si cannot be combined with --no-meta (SI19 pairs with 4K L19 MP4 headers). Nothing was sent.")
+        if a.what == "apply":
+            idx = steps.index("L19") + 1
+            steps = steps[:idx] + ("SI19",) + steps[idx:]
+        else:
+            idx = steps.index("L20")
+            steps = steps[:idx] + ("SI20",) + steps[idx:]
     return steps
 
 
@@ -454,6 +467,8 @@ def main():
                                                                 "to keep stored_records intact across drive-mode switches")
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
+    ap.add_argument("--xavc-si", action="store_true", help="with apply or putback (not --no-meta or apply57): add SI19 right after L19 (SI20 right before L20) "
+                                                           "for XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -509,13 +524,17 @@ def main():
     say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
     say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
     say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
-    if a.what in TESTS:
+    if a.what in ("xavcsi", "xavcsi-putback"):
+        say("ogfilesi2560_zve10m2_v1 (%s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % a.what)
+        say("  38 sites (36 av-cam.bin + 2 libmpr.so), 0 overlap with L19. Caveat: shifts 4K VPRF check 2160p -> 2560p while applied.")
+        say("  100% volatile RAM-only; cold boot (battery out 10s) restores stock.")
+    elif a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
-    elif not applying:
+    elif not applying and a.what not in ("xavcsi", "xavcsi-putback"):
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")
@@ -580,6 +599,8 @@ def main():
         say("Keep stored records (R16): drvparam vtable slot +0x10 (0x00d5ce68) points to stock movs r0, #0; bx lr (0x00136295) so mode switches preserve L5 / W5 stored_records.")
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
+    if "SI19" in steps:
+        say("XAVC S-I 4K All-Intra (SI19, ogfilesi2560_zve10m2_v1): OFFLINE-EMULATED ONLY. Shifts 4K VPRF UUID check from 2160p to 2560p while active.")
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

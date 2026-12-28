@@ -1,0 +1,566 @@
+{
+ "schema_version": 1,
+ "design": "ogfilesi2560_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II (ZV-E10M2), firmware 1.02",
+ "title": "XAVC S-I 4K All-Intra 3840x2560 encoder-side design (36 av-cam.bin + 2 libmpr.so sites)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "libmpr.so": "8adab656b6ee3e2cf308c9fa95c8a4509fc23dd23f5474912e9258a48efb8d8b",
+  "av-cam.bin": "e5c82df3a5f4e43fd6f60b958589967bfada9fc7ab57e6a46f7fa9763cb6c766"
+ },
+ "descriptors": [
+  {
+   "descriptor": 109,
+   "profile_key": 105204,
+   "rate": "29.97p",
+   "level_old": 51,
+   "level_new": 60
+  },
+  {
+   "descriptor": 110,
+   "profile_key": 105205,
+   "rate": "25p",
+   "level_old": 51,
+   "level_new": 60
+  },
+  {
+   "descriptor": 111,
+   "profile_key": 105206,
+   "rate": "23.98p",
+   "level_old": 51,
+   "level_new": 60
+  },
+  {
+   "descriptor": 112,
+   "profile_key": 105207,
+   "rate": "29.97p-qc2",
+   "level_old": 51,
+   "level_new": 60
+  },
+  {
+   "descriptor": 113,
+   "profile_key": 105208,
+   "rate": "25p-qc2",
+   "level_old": 51,
+   "level_new": 60
+  },
+  {
+   "descriptor": 114,
+   "profile_key": 105209,
+   "rate": "23.98p-qc2",
+   "level_old": 51,
+   "level_new": 60
+  }
+ ],
+ "libmpr_code_guards": [
+  {
+   "site": "0x1fe6c8",
+   "guards": [
+    {
+     "file_off": "0x1fe6b8",
+     "bytes": "a07b0139a0870139a0930139a19b0139"
+    },
+    {
+     "file_off": "0x1fe6cc",
+     "bytes": "a09f0139e11fbe72602840b9a24b0139"
+    }
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "id": "SI-desc-105204",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3abf98",
+   "va": "0x3abf98",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[109] (105204, 29.97p): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-desc-105205",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3ac020",
+   "va": "0x3ac020",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[110] (105205, 25p): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-desc-105206",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3ac0a8",
+   "va": "0x3ac0a8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[111] (105206, 23.98p): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-desc-105207",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3ac130",
+   "va": "0x3ac130",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[112] (105207, 29.97p-qc2): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-desc-105208",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3ac1b8",
+   "va": "0x3ac1b8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[113] (105208, 25p-qc2): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-desc-105209",
+   "binary": "av-cam.bin",
+   "kind": "desc-height",
+   "file_off": "0x3ac240",
+   "va": "0x3ac240",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "XAVC S-I 4K desc[114] (105209, 23.98p-qc2): height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105204-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c485e",
+   "va": "0x3c485e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105204 (29.97p) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105204-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4890",
+   "va": "0x3c4890",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105204 (29.97p) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105204-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c48ae",
+   "va": "0x3c48ae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105204 (29.97p) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105204-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c48e8",
+   "va": "0x3c48e8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105204 (29.97p) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105204-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c48ff",
+   "va": "0x3c48ff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105204 (29.97p) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "SI-105205-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c495e",
+   "va": "0x3c495e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105205 (25p) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105205-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4990",
+   "va": "0x3c4990",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105205 (25p) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105205-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c49ae",
+   "va": "0x3c49ae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105205 (25p) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105205-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c49e8",
+   "va": "0x3c49e8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105205 (25p) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105205-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c49ff",
+   "va": "0x3c49ff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105205 (25p) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "SI-105206-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c4a5e",
+   "va": "0x3c4a5e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105206 (23.98p) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105206-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4a90",
+   "va": "0x3c4a90",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105206 (23.98p) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105206-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c4aae",
+   "va": "0x3c4aae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105206 (23.98p) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105206-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c4ae8",
+   "va": "0x3c4ae8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105206 (23.98p) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105206-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c4aff",
+   "va": "0x3c4aff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105206 (23.98p) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "SI-105207-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c4b5e",
+   "va": "0x3c4b5e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105207 (29.97p-qc2) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105207-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4b90",
+   "va": "0x3c4b90",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105207 (29.97p-qc2) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105207-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c4bae",
+   "va": "0x3c4bae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105207 (29.97p-qc2) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105207-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c4be8",
+   "va": "0x3c4be8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105207 (29.97p-qc2) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105207-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c4bff",
+   "va": "0x3c4bff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105207 (29.97p-qc2) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "SI-105208-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c4c5e",
+   "va": "0x3c4c5e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105208 (25p-qc2) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105208-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4c90",
+   "va": "0x3c4c90",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105208 (25p-qc2) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105208-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c4cae",
+   "va": "0x3c4cae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105208 (25p-qc2) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105208-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c4ce8",
+   "va": "0x3c4ce8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105208 (25p-qc2) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105208-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c4cff",
+   "va": "0x3c4cff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105208 (25p-qc2) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "SI-105209-prof-h06",
+   "binary": "av-cam.bin",
+   "kind": "prof-h06",
+   "file_off": "0x3c4d5e",
+   "va": "0x3c4d5e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105209 (23.98p-qc2) +0x06 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105209-prof-h38",
+   "binary": "av-cam.bin",
+   "kind": "prof-h38",
+   "file_off": "0x3c4d90",
+   "va": "0x3c4d90",
+   "old": "70080000",
+   "new": "000a0000",
+   "code": false,
+   "note": "profile 105209 (23.98p-qc2) +0x38 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105209-prof-mbrows",
+   "binary": "av-cam.bin",
+   "kind": "prof-mbrows",
+   "file_off": "0x3c4dae",
+   "va": "0x3c4dae",
+   "old": "3004",
+   "new": "0005",
+   "code": false,
+   "note": "profile 105209 (23.98p-qc2) +0x56 core-1 MB rows 1072 -> 1280"
+  },
+  {
+   "id": "SI-105209-prof-h90",
+   "binary": "av-cam.bin",
+   "kind": "prof-h90",
+   "file_off": "0x3c4de8",
+   "va": "0x3c4de8",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "profile 105209 (23.98p-qc2) +0x90 height 2160 -> 2560"
+  },
+  {
+   "id": "SI-105209-prof-level",
+   "binary": "av-cam.bin",
+   "kind": "prof-level",
+   "file_off": "0x3c4dff",
+   "va": "0x3c4dff",
+   "old": "33",
+   "new": "3c",
+   "code": false,
+   "note": "profile 105209 (23.98p-qc2) +0xa7 AVC level 5.1 (0x33) -> 6.0 (0x3c)"
+  },
+  {
+   "id": "L1-comb-9",
+   "binary": "libmpr.so",
+   "kind": "L1-comb",
+   "file_off": "0x2a805e",
+   "va": "0x2a805e",
+   "old": "7008",
+   "new": "000a",
+   "code": false,
+   "note": "g_videoParamComb[9] (XAVC S-I 4K All-Intra): height 2160 -> 2560"
+  },
+  {
+   "id": "Opt-vprf-si",
+   "binary": "libmpr.so",
+   "kind": "Opt-vprf-si",
+   "file_off": "0x1fe6c8",
+   "va": "0x1fe6c8",
+   "old": "01f29e52",
+   "new": "01c09e52",
+   "code": true,
+   "note": "mov w1, #0xf790 -> mov w1, #0xf600 (-(0x0f000a00) so VPRF UUID accepts 3840x2560; caveat: shifts 4K VPRF check from 2160p to 2560p including stock 16:9/DCI S-I while active)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3a84b8",
+   "bytes": "8604000074040000770400007a040000",
+   "note": "UNIT+0x20 4K row"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3a648c",
+   "bytes": "01000000000f00007008000017000000",
+   "note": "CLIP+0x50 3840x2160 row 5"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3abf48",
+   "bytes": "f49a0100",
+   "note": "desc[109] profile_key 105204"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3abfd0",
+   "bytes": "f59a0100",
+   "note": "desc[110] profile_key 105205"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3ac058",
+   "bytes": "f69a0100",
+   "note": "desc[111] profile_key 105206"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3ac0e0",
+   "bytes": "f79a0100",
+   "note": "desc[112] profile_key 105207"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3ac168",
+   "bytes": "f89a0100",
+   "note": "desc[113] profile_key 105208"
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3ac1f0",
+   "bytes": "f99a0100",
+   "note": "desc[114] profile_key 105209"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x0",
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x1fe6b8",
+   "bytes": "a07b0139a0870139a0930139a19b0139",
+   "note": "pre-guard before 0x1fe6c8"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x1fe6cc",
+   "bytes": "a09f0139e11fbe72602840b9a24b0139",
+   "note": "post-guard after 0x1fe6c8"
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x2a8058",
+   "bytes": "00000000000f",
+   "note": "g_videoParamComb[9] row prefix"
+  }
+ ]
+}

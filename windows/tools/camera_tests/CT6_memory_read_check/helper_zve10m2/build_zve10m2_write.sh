@@ -24,7 +24,7 @@ cd "${RC_DIR:-$H/../helper}"
 CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
-ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19"
+ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19 SI19 SI20"
 STEPS="${ONLY_STEPS:-$ALL_STEPS}"
 want_step() {
   [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]
@@ -70,6 +70,9 @@ for L in 19 20; do
   fi
   if want_step "K$L"; then
     "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile57r300m1_zve10m2_v4.h"' $AV readcheck.c -o "$OUT/libJit_zve10m2_K$L.so"
+  fi
+  if want_step "SI$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_zve10m2_v1.h"' $AV readcheck.c -o "$OUT/libJit_zve10m2_SI$L.so"
   fi
 done
 if want_step "N19"; then
