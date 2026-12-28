@@ -113,24 +113,24 @@ WRITE_STEPS = {
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
     # Movie Aspect Markers 16:9 (val=8) + Backup_write@PLT+8 safety clamp (0x02CF0328/0x02CF0329): Variable Shutter already stock (OFFLINE-EMULATED ONLY).
-    "AB36": ("libJit_zve10m2_AB36.so", "e0ed6a9a1cb354918d40033ae89de8b2e477ebb273ae32d22324f78d1e001d2c",
+    "AB36": ("libJit_zve10m2_AB36.so", "e36310ee4ac18163cd18d2697a3f180128e40746590af727732b61781c67d520",
              "check (read-only) aspect_bkclamp_zve10ii_v1: Backup_write@PLT+8 clamp for 0x02CF0328/0x02CF0329 (val==8 or >=16 -> 0)"),
-    "AB37": ("libJit_zve10m2_AB37.so", "08a9d15f69564026f60e2f5d31f1917a0b83f01591819ecb5c209e712590daa7",
+    "AB37": ("libJit_zve10m2_AB37.so", "677f0aa4d7d39dd8778efb2ecad78e059f25ff778e8d1f5f7c46664bdc88e6b6",
              "apply aspect_bkclamp_zve10ii_v1 (Backup_write@PLT+8 clamp for Aspect Markers 0x02CF0328/0x02CF0329, volatile RAM; OFFLINE-EMULATED ONLY)"),
-    "AB38": ("libJit_zve10m2_AB38.so", "370357363450f6ddcb7268bd3c7ec8b98c989b91f9aae604b04c79faffc88e27",
+    "AB38": ("libJit_zve10m2_AB38.so", "d231c0377fc871e3f6d24efa0b1babc651b3b87dceeba16fb6fe1ba5f5b9de2a",
              "put back aspect_bkclamp_zve10ii_v1 (restore Backup_write@PLT+8 and .rela.dyn cave in RAM)"),
-    "AS36": ("libJit_zve10m2_AS36.so", "e4eefe8d0224f86b3e02866b385dc059372d700bbc9d6f533493c0095cbf7419",
-             "check (read-only) aspect16_zve10ii_v1: 14 guards and 3 sites (val=8, 16:9) in appFw.so"),
-    "AS37": ("libJit_zve10m2_AS37.so", "0949bdde070cb12f747329c5000dcee9eb63e098580e5e4f9dddf7fd0d83d875",
+    "AS36": ("libJit_zve10m2_AS36.so", "da4e4d5715b2bcc145b57afeb1a73d433be0c8cbb127710efb608f86a6294548",
+             "check (read-only) aspect16_zve10ii_v1: 10 guards and 4 sites (val=8, 16:9) in appFw.so"),
+    "AS37": ("libJit_zve10m2_AS37.so", "99c6a777d85fd7df7fb44219008480678df38f96a29071776f1d37a56882a0e3",
              "apply aspect16_zve10ii_v1 (unlock 16:9 Aspect Marker val=8 in appFw.so RAM; Variable Shutter already stock; OFFLINE-EMULATED ONLY)"),
-    "AS38": ("libJit_zve10m2_AS38.so", "9692c616151224ffcf2a87ebc00ed76d2a23102eaca0a332becf769303231de3",
-             "put back aspect16_zve10ii_v1 (restore 3 Aspect Marker 16:9 sites in appFw.so RAM)"),
+    "AS38": ("libJit_zve10m2_AS38.so", "6d10b8b6265129b043c095f8d4331b70075056fc8d7da11eee26c13b965394f4",
+             "put back aspect16_zve10ii_v1 (restore 4 Aspect Marker 16:9 sites in appFw.so RAM)"),
 }
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800,
                 "AB": 3800, "AS": 3900}
 DESIGN_BUILD = {
     "AB36": "33e6190cd3bc208a3bed0fc22d14a93d", "AB37": "33e6190cd3bc208a3bed0fc22d14a93d", "AB38": "33e6190cd3bc208a3bed0fc22d14a93d",
-    "AS36": "a7dd1c9bf6987ea7d7e90d8ddaedb0bf", "AS37": "a7dd1c9bf6987ea7d7e90d8ddaedb0bf", "AS38": "a7dd1c9bf6987ea7d7e90d8ddaedb0bf",
+    "AS36": "fa4fdd799354197f9082a37e0b9f47b7", "AS37": "fa4fdd799354197f9082a37e0b9f47b7", "AS38": "fa4fdd799354197f9082a37e0b9f47b7",
 }
 
 
@@ -170,9 +170,17 @@ def write_result(data):
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
     verdict = pick("== level 36 verdict: ")
     verdict_val = verdict.split(": ", 1)[1].split(":", 1)[0].strip() if verdict and ": " in verdict else None
+    _nv = pick("VERDICT ")   # contrib libs: "VERDICT READY (...)" / "VERDICT NOTHING TO DO (...)" / "VERDICT NOT READY (...)"
     outcome = (verdict_val if verdict_val else
-               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else
+               "DONE" if pick("DONE: ") else
+               "NOTHING TO DO" if pick("NOTHING TO DO") else
+               "NOT DONE (everything put back)" if pick("NOT DONE: ") else
+               "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else
+               "DONE" if _nv and "VERDICT READY" in _nv else
+               "NOTHING TO DO" if _nv and "VERDICT NOTHING TO DO" in _nv else
+               "NOT DONE (verdict not ready)" if _nv else
+               "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     lvl = step_level(WHICH)
@@ -181,7 +189,7 @@ def write_result(data):
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ok_outcomes,
-                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or _nv,
                    "timing_variant": variant, "problem_lines": problems}}
 
 

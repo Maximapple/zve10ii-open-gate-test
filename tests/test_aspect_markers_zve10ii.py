@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -218,6 +219,59 @@ class TestAspectMarkersZve10ii(unittest.TestCase):
         cave_hi = max(int(p["va"], 16) + p["len"] for p in d_ab["patches"] if "cave" in p["id"])
         self.assertGreaterEqual(cave_lo, 0x01603008)
         self.assertLessEqual(cave_hi, 0x016030E0)
+        patches_by_id = {p["id"]: p for p in d_as["patches"]}
+        self.assertEqual(set(patches_by_id), {"ASP-branch-16x9", "ASP-row8-cond", "ASP-haita-0x5fa-8", "ASP-row8-col3"})
+        self.assertEqual(int(patches_by_id["ASP-row8-col3"]["va"], 16), 0x04F5E2DA)
+        self.assertEqual(int(patches_by_id["ASP-row8-col3"]["file_off"], 16), 0x04F4E2DA)
+        self.assertEqual(int(patches_by_id["ASP-row8-cond"]["va"], 16), 0x01B51804)
+        self.assertEqual(patches_by_id["ASP-row8-cond"]["new"], "5d020014")
+        # Ensure 0x04F5E308 (R_AARCH64_RELATIVE pointer) is NOT a runtime guard
+        self.assertNotIn(0x04F5E308, {int(g["va"], 16) for g in d_as["guards"]})
+
+    def test_aspect16_row8_cond_thunk_emulation(self):
+        d_as = json.loads((DESIGNS / "aspect16_zve10ii_v1.json").read_text(encoding="utf8"))
+        cond_patch = next(p for p in d_as["patches"] if p["id"] == "ASP-row8-cond")
+        mu = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
+        mu.mem_map(0x01B51000, 0x2000)
+        mu.mem_write(0x01B51804, bytes.fromhex(cond_patch["new"]))
+        mu.mem_write(0x01B52178, bytes.fromhex("20008052c0035fd6"))  # mov w0, #1; ret
+        stop = 0x15000000
+        mu.mem_map(stop, 0x1000)
+        mu.reg_write(A.UC_ARM64_REG_X0, 0)
+        mu.reg_write(A.UC_ARM64_REG_X30, stop)
+        mu.emu_start(0x01B51804, stop, count=8)
+        self.assertEqual(mu.reg_read(A.UC_ARM64_REG_W0), 1)
+
+    def test_real_appfw_guards_and_unique_cond_ref(self):
+        app = os.environ.get("ZVE10M2_APPFW", "")
+        if not app and os.environ.get("ALPK_FW_ROOT"):
+            app = str(Path(os.environ["ALPK_FW_ROOT"]) / "zve10m2_102/0700_part_image/dev/nflasha15/lib/appFw.so")
+        if not app or not Path(app).is_file():
+            self.skipTest("Set ZVE10M2_APPFW or ALPK_FW_ROOT")
+        raw = Path(app).read_bytes()
+        for name in ("aspect_bkclamp_zve10ii_v1", "aspect16_zve10ii_v1"):
+            d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
+            for g in d["guards"]:
+                fo = int(g["file_off"], 16)
+                self.assertEqual(raw[fo:fo + g["len"]].hex(), g["expected"], (name, g["note"]))
+            for p in d["patches"]:
+                fo = int(p["file_off"], 16)
+                self.assertEqual(raw[fo:fo + p["len"]].hex(), p["old"], (name, p["id"]))
+        # Confirm 0x04F5E308 (fo=0x04F4E308) is the sole .data.rel.ro reference to 0x01B51804
+        with Path(app).open("rb") as f:
+            ef = ELFFile(f)
+            sec = ef.get_section_by_name(".data.rel.ro")
+            data = sec.data()
+            needle = struct.pack("<Q", 0x01B51804)
+            hits = []
+            idx = 0
+            while True:
+                pos = data.find(needle, idx)
+                if pos == -1:
+                    break
+                hits.append(sec["sh_addr"] + pos)
+                idx = pos + 1
+        self.assertEqual(hits, [0x04F5E308])
 
     def test_compiled_so_lifecycle_refusal_and_rollback(self):
         for prefix, design_name in (("AB", "aspect_bkclamp_zve10ii_v1"), ("AS", "aspect16_zve10ii_v1")):

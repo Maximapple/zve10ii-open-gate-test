@@ -23,6 +23,19 @@
    "note": "cmp w21, #8; b.ne -> b #0x2521720 (unconditionally permit 16:9 val=8)"
   },
   {
+   "id": "ASP-row8-cond",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "menu_row[8].cond",
+   "file_off": "0x1b51804",
+   "va": "0x1b51804",
+   "len": 4,
+   "old": "5b7afe17",
+   "new": "5d020014",
+   "code": true,
+   "note": "b #0x1af0170 -> b #0x1b52178 (mov w0, #1; ret; bypass ZV-E10 II setting 0x20d3 check)"
+  },
+  {
    "id": "ASP-haita-0x5fa-8",
    "binary": "appFw.so",
    "kind": "code",
@@ -36,17 +49,17 @@
    "note": "HAITA[0x5FA][8] availability flag: 0 -> 1 (.rodata word)"
   },
   {
-   "id": "ASP-row8-c13",
+   "id": "ASP-row8-col3",
    "binary": "appFw.so",
    "kind": "data.rel.ro",
-   "function": "menu_row[8].c13",
-   "file_off": "0x4f4e2ea",
-   "va": "0x4f5e2ea",
+   "function": "menu_row[8].col3",
+   "file_off": "0x4f4e2da",
+   "va": "0x4f5e2da",
    "len": 2,
    "old": "0000",
    "new": "0100",
    "code": false,
-   "note": "Aspect Marker row[8] (16:9, val=8) c13 +0x32: 0 -> 1 (.data.rel.ro)"
+   "note": "Aspect Marker row[8] (16:9, val=8) col 3 +0x22: 0 -> 1 (.data.rel.ro)"
   }
  ],
  "guards": [
@@ -76,6 +89,30 @@
   },
   {
    "binary": "appFw.so",
+   "file_off": "0x1b517f4",
+   "va": "0x1b517f4",
+   "len": 16,
+   "expected": "c1b9fe17c0b9fe175d7afe175c7afe17",
+   "note": "pre-guard before 0x1b51804"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1b51808",
+   "va": "0x1b51808",
+   "len": 16,
+   "expected": "5a7afe17e036fe17df36fe17de36fe17",
+   "note": "post-guard after 0x1b51804"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1b52178",
+   "va": "0x1b52178",
+   "len": 8,
+   "expected": "20008052c0035fd6",
+   "note": "target thunk 0x1b52178 (mov w0, #1; ret)"
+  },
+  {
+   "binary": "appFw.so",
    "file_off": "0x40d52a0",
    "va": "0x40d52a0",
    "len": 16,
@@ -92,19 +129,19 @@
   },
   {
    "binary": "appFw.so",
-   "file_off": "0x4f4e2da",
-   "va": "0x4f5e2da",
+   "file_off": "0x4f4e2ca",
+   "va": "0x4f5e2ca",
    "len": 16,
-   "expected": "00000100000000000000000000000000",
-   "note": "pre-guard before row[8] c13"
+   "expected": "ffff6d04000000010000000000000000",
+   "note": "pre-guard before row[8] col 3"
   },
   {
    "binary": "appFw.so",
-   "file_off": "0x4f4e2ec",
-   "va": "0x4f5e2ec",
+   "file_off": "0x4f4e2dc",
+   "va": "0x4f5e2dc",
    "len": 16,
-   "expected": "000000000000000000000000ffffffff",
-   "note": "post-guard after row[8] c13"
+   "expected": "01000000000000000000000000000000",
+   "note": "post-guard after row[8] col 3"
   }
  ]
 }

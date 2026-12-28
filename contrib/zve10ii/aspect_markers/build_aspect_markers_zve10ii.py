@@ -7,8 +7,9 @@
      0x0B7B9E20/0x0B7B9E28. Clamps un-stock BKID_APP_MR_SETTING_CENTER / BKID_APP_SETTING_CENTER
      (0x02CF0328/0x02CF0329) values == 8 (16:9) or >= 16 -> 0 (OFF) before reaching Backup.bin.
   2. aspect16_zve10ii_v1 (AS36/AS37/AS38): unlocks the sole missing Aspect Marker ratio
-     (val=8: 16:9) across guard branch 0x025216B8 (b.ne -> b), HAITA[0x5FA][8] (0x040D52B0),
-     and menu row[8] c13 (0x04F5E2EA).
+     (val=8: 16:9) across guard branch 0x025216B8 (b.ne -> b), row[8] exclusive cond thunk
+     0x01B51804 (b #0x1af0170 -> b #0x1b52178), HAITA[0x5FA][8] (0x040D52B0), and menu row[8]
+     column 3 (ZV-E10 II, +0x22, 0x04F5E2DA).
 
 Stock parity notes:
   - ZV-E10 II 1.02 defines all 16 Aspect Marker options (val=0..15: Off + 15 ratios); 15/16 are
@@ -63,7 +64,10 @@ BKID_CENTER = 0x02CF0329
 
 GUARD_BR_VA = 0x025216B8
 HAITA_VA = 0x040D52B0
-ROW8_C13_VA = 0x04F5E2EA
+ROW8_COL3_VA = 0x04F5E2DA       # row[8] (0x04F5E2B8) + cols_at(0x1C) + 2 * col(3) = +0x22 (ZV-E10 II)
+ROW8_COND_PTR_VA = 0x04F5E308   # row[8] + 0x50 (build-time assertion ONLY; R_AARCH64_RELATIVE in .data.rel.ro)
+ROW8_COND_VA = 0x01B51804       # b #0x1af0170 (checks setting 0x20d3 == 1, always 0 on ZV-E10 II)
+ROW8_COND_TARGET_VA = 0x01B52178  # mov w0, #1; ret (used by row[0..7] and row[9..15])
 
 
 def va_to_foff(va: int) -> int:
@@ -267,25 +271,36 @@ def build_bkclamp_spec(raw: bytes) -> tuple[list[tuple], list[tuple]]:
 def build_aspect16_spec(raw: bytes) -> tuple[list[tuple], list[tuple]]:
     assert raw[GUARD_BR_VA:GUARD_BR_VA + 4] == bytes.fromhex("41030054")
     assert raw[HAITA_VA:HAITA_VA + 4] == bytes.fromhex("00010101")
-    row8_fo = va_to_foff(ROW8_C13_VA)
+    row8_fo = va_to_foff(ROW8_COL3_VA)
     assert raw[row8_fo:row8_fo + 2] == bytes.fromhex("0000")
+    assert struct.unpack_from("<Q", raw, va_to_foff(ROW8_COND_PTR_VA))[0] == ROW8_COND_VA
+    cond_old = bytes.fromhex("5b7afe17")
+    cond_new = struct.pack("<I", b(ROW8_COND_VA, ROW8_COND_TARGET_VA))
+    assert raw[ROW8_COND_VA:ROW8_COND_VA + 4] == cond_old
+    cond_target_bytes = bytes.fromhex("20008052c0035fd6")  # mov w0, #1; ret
+    assert raw[ROW8_COND_TARGET_VA:ROW8_COND_TARGET_VA + 8] == cond_target_bytes
 
     patches = [
         ("ASP-branch-16x9", GUARD_BR_VA, "41030054", "1a000014", "asp_guard_0x25216b8",
          "cmp w21, #8; b.ne -> b #0x2521720 (unconditionally permit 16:9 val=8)"),
+        ("ASP-row8-cond", ROW8_COND_VA, cond_old.hex(), cond_new.hex(), "menu_row[8].cond",
+         "b #0x1af0170 -> b #0x1b52178 (mov w0, #1; ret; bypass ZV-E10 II setting 0x20d3 check)"),
         ("ASP-haita-0x5fa-8", HAITA_VA, "00010101", "01010101", "HAITA_0x5FA[8..11]",
          "HAITA[0x5FA][8] availability flag: 0 -> 1 (.rodata word)"),
-        ("ASP-row8-c13", ROW8_C13_VA, "0000", "0100", "menu_row[8].c13",
-         "Aspect Marker row[8] (16:9, val=8) c13 +0x32: 0 -> 1 (.data.rel.ro)"),
+        ("ASP-row8-col3", ROW8_COL3_VA, "0000", "0100", "menu_row[8].col3",
+         "Aspect Marker row[8] (16:9, val=8) col 3 +0x22: 0 -> 1 (.data.rel.ro)"),
     ]
     guards = [
         (0x00000000, 16, raw[0:16].hex(), "ELF64 header magic"),
         (GUARD_BR_VA - 16, 16, raw[GUARD_BR_VA - 16:GUARD_BR_VA].hex(), "pre-guard before 0x25216b8"),
         (GUARD_BR_VA + 4, 16, raw[GUARD_BR_VA + 4:GUARD_BR_VA + 20].hex(), "post-guard after 0x25216b8"),
+        (ROW8_COND_VA - 16, 16, raw[ROW8_COND_VA - 16:ROW8_COND_VA].hex(), "pre-guard before 0x1b51804"),
+        (ROW8_COND_VA + 4, 16, raw[ROW8_COND_VA + 4:ROW8_COND_VA + 20].hex(), "post-guard after 0x1b51804"),
+        (ROW8_COND_TARGET_VA, 8, cond_target_bytes.hex(), "target thunk 0x1b52178 (mov w0, #1; ret)"),
         (HAITA_VA - 16, 16, raw[HAITA_VA - 16:HAITA_VA].hex(), "pre-guard before HAITA[0x5FA][8]"),
         (HAITA_VA + 4, 16, raw[HAITA_VA + 4:HAITA_VA + 20].hex(), "post-guard after HAITA[0x5FA][8]"),
-        (ROW8_C13_VA - 16, 16, raw[row8_fo - 16:row8_fo].hex(), "pre-guard before row[8] c13"),
-        (ROW8_C13_VA + 2, 16, raw[row8_fo + 2:row8_fo + 18].hex(), "post-guard after row[8] c13"),
+        (ROW8_COL3_VA - 16, 16, raw[row8_fo - 16:row8_fo].hex(), "pre-guard before row[8] col 3"),
+        (ROW8_COL3_VA + 2, 16, raw[row8_fo + 2:row8_fo + 18].hex(), "post-guard after row[8] col 3"),
     ]
     return patches, guards
 
