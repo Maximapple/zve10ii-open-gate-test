@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "design": "cineei_hud_zve10m2_v1",
+ "build": "zve10m2_102",
+ "camera": "ZV-E10 II (ZV-E10M2), firmware 1.02",
+ "title": "Cine EI live-view Base ISO readout (keep hide_flag_50 = 0 in Movie Cine EI / Cine EI Quick)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET TESTED ON PHYSICAL HARDWARE",
+ "persistent_writes": false,
+ "target_library": "appFw.so",
+ "artifact_sha256": {
+  "appFw.so": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92"
+ },
+ "patches": [
+  {
+   "id": "CEI-hud-iso-show",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_mp_iso_sensitivity::translate (0x2298848)",
+   "file_off": "0x229888c",
+   "va": "0x229888c",
+   "len": 4,
+   "old": "e1179f1a",
+   "new": "01008052",
+   "code": true,
+   "note": "cset w1, eq -> mov w1, #0 (keep hide_flag_50 [x20, #0x50] = 0 under Cine EI / Cine EI Quick in Movie)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x229887c",
+   "va": "0x229887c",
+   "len": 16,
+   "expected": "010080528800005460d043b91f040071",
+   "note": "pre-guard before 0x229888c"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x2298890",
+   "va": "0x2298890",
+   "len": 16,
+   "expected": "760240b91700805281420139618a40b9",
+   "note": "post-guard after 0x229888c"
+  }
+ ]
+}

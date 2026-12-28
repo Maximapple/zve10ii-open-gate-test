@@ -234,6 +234,27 @@
    "text": "put back Cine EI bundle (I38 -> D38 -> E38): clamp live Log Shooting <= 1 first, then restore Backup_write, GL class slot, hooks, cells, counters, Base ISO High, predicate, and UI."
   },
   {
+   "name": "Cine EI HUD check",
+   "args": [
+    "cineei-hud-check"
+   ],
+   "text": "READ-ONLY check (H36): verify cineei_hud_zve10m2_v1 guards and 0x0229888c site in appFw.so. OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Cine EI HUD apply",
+   "args": [
+    "cineei-hud"
+   ],
+   "text": "apply optional cineei_hud_zve10m2_v1 (H36 -> H37): 4-byte 0x0229888c patch to keep live-view Base ISO readout visible under Cine EI. 100% volatile RAM only; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Cine EI HUD putback",
+   "args": [
+    "cineei-hud-putback"
+   ],
+   "text": "put back cineei_hud_zve10m2_v1 (H38): restore 0x0229888c (cset w1, eq) in appFw.so RAM."
+  },
+  {
    "name": "FTP v2 check",
    "args": [
     "ftp-check"

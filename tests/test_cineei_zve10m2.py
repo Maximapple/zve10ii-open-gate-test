@@ -27,6 +27,9 @@ EXPECTED_SO = {
     "I36": ("libJit_zve10m2_bkclamp3_36.so", "6449a190ff985268a5e265adcf4ea1795a94431f97c7dcb09121f96f3b968766"),
     "I37": ("libJit_zve10m2_bkclamp3_37.so", "315663fe666a01cefa9beddc4003d992f5d2d5a46b3f36e268dac829b3d8bd47"),
     "I38": ("libJit_zve10m2_bkclamp3_38.so", "d12c49c42382e0dce65f9ef4c2a72886b721ac11cb50aeff01c1455ed4a20e38"),
+    "H36": ("libJit_zve10m2_cineei_hud_36.so", "8f3e93fe0be11c934d803d6e90b98a085e2b80fb62a647c98f2c7b706350769e"),
+    "H37": ("libJit_zve10m2_cineei_hud_37.so", "810162ac215dc49e1d16925fb8194b40ff9956125d94c5067327ca75d2b99eb5"),
+    "H38": ("libJit_zve10m2_cineei_hud_38.so", "e413a2e27a377b62a24ac496b02b38745ddc8e6db0839d221b186e2d0d93148f"),
 }
 
 
@@ -52,7 +55,7 @@ def test_pinned_libraries_and_artifacts():
     import zve10m2_run as zr  # noqa: E402
 
     assert set(EXPECTED_SO) <= set(zr.WRITE_STEPS)
-    for ro in ("E36", "D36", "I36"):
+    for ro in ("E36", "D36", "I36", "H36"):
         assert ro in zr.READ_ONLY_STEPS
     for step, (fname, sha) in EXPECTED_SO.items():
         so = HELPER_ZVE10M2 / fname
@@ -61,9 +64,14 @@ def test_pinned_libraries_and_artifacts():
         assert zr.PINS[step] == (fname, sha)
 
     assert len(set(zr.LEVELS.values())) == len(zr.LEVELS)
-    assert zr.LEVELS["E36"] == 5136 and zr.LEVELS["D36"] == 5236 and zr.LEVELS["I36"] == 5336
+    assert zr.LEVELS["E36"] == 5136 and zr.LEVELS["D36"] == 5236 and zr.LEVELS["I36"] == 5336 and zr.LEVELS["H36"] == 5736
 
-    for sub, name in [("cineei2", "cineei2_zve10m2_v1"), ("ceiiso", "ceiiso_zve10m2_v1"), ("bkclamp3", "bkclamp3_zve10m2_v1")]:
+    for sub, name in [
+        ("cineei2", "cineei2_zve10m2_v1"),
+        ("ceiiso", "ceiiso_zve10m2_v1"),
+        ("bkclamp3", "bkclamp3_zve10m2_v1"),
+        ("hud", "cineei_hud_zve10m2_v1"),
+    ]:
         j_contrib = json.loads((CINEEI_DIR / sub / f"{name}.json").read_text(encoding="utf8"))
         j_design = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
         assert j_contrib == j_design
@@ -72,14 +80,38 @@ def test_pinned_libraries_and_artifacts():
     h_bk_c = (CINEEI_DIR / "bkclamp3" / "expected_pb_bkclamp3_zve10m2_v1.h").read_text(encoding="utf8")
     h_bk_h = (CT6 / "helper" / "expected_pb_bkclamp3_zve10m2_v1.h").read_text(encoding="utf8")
     assert h_bk_c == h_bk_h
+    h_hud_c = (CINEEI_DIR / "hud" / "expected_pb_cineei_hud_zve10m2_v1.h").read_text(encoding="utf8")
+    h_hud_h = (CT6 / "helper" / "expected_pb_cineei_hud_zve10m2_v1.h").read_text(encoding="utf8")
+    assert h_hud_c == h_hud_h
 
     readme = (CINEEI_DIR / "README.md").read_text(encoding="utf8")
     assert "OFFLINE-EMULATED ONLY" in readme
+    assert "cineei_hud_zve10m2_v1" in readme
+
+
+def test_write_result_verdict_parser():
+    sys.path.insert(0, str(CT6))
+    import zve10m2_run as zr  # noqa: E402
+
+    prev = zr.WHICH
+    try:
+        zr.WHICH = "H37"
+        for msg, want_out, want_ok in (
+            ("VERDICT READY (written and read back)", "DONE", True),
+            ("VERDICT NOTHING TO DO (already in target state)", "NOTHING TO DO", True),
+            ("VERDICT NOT READY (guard mismatch)", "NOT DONE (verdict not ready)", False),
+        ):
+            res = zr.write_result(f"readcheck 1 level 37\n{msg}\n== done\n".encode())
+            assert res["s3"]["outcome"] == want_out
+            assert res["s3"]["ok"] is want_ok
+            assert res["s3"]["outcome_line"] == msg
+    finally:
+        zr.WHICH = prev
 
 
 def test_disjoint_from_existing_zve10m2_designs():
     cineei_sets = {}
-    for name in ("cineei2_zve10m2_v1", "ceiiso_zve10m2_v1", "bkclamp3_zve10m2_v1"):
+    for name in ("cineei2_zve10m2_v1", "ceiiso_zve10m2_v1", "bkclamp3_zve10m2_v1", "cineei_hud_zve10m2_v1"):
         cineei_sets[name] = _extract_addrs(json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8")))
 
     all_cineei = set().union(*cineei_sets.values())
@@ -96,23 +128,32 @@ def test_disjoint_from_existing_zve10m2_designs():
 
 
 def test_launchers_and_kit_options():
-    for name in ("cineei_check.command", "cineei_apply.command", "cineei_putback.command"):
+    for name in (
+        "cineei_check.command", "cineei_apply.command", "cineei_putback.command",
+        "cineei_hud_check.command", "cineei_hud_apply.command", "cineei_hud_putback.command",
+    ):
         p = REPO / "macos" / name
         assert p.is_file()
         assert os.access(p, os.X_OK), f"{p} must be executable"
         assert b"\r\n" not in p.read_bytes(), f"{p} must use LF"
-    for name in ("cineei_check.cmd", "cineei_apply.cmd", "cineei_putback.cmd"):
+    for name in (
+        "cineei_check.cmd", "cineei_apply.cmd", "cineei_putback.cmd",
+        "cineei_hud_check.cmd", "cineei_hud_apply.cmd", "cineei_hud_putback.cmd",
+    ):
         p = REPO / "windows" / name
         assert p.is_file()
         assert b"\r\n" in p.read_bytes(), f"{p} must use CRLF"
 
     kit = json.loads((REPO / "desktop" / "kit_options.json").read_text(encoding="utf8"))
     action_args = [tuple(act.get("args", [])) for act in kit["actions"]]
-    for expected in (("cineei-check",), ("cineei",), ("cineei-putback",)):
+    for expected in (
+        ("cineei-check",), ("cineei",), ("cineei-putback",),
+        ("cineei-hud-check",), ("cineei-hud",), ("cineei-hud-putback",),
+    ):
         assert expected in action_args
 
 
-@pytest.mark.parametrize("step", ["E36", "E37", "E38", "D36", "D37", "D38", "I36", "I37", "I38"])
+@pytest.mark.parametrize("step", ["E36", "E37", "E38", "D36", "D37", "D38", "I36", "I37", "I38", "H36", "H37", "H38"])
 def test_offline_runner_dry_run_and_selftest(step):
     script = CT6 / "zve10m2_run.py"
     for mode in ("--dry-run", "--selftest"):
@@ -134,6 +175,9 @@ def test_offline_runner_dry_run_and_selftest(step):
         ["cineei-putback"],
         ["--cineei-only"],
         ["--cineei-only", "--putback"],
+        ["cineei-hud-check"],
+        ["cineei-hud"],
+        ["cineei-hud-putback"],
     ],
 )
 def test_offline_apply_dry_run_and_selftest(args):
@@ -157,7 +201,12 @@ def test_real_binary_unicorn():
             app = str(Path(fw_dir) / "nflasha15_unpacked" / "lib" / "appFw.so")
     if not app or not Path(app).is_file():
         pytest.fail("Set ZVE10II_FW_DIR or ZVE10M2_APPFW to local ZV-E10 II 1.02 firmware")
-    for rel in ("ceiiso/emu_ceiiso_zve10m2.py", "bkclamp3/emu_bkw3_zve10m2.py", "cineei2/emu_cineei2_zve10m2.py"):
+    for rel in (
+        "ceiiso/emu_ceiiso_zve10m2.py",
+        "bkclamp3/emu_bkw3_zve10m2.py",
+        "cineei2/emu_cineei2_zve10m2.py",
+        "hud/emu_cineei_hud_zve10m2.py",
+    ):
         r = subprocess.run(
             [sys.executable, str(CINEEI_DIR / rel), app],
             capture_output=True,

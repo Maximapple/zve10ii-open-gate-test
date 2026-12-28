@@ -24,7 +24,7 @@ cd "${RC_DIR:-$H/../helper}"
 CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 AV=-DAVCAM_PHYS=0x401000000UL
-ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19 C36 C37 C38 E36 E37 E38 D36 D37 D38 I36 I37 I38 T36 T37 T38 O19 O20 X19 X20 T19 T20 O21 O22 X21 X22"
+ALL_STEPS="L13 L14 L5 L6 W5 W6 L16 L17 S16 S17 K16 K17 R16 R17 P16 P17 L19 L20 N19 K19 K20 J19 C36 C37 C38 E36 E37 E38 D36 D37 D38 I36 I37 I38 H36 H37 H38 T36 T37 T38 O19 O20 X19 X20 T19 T20 O21 O22 X21 X22"
 STEPS="${ONLY_STEPS:-$ALL_STEPS}"
 want_step() {
   [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]
@@ -106,6 +106,9 @@ for L in 36 37 38; do
   if want_step "I$L"; then
     "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_bkclamp3_zve10m2_v1.h"' readcheck.c -o "$OUT/libJit_zve10m2_bkclamp3_$L.so"
   fi
+  if want_step "H$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_cineei_hud_zve10m2_v1.h"' readcheck.c -o "$OUT/libJit_zve10m2_cineei_hud_$L.so"
+  fi
   if want_step "T$L"; then
     "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_ftpbkclamp_zve10m2_v1.h"' readcheck.c -o "$OUT/libJit_zve10m2_ftpbkclamp_$L.so"
   fi
@@ -124,6 +127,7 @@ for N in $STEPS; do
     E*) F="libJit_zve10m2_cineei2_${N#E}.so" ;;
     D*) F="libJit_zve10m2_ceiiso_${N#D}.so" ;;
     I*) F="libJit_zve10m2_bkclamp3_${N#I}.so" ;;
+    H*) F="libJit_zve10m2_cineei_hud_${N#H}.so" ;;
     T36|T37|T38) F="libJit_zve10m2_ftpbkclamp_${N#T}.so" ;;
     T19|T20)     F="libJit_zve10m2_ftpsub_${N#T}.so" ;;
     O19|O20)     F="libJit_zve10m2_ftpinhibit4_${N#O}.so" ;;

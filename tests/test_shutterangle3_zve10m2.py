@@ -75,7 +75,7 @@ def test_pinned_libraries_and_artifacts():
     assert h_contrib == h_helper
 
     readme = (SHUTTER_DIR / "README.md").read_text(encoding="utf8")
-    assert "OFFLINE-EMULATED ONLY" in readme
+    assert "Hardware-Verified on NTSC `1.02`" in readme
 
 
 def test_disjoint_from_existing_zve10m2_designs():

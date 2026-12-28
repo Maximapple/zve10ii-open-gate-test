@@ -1,6 +1,6 @@
 # Wi-Fi FTP Transfer Settings UI v2 on the ZV-E10 II (`ZV-E10M2`, FW `1.02`)
 
-**Status:** OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.
+**Status:** Hardware-Verified on NTSC `1.02` (`#14`, Wi-Fi-only USB-LAN hide build `38eee21`: 7/7 steps DONE, "Connect USB-LAN / Connect to Computer" removed, Wi-Fi FTP unaffected).
 
 The ZV-E10 II `1.02` firmware (`appFw.so`) contains the FTP Transfer menu pages, exclusion table entries, and controller logic, but on ZV-E10 II (`mc = 19`, menu column `3`) both the FTP Transfer menu page and its Save/Load sub-page are hidden by per-model column flags (`0`) and inhibited at startup by class-5 holds and AppData inhibit bytes.
 

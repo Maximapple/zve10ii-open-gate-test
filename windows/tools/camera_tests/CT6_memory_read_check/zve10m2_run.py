@@ -138,6 +138,13 @@ WRITE_STEPS = {
             "apply bkclamp3_zve10m2_v1 (clamp Backup_write Log Shooting payload > 1 -> 1)"),
     "I38": ("libJit_zve10m2_bkclamp3_38.so", "d12c49c42382e0dce65f9ef4c2a72886b721ac11cb50aeff01c1455ed4a20e38",
             "put back bkclamp3_zve10m2_v1 (restore Backup_write@PLT[0] and zero cave)"),
+    # Optional Cine EI live-view Base ISO readout (cineei_hud_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
+    "H36": ("libJit_zve10m2_cineei_hud_36.so", "8f3e93fe0be11c934d803d6e90b98a085e2b80fb62a647c98f2c7b706350769e",
+            "read-only check for cineei_hud_zve10m2_v1 (translator_mp_iso_sensitivity::translate 0x0229888c)"),
+    "H37": ("libJit_zve10m2_cineei_hud_37.so", "810162ac215dc49e1d16925fb8194b40ff9956125d94c5067327ca75d2b99eb5",
+            "apply cineei_hud_zve10m2_v1 (4-byte 0x0229888c: keep live-view Base ISO readout visible under Cine EI)"),
+    "H38": ("libJit_zve10m2_cineei_hud_38.so", "e413a2e27a377b62a24ac496b02b38745ddc8e6db0839d221b186e2d0d93148f",
+            "put back cineei_hud_zve10m2_v1 (restore 0x0229888c cset w1, eq)"),
     # Wi-Fi FTP Transfer UI v2 stack (ftpbkclamp + ftpinhibit4 + ftpbytes + ftpsub + ftp2; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE):
     "T36": ("libJit_zve10m2_ftpbkclamp_36.so", "2a267050f8cd925a4742df69fa7305eb3ef82fdc1b12aaed84cf76982494e305",
             "read-only check for ftpbkclamp_zve10m2_v1 (Backup_write FTP clamp)"),
@@ -166,9 +173,9 @@ WRITE_STEPS = {
     "X22": ("libJit_zve10m2_ftprecs2_22.so", "2f5a9cee5718abf7388c04eda8843c025660d8f1c479f8d2de183a069136ba64",
             "put back ftprecs2_zve10m2_v1 (restore FTP_PAGE 27 Wi-Fi choice record col 3 words to 0)"),
 }
-READ_ONLY_STEPS = ("C36", "E36", "D36", "I36", "T36")
+READ_ONLY_STEPS = ("C36", "E36", "D36", "I36", "H36", "T36")
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "E": 5100, "D": 5200, "I": 5300, "T": 5400, "O": 5500, "X": 5600}[k[0]] + int(k[1:])
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "C": 5000, "E": 5100, "D": 5200, "I": 5300, "T": 5400, "O": 5500, "X": 5600, "H": 5700}[k[0]] + int(k[1:])
                for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
@@ -193,15 +200,24 @@ def write_result(data):
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
     verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
-    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    _nv = pick("VERDICT ")   # contrib libs: "VERDICT READY (...)" / "VERDICT NOTHING TO DO (...)" / "VERDICT NOT READY (...)"
+    outcome = (("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict
+               else "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE")
+               else "DONE" if pick("DONE: ")
+               else "NOTHING TO DO" if pick("NOTHING TO DO")
+               else "NOT DONE (everything put back)" if pick("NOT DONE: ")
+               else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines)
+               else "DONE" if _nv and "VERDICT READY" in _nv
+               else "NOTHING TO DO" if _nv and "VERDICT NOTHING TO DO" in _nv
+               else "NOT DONE (verdict not ready)" if _nv
+               else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % re.sub(r"^[A-Za-z]+", "", WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "CHECK READY", "CHECK APPLIED"),
-                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or _nv,
                    "timing_variant": variant, "problem_lines": problems}}
 
 

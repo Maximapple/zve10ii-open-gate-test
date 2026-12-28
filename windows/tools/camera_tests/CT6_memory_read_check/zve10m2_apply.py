@@ -96,8 +96,9 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
          # True Shutter Angle 3.0 (shutterangle3_zve10m2_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
          "shutterangle3": ("C36", "C37"), "shutterangle3-putback": ("C38",), "shutterangle3-check": ("C36",),
-         # Cine EI bundle (cineei2 + ceiiso + bkclamp3; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
+         # Cine EI bundle (cineei2 + ceiiso + bkclamp3; Base ISO / EI menu Hardware-Verified on NTSC 1.02) + optional cineei-hud (OFFLINE-EMULATED ONLY)
          "cineei": ("E37", "D37", "I37"), "cineei-putback": ("I38", "D38", "E38"), "cineei-check": ("E36", "D36", "I36"),
+         "cineei-hud-check": ("H36",), "cineei-hud": ("H36", "H37"), "cineei-hud-putback": ("H38",),
          # Wi-Fi FTP Transfer UI v2 stack (ftpbkclamp + ftpinhibit4 + ftpbytes + ftpsub + ftp2; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE)
          "ftp-check": ("T36",),
          "ftp": ("T36", "T37", "O19", "X19", "T19", "O21", "X21"),
@@ -109,7 +110,7 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "ftp2": ("O21", "X21"), "ftp2-putback": ("X22", "O22")}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 SHUTTER3_STATES = ("shutterangle3", "shutterangle3-putback", "shutterangle3-check")
-CINEEI_STATES = ("cineei", "cineei-putback", "cineei-check")
+CINEEI_STATES = ("cineei", "cineei-putback", "cineei-check", "cineei-hud-check", "cineei-hud", "cineei-hud-putback")
 FTP_STATES = (
     "ftp-check", "ftp", "ftp-putback",
     "ftpbkclamp-check", "ftpbkclamp", "ftpbkclamp-putback",
@@ -125,8 +126,8 @@ FTP_NOTES = [
 ]
 CINEEI_NOTES = [
     "Cine EI / Cine EI Quick / Base ISO (800/2500) / Exposure Index + Select/Embed LUT in appFw.so RAM (cineei2 + ceiiso + bkclamp3).",
-    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
-    "Backup_write PLT clamp (bkclamp3 + bk4_clamp) keeps flash Backup.bin <= 1 (Flexible ISO) so battery pull never wedges the camera.",
+    "Base ISO / Exposure Index menu Hardware-Verified on NTSC 1.02 (#14). Optional cineei-hud (H36/H37/H38) is OFFLINE-EMULATED ONLY.",
+    "100% volatile RAM-only; cold boot (battery out 10s) returns to stock. Backup_write PLT clamp keeps flash Backup.bin <= 1 (Flexible ISO).",
 ]
 SHUTTER3_NOTES = [
     "True Shutter Angle 3.0 in Movie/S&Q/Flexible-TV with centered dual-plane degree OSD (360..5.6 deg, default 180 deg), auto FPS sync, and C1 toggle.",
@@ -409,7 +410,7 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0 and what in ("shutterangle3-check", "cineei-check"):
+        if written == 0 and what in ("shutterangle3-check", "cineei-check", "cineei-hud-check"):
             say("Check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % (", ".join(STEPS[what]),))
         elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
@@ -555,7 +556,7 @@ def main():
             if not pok:
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
-    if a.what in ("shutterangle3-check", "cineei-check", "ftp-check", "ftpbkclamp-check"):
+    if a.what in ("shutterangle3-check", "cineei-check", "cineei-hud-check", "ftp-check", "ftpbkclamp-check"):
         say("This only READS: %s checks guards and sites in appFw.so. Nothing is written." % (", ".join(steps),))
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
@@ -582,6 +583,10 @@ def main():
         say("Puts back shutterangle3_zve10m2_v1 (C38): removes the 14 Shutter Angle 3 hooks and zeroes the RX cave in appFw.so.")
     elif a.what == "cineei-putback":
         say("Puts back the Cine EI bundle (I38 -> D38 -> E38): clamps live Log Shooting <= 1 first, restores Backup_write, GL class-map slot, hooks, cells, counters, Base ISO High, predicate, and UI.")
+    elif a.what == "cineei-hud":
+        say("Optional Cine EI live-view Base ISO readout (H36 -> H37, cineei_hud_zve10m2_v1, 4 bytes at 0x0229888c): OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.")
+    elif a.what == "cineei-hud-putback":
+        say("Puts back cineei_hud_zve10m2_v1 (H38): restores 0x0229888c (cset w1, eq) in appFw.so RAM.")
     elif a.what in ("ftp-putback", "ftpbkclamp-putback"):
         say("Puts back FTP v2 (%s): restores UI/cells/counters before removing ftpbkclamp hooks and zeroing its RX cave last." % ", ".join(steps))
     elif not applying and a.what not in SHUTTER3_STATES + CINEEI_STATES + FTP_STATES:
@@ -603,7 +608,7 @@ def main():
         say("Before you go on: a charged battery, and the camera in %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to %s: " % ("run the read-only check" if a.what in ("shutterangle3-check", "cineei-check") else "write to the camera's memory")).strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in ("shutterangle3-check", "cineei-check", "cineei-hud-check") else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)

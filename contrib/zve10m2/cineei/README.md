@@ -1,6 +1,6 @@
 # ZV-E10 II (`ZV-E10M2`, firmware `1.02`) Cine EI Bundle (`cineei2 + ceiiso + bkclamp3`)
 
-> **OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE.**
+> **Status:** Base ISO / Exposure Index menu (`cineei2 + ceiiso + bkclamp3`) **Hardware-Verified on NTSC `1.02` (`#14`)**. Optional live-view Base ISO readout (`cineei_hud_zve10m2_v1`, `H36`/`H37`/`H38`) is **OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE**.
 >
 > 100% volatile RAM-only port of ZV-E1 PR #50 (`cineei2` + `ceiiso` + `bkclamp3`) / A6700 `cineei`
 > onto Sony ZV-E10 II (`ZV-E10M2`, firmware `1.02`) `appFw.so` (`bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92`).
@@ -28,11 +28,17 @@
    - Private `.bss` slots `0x0b7b9d20` (request worker `0x02ce2380` via wrapper `0x031b49f8`) and `0x0b7b9d28` (Backup thread `0x031b49b8` -> `0x031b49bc`).
    - Clamps saved Log Shooting backup payload `2/3 -> 1` for BKID `0x02cf1022` (`pid 0x561`, offset 0, size 1) from the two known callers only; original caller buffer and live state are never modified.
 
+4. **`cineei_hud_zve10m2_v1`** (`contrib/zve10m2/cineei/hud/`, **optional**, **OFFLINE-EMULATED ONLY**)
+   - Built from `windows/tools/camera_tests/CT6_memory_read_check/helper/readcheck.c` (levels 36/37/38, `PB_H="expected_pb_cineei_hud_zve10m2_v1.h"`).
+   - 4-byte `.text` patch in `translator_mp_iso_sensitivity::translate` (`0x02298848`): `0x0229888c` `e1179f1a` (`cset w1, eq`) -> `01008052` (`mov w1, #0`), keeping `hide_flag_50` (`[x20, #0x50]`) = `0` so the live-view Base ISO readout stays visible under Cine EI / Cine EI Quick in Movie mode.
+   - 3 guards: ELF64 header (`0x0`, 16 B), pre-guard (`0x0229887c`, 16 B), post-guard (`0x02298890`, 16 B).
+
 ## Apply & Putback Order
 
 - Apply (`cineei` / `--cineei-only`): `E37` (`cineei2_zve10m2_v1`) -> `D37` (`ceiiso_zve10m2_v1`) -> `I37` (`bkclamp3_zve10m2_v1`).
 - Check (`cineei-check`): `E36` -> `D36` -> `I36` (read-only).
 - Put back (`cineei-putback` / `--cineei-only --putback`): `I38` -> `D38` -> `E38` (clamps live `RAM_LOG_VA` / mirror / init `<= 1` first, restores hooks first, restores Base ISO High, predicate, and undo masks).
+- Optional HUD (`cineei-hud-check` / `cineei-hud` / `cineei-hud-putback`): `H36` (read-only), `H36 -> H37` (apply), `H38` (put back).
 
 ## Pinned `helper_zve10m2` Libraries (SHA-256)
 
@@ -47,3 +53,6 @@
 | `I36` | `5336` | `bkclamp3_zve10m2_v1` | `6449a190ff985268a5e265adcf4ea1795a94431f97c7dcb09121f96f3b968766` |
 | `I37` | `5337` | `bkclamp3_zve10m2_v1` | `315663fe666a01cefa9beddc4003d992f5d2d5a46b3f36e268dac829b3d8bd47` |
 | `I38` | `5338` | `bkclamp3_zve10m2_v1` | `d12c49c42382e0dce65f9ef4c2a72886b721ac11cb50aeff01c1455ed4a20e38` |
+| `H36` | `5736` | `cineei_hud_zve10m2_v1` | `8f3e93fe0be11c934d803d6e90b98a085e2b80fb62a647c98f2c7b706350769e` |
+| `H37` | `5737` | `cineei_hud_zve10m2_v1` | `810162ac215dc49e1d16925fb8194b40ff9956125d94c5067327ca75d2b99eb5` |
+| `H38` | `5738` | `cineei_hud_zve10m2_v1` | `e413a2e27a377b62a24ac496b02b38745ddc8e6db0839d221b186e2d0d93148f` |

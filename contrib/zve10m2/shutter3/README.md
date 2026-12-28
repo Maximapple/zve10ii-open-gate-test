@@ -21,7 +21,7 @@ python windows/tools/camera_tests/CT6_memory_read_check/zve10m2_apply.py shutter
 
 ## Verification Status
 
-**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+**Hardware-Verified on NTSC `1.02` (`#14`).**
 
 - Built from ZV-E10 II `1.02` `appFw.so` (`sha256 bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92`) and verified in AArch64 Unicorn (`contrib/zve10m2/shutter3/build_shutter3_zve10m2.py`):
   - `A1..A5`: state/FPS sync, pre-remap C1 toggle (`0x01D95BB0` suppressing `[x20, #0]` & `[x21, #0]` to `KEY_NONE` in Movie Manual Tv, passing Stills straight through `0x01751C14`), dial stepping with `w2=0/1` + 3 LR bypasses, lock-free dual-plane `${v1}` OSD (`0x0200A0C2` / `0x0200A0B3`) + LV1-3 + ViewMP + FooterTouch, 19-angle quantization sweep across `25p/50p/23.98p/59.94p` against real `0x02AE2498` / `0x0411C460`.
