@@ -2,7 +2,7 @@
   "design": "ntsc30_hevc_zve10m2_v1",
   "model": "ZV-E10M2",
   "firmware": "1.02",
-  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "status": "Hardware-Verified on NTSC 1.02 (#14: 3840x2160 29.97p HEVC 4:2:2 10-bit ~140 Mbps, V60 OK)",
   "ram_only": true,
   "artifact": "appFw.so (PT_LOAD[0] RAM via COW mprotect)",
   "appfw_sha256": "bf000e13f33109cfd09152777480de196bc6dd7a25c8d2e9d5c3e6829dc23d92",

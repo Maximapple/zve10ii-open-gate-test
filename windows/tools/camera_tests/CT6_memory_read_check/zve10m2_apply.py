@@ -93,7 +93,9 @@ FIRMWARE = zve10m2_run.FIRMWARE
 STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "L14"), "screen": ("S16",), "screen-putback": ("S17",),
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
-         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14")}
+         "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
+         # Full-frame H.265 (HEVC) 4K 29.97p (ntsc30_hevc_zve10m2_v1; Hardware-Verified on NTSC 1.02 #14)
+         "ntsc30hevc": ("NH37",), "ntsc30hevc-putback": ("NH38",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -506,16 +508,20 @@ def main():
                 raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
-    say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
-    say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
+    if a.what in ("ntsc30hevc", "ntsc30hevc-putback"):
+        say("ntsc30_hevc_zve10m2_v1 (%s): Hardware-Verified on NTSC 1.02 (#14: 3840x2160 29.97p HEVC 4:2:2 10-bit ~140 Mbps, V60 OK)." % a.what)
+        say("  100% volatile RAM-only (6 words in appFw.so); cold boot (battery out 10s) restores stock.")
+    else:
+        say("NOT YET RUN ON A ZV-E10 II. Every site was compared with the 1.02 update's files and each step was emulated, but these libraries")
+        say("  have not run on this camera. Its sensor family records open gate on FX30s with the same window. A restart is possible and harmless")
+        say("  (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
     if a.what in TESTS:
         say("This is DIAGNOSTIC %s (%s), NOT A STATE TO SHOOT WITH: it applies only the first steps of open gate, to show which step a camera" % (a.what[-1], " + ".join(steps)))
         say("  does not take. For open gate itself use open_gate_apply. What it does: %s" % EXPECT[a.what])
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
-    elif not applying:
+    elif not applying and a.what not in ("ntsc30hevc", "ntsc30hevc-putback"):
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
         say("--a6700-window: the sensor step is W5 (5952x3876 from row 214, the A6700 contributor's window); the picture is 2.4 % too tall.")

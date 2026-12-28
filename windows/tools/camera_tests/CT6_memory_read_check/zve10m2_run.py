@@ -112,10 +112,27 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
+    # Full-frame H.265 (HEVC) 4K 29.97p (ntsc30_hevc_zve10m2_v1; Hardware-Verified on NTSC 1.02 #14):
+    "NH37": ("libJit_zve10m2_ntsc30hevc_apply.so", "d42de5ba1a4e3e2c2e3b01af31f2a8a51d5420eeda8c2866de01ebbe5a8131b7",
+             "apply ntsc30_hevc_zve10m2_v1 (XAVC S 4K 29.97p VPC 0->5, 2->7 HEVC 4:2:0/4:2:2 10-bit; Hardware-Verified on NTSC 1.02)"),
+    "NH38": ("libJit_zve10m2_ntsc30hevc_putback.so", "d978a65c2036b265d60fb105296d46f321c161ce820eab9d94e948052c9c811d",
+             "put back ntsc30_hevc_zve10m2_v1 (restore XAVC S 4K 29.97p VPC 5->0, 7->2 AVC)"),
 }
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "NH": 2900}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800}[k[0]] + int(k[1:])
-               for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x830", "0x890", "0x880", "0x8d0", "0x8c0")      # this body's names of the five 4K modes (index order)
 # Libraries of earlier builds a cut-off run could have left on the service partition (R.KNOWN_LIBS).
@@ -138,15 +155,25 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    _nv = pick("VERDICT ")   # contrib libs: "VERDICT READY (...)" / "VERDICT NOTHING TO DO (...)" / "VERDICT NOT READY (...)"
+    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE")
+               else "DONE" if pick("DONE: ")
+               else "NOTHING TO DO" if pick("NOTHING TO DO")
+               else "NOT DONE (everything put back)" if pick("NOT DONE: ")
+               else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines)
+               else "DONE" if _nv and "VERDICT READY" in _nv
+               else "NOTHING TO DO" if _nv and "VERDICT NOTHING TO DO" in _nv
+               else "NOT DONE (verdict not ready)" if _nv
+               else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    lvl = step_level(WHICH)
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+            "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl) or lines[0].startswith("ntsc30_hevc "),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"),
+                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or _nv,
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -456,7 +483,13 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        if WHICH in ("NH37", "NH38"):
+            mode = "apply" if WHICH == "NH37" else "putback"
+            text = ("ntsc30_hevc ntsc30_hevc_zve10m2_v1 %s for ZV-E10M2 1.02 (canned)\n"
+                    "VERDICT READY (written and read back)\n== done\n" % mode)
+            return text.encode(), "canned"
+        lvl = step_level(WHICH)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_zve10m2

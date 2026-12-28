@@ -1,9 +1,11 @@
-"""Offline ELF, guard, leak, and Unicorn ARM64 emulation tests for ntsc30_hevc_zve10m2_v1.
-OFFLINE-EMULATED ONLY — not yet tested on physical hardware."""
+"""Offline ELF, guard, leak, runner, and Unicorn ARM64 emulation tests for ntsc30_hevc_zve10m2_v1.
+Hardware-Verified on NTSC 1.02 (#14)."""
 import hashlib
 import json
 import os
 import struct
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -43,9 +45,61 @@ def test_so_elf_and_zero_leaks(so_path):
 def test_design_json_integrity():
     d = _design()
     assert d["design"] == "ntsc30_hevc_zve10m2_v1"
-    assert d["status"] == "OFFLINE-EMULATED ONLY — not yet tested on physical hardware"
+    assert d["status"] == "Hardware-Verified on NTSC 1.02 (#14: 3840x2160 29.97p HEVC 4:2:2 10-bit ~140 Mbps, V60 OK)"
     assert len(d["sites"]) == 6
     assert d["ram_only"] is True
+
+
+def test_runner_wiring_verdict_parser_and_launchers():
+    ct6 = REPO / "windows/tools/camera_tests/CT6_memory_read_check"
+    sys.path.insert(0, str(ct6))
+    import zve10m2_run as zr
+
+    assert zr.PINS["NH37"] == (SO_APPLY.name, "d42de5ba1a4e3e2c2e3b01af31f2a8a51d5420eeda8c2866de01ebbe5a8131b7")
+    assert zr.PINS["NH38"] == (SO_PUTBACK.name, "d978a65c2036b265d60fb105296d46f321c161ce820eab9d94e948052c9c811d")
+    assert zr.LEVELS["NH37"] == 2937 and zr.LEVELS["NH38"] == 2938
+    assert len(set(zr.LEVELS.values())) == len(zr.LEVELS)
+
+    prev = zr.WHICH
+    try:
+        zr.WHICH = "NH37"
+        for msg, want_out, want_ok in (
+            ("VERDICT READY (written and read back)", "DONE", True),
+            ("VERDICT NOTHING TO DO (already in target state)", "NOTHING TO DO", True),
+            ("VERDICT NOT READY (see above)", "NOT DONE (verdict not ready)", False),
+        ):
+            raw = (
+                "ntsc30_hevc ntsc30_hevc_zve10m2_v1 apply for ZV-E10M2 1.02\n"
+                f"{msg}\n== done\n"
+            ).encode()
+            res = zr.write_result(raw)
+            assert res["header_ok"] is True
+            assert res["complete"] is True
+            assert res["s3"]["outcome"] == want_out
+            assert res["s3"]["ok"] is want_ok
+            assert res["s3"]["outcome_line"] == msg
+    finally:
+        zr.WHICH = prev
+
+    for name in ("ntsc30hevc_apply.command", "ntsc30hevc_putback.command"):
+        p = REPO / "macos" / name
+        assert p.is_file() and os.access(p, os.X_OK) and b"\r\n" not in p.read_bytes()
+    for name in ("ntsc30hevc_apply.cmd", "ntsc30hevc_putback.cmd"):
+        p = REPO / "windows" / name
+        assert p.is_file() and b"\r\n" in p.read_bytes()
+
+    for cmd in (
+        [str(ct6 / "zve10m2_run.py"), "NH37", "--dry-run"],
+        [str(ct6 / "zve10m2_run.py"), "NH37", "--selftest"],
+        [str(ct6 / "zve10m2_run.py"), "NH38", "--dry-run"],
+        [str(ct6 / "zve10m2_run.py"), "NH38", "--selftest"],
+        [str(ct6 / "zve10m2_apply.py"), "ntsc30hevc", "--dry-run"],
+        [str(ct6 / "zve10m2_apply.py"), "ntsc30hevc", "--selftest"],
+        [str(ct6 / "zve10m2_apply.py"), "ntsc30hevc-putback", "--dry-run"],
+        [str(ct6 / "zve10m2_apply.py"), "ntsc30hevc-putback", "--selftest"],
+    ):
+        r = subprocess.run([sys.executable, "-I", "-B", *cmd], capture_output=True, text=True, check=False)
+        assert r.returncode == 0, f"{cmd}: {r.stdout}\n{r.stderr}"
 
 
 @pytest.mark.skipif(APPFW_PATH is None or not APPFW_PATH.exists(), reason="ALPK_FW_ROOT not set")
