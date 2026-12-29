@@ -106,12 +106,35 @@ class CardSpeedOffZve10iiTests(unittest.TestCase):
             ["apply", "--cardspeed", "--selftest"],
             ["putback", "--cardspeed", "--selftest"],
             ["apply57", "--cardspeed", "--selftest"],
+            ["apply", "--a6700-window", "--hbr", "--cardspeed", "--dry-run"],
+            ["apply", "--a6700-window", "--hbr", "--cardspeed", "--selftest"],
+            ["putback", "--a6700-window", "--hbr", "--cardspeed", "--dry-run"],
+            ["putback", "--a6700-window", "--hbr", "--cardspeed", "--selftest"],
         ):
             r = subprocess.run(
                 [sys.executable, "-I", "-B", str(CT6 / "zve10m2_apply.py"), *args],
                 capture_output=True, text=True, check=False,
             )
             self.assertEqual(r.returncode, 0, f"{args} failed:\n{r.stdout}\n{r.stderr}")
+
+        import argparse
+        mk = lambda what, **kw: argparse.Namespace(
+            what=what, no_screen=False, no_meta=False, a6700_window=True, keep_records=False,
+            no_vdseq_panic=False, dsq_menu=False, hbr=kw.get("hbr", False), cardspeed=kw.get("cardspeed", False),
+            hdmi32=False, hdmi32_pro=False, desqueeze_af=False,
+        )
+        self.assertEqual(zve10m2_apply.plan(mk("apply", hbr=True, cardspeed=True)), ("L13", "W5", "L16", "L19", "S16", "B19", "F37"))
+        self.assertEqual(zve10m2_apply.plan(mk("putback", hbr=True, cardspeed=True)), ("F38", "B20", "S17", "L20", "L17", "W6", "L14"))
+
+        for bad in (
+            ["apply57", "--hbr", "--cardspeed", "--dry-run"],
+            ["screen", "--cardspeed", "--dry-run"],
+        ):
+            r = subprocess.run(
+                [sys.executable, "-I", "-B", str(CT6 / "zve10m2_apply.py"), *bad],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r.returncode, 0, f"expected refusal for {bad}")
 
 
 if __name__ == "__main__":
