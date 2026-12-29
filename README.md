@@ -1,7 +1,18 @@
 # Sony ZV-E10 II (ZV-E10M2) open gate test kit — firmware 1.02
 
-**UNTESTED. Nothing in this kit has run on a ZV-E10 II.** Every step was built from the ZV-E10 II's own firmware 1.02 files and checked
-in emulation only. It is a test kit for people who accept that. This is kit 0.2; every launcher shows the kit version when it starts.
+**Partially hardware-tested on an NTSC ZV-E10 II (1.02) in [`ArcaneLantern/zve10ii-open-gate-test#14`](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/14).** The new `--cardspeed` combo flag on this branch is **Unit-Tested Only / offline-checked** (individual `SI19` and `F37` steps were confirmed stacked on hardware via `--clear-result`). Everything is built from ZV-E10 II 1.02 files and verified in offline Unicorn ARM64/Thumb-2 emulation. This is kit 0.2; every launcher shows the kit version when it starts.
+
+## Hardware-tested status on NTSC ZV-E10 II 1.02 (`#14`, `@giovaaaaar`, 2026-12-29)
+
+- **Confirmed working on NTSC hardware (RAM-only, reverted cleanly on 10 s battery pull):**
+  - **XAVC S-I 4K All-Intra (`SI19`, `--xavc-si`):** `avc1` true All-Intra (`3840x2560` 23.98p, ~280–283 Mbps, no `stss`).
+  - **Card-speed check off (`F37`, `cardspeed_off_zve10m2_v1`):** V60 card accepted for XAVC S-I 4K and 300M tier (no V90 gate). Combine with `--xavc-si --cardspeed` on this branch (*Unit-Tested Only / offline-checked* as a combined flag; stacked manually on `#14`).
+  - **Higher bitrates (`B19`, `hbr_zve10m2_v1` on `feat/wave3-video-zve10ii`):** raises recorded bitrate (**~289 Mbps / 300M tier** on `XAVC S 4K` `3840x2560` 23.98p on a V60 card) **without adding new menu entries** — Record Setting labels look unchanged in both XAVC HS 4K and XAVC S 4K, so **verify by the recorded clip, not the menu**.
+  - **Dual base ISO toggle (`q37`, `dualbaseiso_zve10m2_v1` on `feat/dual-base-iso-toggle-zve10ii`):** in Movie with Cine EI OFF, Trash/Delete toggles ISO `800 <-> 2500` in both normal and Flexible ISO modes (zero NVRAM).
+  - **Aspect Marker 16:9 (`AS37`/`AB37` on `feat/aspect-markers-varshutter-zve10ii`):** surfaces and tracks on the rear screen.
+- **Confirmed caveats / body limitations:**
+  - **Set `24p` before switching File Format to `XAVC S-I 4K` (or `XAVC S 4K` with `hbr`):** switching File Format while fps ≠ 24p crashes the body immediately; selecting `24p` first avoids it every time.
+  - **Cine EI exposure meter (`cineei` / `H37`):** metering is frozen at `+2.0` in Cine EI with or without `cineei-hud` (while working normally in stock Flexible ISO) — confirmed **body limitation** on ZV-E10 II `1.02`, not a HUD bug.
 
 What it aims for: a true **3840 x 2560 (3:2) recording of the whole APS-C sensor** in XAVC HS 4K and XAVC S 4K at 24p (23.98p), or 25p
 on a PAL camera, with the rear screen showing the picture at 3:2. A second state records **5760 x 3840** (300 Mbps, no B frames).
@@ -103,8 +114,7 @@ then send the folder (see below).
 
 ## While it is applied
 
-- Use only XAVC HS 4K or XAVC S 4K at **24p (23.98p)** on an NTSC camera or **25p** on a PAL camera. Other frame rates of those formats
-  find no encoder set-up and fail when recording starts. XAVC S-I 4K is not set up by this kit.
+- Use only XAVC HS 4K or XAVC S 4K (or XAVC S-I 4K with `--xavc-si`) at **24p (23.98p)** on an NTSC camera or **25p** on a PAL camera. Set **24p before switching File Format** to `XAVC S-I 4K` (or `XAVC S 4K` with `hbr`) to avoid the format-switch crash confirmed in `#14`. Other frame rates of those formats find no encoder set-up and fail when recording starts.
 - Keep the camera switched on between the steps. A cold boot clears the patch, and so does a restart of the camera core. Whether the
   power switch alone clears it is not known on the ZV-E10 II.
 - With the screen step every 16:9 picture on the rear screen is stretched over the 3:2 panel (the open-gate live view is then right;

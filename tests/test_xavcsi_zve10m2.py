@@ -108,14 +108,33 @@ def test_verdict_parser_launchers_and_apply_cli():
         [str(CT6 / "zve10m2_apply.py"), "apply", "--a6700-window", "--xavc-si", "--selftest"],
         [str(CT6 / "zve10m2_apply.py"), "putback", "--a6700-window", "--xavc-si", "--dry-run"],
         [str(CT6 / "zve10m2_apply.py"), "putback", "--a6700-window", "--xavc-si", "--selftest"],
+        [str(CT6 / "zve10m2_apply.py"), "apply", "--a6700-window", "--xavc-si", "--cardspeed", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "apply", "--a6700-window", "--xavc-si", "--cardspeed", "--selftest"],
+        [str(CT6 / "zve10m2_apply.py"), "putback", "--a6700-window", "--xavc-si", "--cardspeed", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "putback", "--a6700-window", "--xavc-si", "--cardspeed", "--selftest"],
     ):
         r = subprocess.run([sys.executable, "-I", "-B", *cmd], capture_output=True, text=True, check=False)
         assert r.returncode == 0, f"{cmd}: {r.stdout}\n{r.stderr}"
 
-    # Verify --xavc-si rejects --no-meta and apply57
+    # Verify exact apply / putback ordering for --xavc-si --cardspeed
+    import argparse
+    import zve10m2_apply as za
+
+    mk = lambda what, **kw: argparse.Namespace(
+        what=what, no_screen=False, no_meta=False, a6700_window=True, keep_records=False,
+        no_vdseq_panic=False, dsq_menu=False, xavc_si=kw.get("xavc_si", False), cardspeed=kw.get("cardspeed", False),
+    )
+    assert za.plan(mk("apply", xavc_si=True, cardspeed=True)) == ("L13", "W5", "L16", "L19", "SI19", "S16", "F37")
+    assert za.plan(mk("putback", xavc_si=True, cardspeed=True)) == ("F38", "S17", "SI20", "L20", "L17", "W6", "L14")
+
+    # Verify --xavc-si and --cardspeed conflict refusals
     for bad in (
         [str(CT6 / "zve10m2_apply.py"), "apply", "--no-meta", "--xavc-si", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "apply", "--no-meta", "--xavc-si", "--cardspeed", "--dry-run"],
         [str(CT6 / "zve10m2_apply.py"), "apply57", "--xavc-si", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "apply57", "--xavc-si", "--cardspeed", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "screen", "--cardspeed", "--dry-run"],
+        [str(CT6 / "zve10m2_apply.py"), "xavcsi", "--cardspeed", "--dry-run"],
     ):
         r = subprocess.run([sys.executable, "-I", "-B", *bad], capture_output=True, text=True, check=False)
         assert r.returncode != 0, f"expected refusal for {bad}"

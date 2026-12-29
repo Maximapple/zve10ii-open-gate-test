@@ -94,8 +94,10 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          "test1": ("L13", "L5"), "test2": ("L13", "L5", "L16"),
          # the 5.76K state: K16 / K19 in the place of L16 / L19
          "apply57": ("L13", "L5", "K16", "K19"), "putback57": ("K20", "K17", "L6", "L14"),
-         # XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
-         "xavcsi": ("SI19",), "xavcsi-putback": ("SI20",)}
+         # XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; hardware-confirmed in #14 — set 24p before switching File Format)
+         "xavcsi": ("SI19",), "xavcsi-putback": ("SI20",),
+         # Full card-speed check off (cardspeed_off_zve10m2_v1; F37 hardware-confirmed on V60 in #14)
+         "cardspeed-check": ("F36",), "cardspeed": ("F37",), "cardspeed-putback": ("F38",)}
 APPLY_SETS, PUTBACK_SETS = ("apply", "apply57"), ("putback", "putback57")
 WINDOW_SETS = APPLY_SETS + PUTBACK_SETS + ("test1", "test2")       # the forms --a6700-window goes with (W5 / W6 in the place of L5 / L6)
 KIT_VERSION = "0.2"                           # shown by every launcher and by this script's first line (publish/publish_zve10ii.py checks it is its own)
@@ -246,6 +248,8 @@ def stop_hints(k, f):
         say("L5 (the exact 3:2 window) and W5 (--a6700-window) change the same places: put the other one back first, or cold boot.")
     if k in ("K16", "K19", "J19", "L16", "L19", "N19") and "nothing is written" in text:
         say("The states of apply and apply57 cannot be mixed: put the other one back first, or cold boot.")
+    if k == "F37" and "nothing is written" in text:
+        say("F37 refuses if Wave 1 cardspeed400 or a non-stock RateCheck::GetMediaTransferRateInh is applied: put it back first, or cold boot.")
     if k in ("S17", "U38") and "nothing is written" in text:
         say("If the De-Squeeze menu (--dsq-menu) was applied in this power-on: choose 3:2 in it, then run this put back again with --dsq-menu")
         say("  (the menu's put back U38 goes first). Or cold boot: battery out for 10 seconds.")
@@ -369,7 +373,9 @@ def one_session_apply(what, plan, shown, applying):
         say("Start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If an open-gate state of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
     else:
-        if written == 0:
+        if written == 0 and what in ("cardspeed-check",):
+            say("The read-only check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % what)
+        elif written == 0:
             say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
         else:
             say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
@@ -387,7 +393,7 @@ def one_session_apply(what, plan, shown, applying):
 # kit 0.2: the De-Squeeze Display menu (dsqmenu_zve10m2_v1). It drives the preview lines S16 sets up, so with --dsq-menu it goes last,
 # after S16; its put back goes before S17.
 DSQ_MENU, DSQ_MENU_PUTBACK = "U37", "U38"
-APPLYING = APPLY_SETS + ("screen",) + TESTS               # the forms that write: their session starts with the read-only check
+APPLYING = APPLY_SETS + ("screen", "cardspeed") + TESTS               # the forms that write: their session starts with the read-only check
 
 
 def plan(a):
@@ -445,6 +451,13 @@ def plan(a):
         else:
             idx = steps.index("L20")
             steps = steps[:idx] + ("SI20",) + steps[idx:]
+    if getattr(a, "cardspeed", False):
+        if a.what in APPLY_SETS:
+            steps = steps + STEPS["cardspeed"]
+        elif a.what in PUTBACK_SETS:
+            steps = STEPS["cardspeed-putback"] + steps
+        else:
+            raise SystemExit("--cardspeed goes with apply, apply57 or their putbacks. Nothing was sent.")
     return steps
 
 
@@ -468,7 +481,9 @@ def main():
     ap.add_argument("--no-vdseq-panic", action="store_true", help="DIAGNOSTIC ONLY, with apply, apply57, their putbacks or a test: P16 appended (P17 prepended on putback) "
                                                                   "to set bit 6 of .bss debug flag 0x015ff16e and bypass CAM_VD_SEQUENCE fault 0x00481c16")
     ap.add_argument("--xavc-si", action="store_true", help="with apply or putback (not --no-meta or apply57): add SI19 right after L19 (SI20 right before L20) "
-                                                           "for XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; OFFLINE-EMULATED ONLY)")
+                                                           "for XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; set 24p before switching File Format)")
+    ap.add_argument("--cardspeed", action="store_true", help="with apply, apply57 or their putbacks (combinable with --xavc-si): also disable or restore full card-speed check "
+                                                             "(F37/F38; combo flag offline-checked, F37 hardware-confirmed on V60 in #14)")
     a = ap.parse_args()
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
@@ -534,6 +549,14 @@ def main():
     elif a.what == "apply57":
         say("apply57 is the 5.76K state (5760x3840 files at 24p, or 25p on PAL, 300 Mbps, no B frames). It cannot follow apply: put that back first,")
         say("  or cold boot. 5.76K clips are not set up to play in the camera: do NOT open playback while it is applied (check them on a computer).")
+    elif a.what == "cardspeed-check":
+        say("Read-only check of card-speed check off (F36, cardspeed_off_zve10m2_v1): nothing is written.")
+    elif a.what == "cardspeed":
+        say("Full card-speed check off (F37, cardspeed_off_zve10m2_v1): disables card-speed class refusal in libmpr.so.")
+        say("  Hardware-confirmed on NTSC ZV-E10 II 1.02 with a V60 card (#14); volatile RAM only.")
+        say("  Disjoint from cardspeed400; refuses cleanly if cardspeed400 is already applied. Unknown settings still keep 0x400 block.")
+    elif a.what == "cardspeed-putback":
+        say("Put back full card-speed check (F38, cardspeed_off_zve10m2_v1) to stock.")
     elif not applying and a.what not in ("xavcsi", "xavcsi-putback"):
         say("It has to follow the matching apply of this kit.")
     if a.a6700_window:
@@ -600,7 +623,10 @@ def main():
     if "P16" in steps:
         say("Diagnostic-only (--no-vdseq-panic, P16): .bss debug flag 0x015ff16e bit 6 (0x40) is set to bypass the CAM_VD_SEQUENCE fault at 0x00481c16; use only for diagnostics.")
     if "SI19" in steps:
-        say("XAVC S-I 4K All-Intra (SI19, ogfilesi2560_zve10m2_v1): OFFLINE-EMULATED ONLY. Shifts 4K VPRF UUID check from 2160p to 2560p while active.")
+        say("XAVC S-I 4K All-Intra (SI19, ogfilesi2560_zve10m2_v1): hardware-confirmed on NTSC 1.02 (#14). Set 24p BEFORE switching File Format to XAVC S-I 4K; shifts 4K VPRF UUID check from 2160p to 2560p while active.")
+    if any(k in ("F37", "F38") for k in steps):
+        say("Full card-speed check off (cardspeed_off_zve10m2_v1; F37 hardware-confirmed on V60 in #14; combo flag offline-checked) %s."
+            % ("applied" if applying else "put back to stock"))
     if closing:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on Movie (after a restart too)." % MOVIE)

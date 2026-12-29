@@ -112,13 +112,21 @@ WRITE_STEPS = {
             "apply novdpanic_zve10m2_v1 (diagnostic-only: set bit 6 of .bss debug flag 0x015ff16e to bypass CAM_VD_SEQUENCE fault at 0x00481c16)"),
     "P17": ("libJit_zve10m2_P17.so", "d2b09e29564436cb4bf76fea7a13211bd857c556054e4ecafba5a19481a916b5",
             "put back novdpanic_zve10m2_v1"),
-    # XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+    # XAVC S-I 4K All-Intra 3840x2560 (ogfilesi2560_zve10m2_v1; hardware-confirmed in #14 — set 24p first):
     "SI19": ("libJit_zve10m2_SI19.so", "f32552b6f45610a24acdb4b9635844be3677b02c69bc7c360afbed848a543610",
              "apply ogfilesi2560_zve10m2_v1 (XAVC S-I 4K All-Intra 3840x2560: 36 av-cam.bin + 2 libmpr.so sites, 0 overlap with L19)"),
     "SI20": ("libJit_zve10m2_SI20.so", "bbf96c2e3892aa5038944e2383e6c27ce633c947791eef877aba848fa7cc93a8",
              "put back ogfilesi2560_zve10m2_v1 (restore XAVC S-I 4K 3840x2160)"),
+    # Full card-speed check off (cardspeed_off_zve10m2_v1; F37 hardware-confirmed on V60 in #14):
+    "F36": ("libJit_zve10m2_csoff36.so", "c72cb36b279eadb391a4ad50dcc85108734fc704fc24ed0bfd2c0e2f85a73af2",
+            "read-only check of cardspeed_off_zve10m2_v1 (libmpr.so RateCheck::GetMediaTransferRateInh)"),
+    "F37": ("libJit_zve10m2_csoff37.so", "6ef296c86c60ac6a1f7e718b96d706c7ea9a90785833ee0364ca2ec37d2f2988",
+            "apply cardspeed_off_zve10m2_v1 (disable card-speed inhibit stores 0xee114/0xee1b4 in libmpr.so)"),
+    "F38": ("libJit_zve10m2_csoff38.so", "13f0b5a748589a1d9bc9efdb0acd8e8bfc9f2055de35a321cd000c8d0156c9e0",
+            "put back cardspeed_off_zve10m2_v1"),
 }
-PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "SI": 3100}
+READ_ONLY_STEPS = ("F36",)
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "K": 1100, "J": 1700, "W": 1800, "U": 2600, "R": 2700, "P": 2800, "SI": 3100, "F": 4600}
 
 
 def step_prefix(key):
@@ -167,11 +175,15 @@ def write_result(data):
                else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    if WHICH in READ_ONLY_STEPS:
+        outcome = verdict.split("verdict: ", 1)[1].split(":")[0] if verdict and "verdict: " in verdict else "UNKNOWN"
+    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or _nv,
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") or _nv,
                    "timing_variant": variant, "problem_lines": problems}}
 
 
@@ -482,6 +494,9 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model ZV-E10 II: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_zve10m2/emu_zve10m2_write.py; here only the session flow is simulated
         lvl = step_level(WHICH)
+        if WHICH in READ_ONLY_STEPS:
+            text = "readcheck 1 level %s\neuid 0\n== level %s: read-only check (canned)\n== level %s verdict: READY: canned\n== done, bytes written before this line: 0\n" % (lvl, lvl, lvl)
+            return text.encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
@@ -537,7 +552,7 @@ def selftest(lib):
     check(lp not in sim.fs and sim.loads == 1, "normal run: the library was loaded once and is gone afterwards")
     f = r.get("result", {}).get("s3", {})
     if WHICH in WRITE_STEPS:
-        check(f.get("ok") and r["result"]["header_ok"], "normal run: the step's result is read as DONE")
+        check(f.get("ok") and r["result"]["header_ok"], "normal run: the step's result is read as %s" % ("READY" if WHICH in READ_ONLY_STEPS else "DONE"))
     else:
         check(f.get("ready") and not f.get("identity_differs"), "normal run: the %s helper reports a stock 1.02 camera as READY" % sim.how)
         check(f.get("panel") == {"rear": 3, "second": 0}, "normal run: the panel-type line is read (rear 3 = 3:2 on the model)")
@@ -725,7 +740,7 @@ def main():
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
     a = ap.parse_args()
-    if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
+    if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use zve10m2_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     if a.remove_library:
         if not re.fullmatch(r"[0-9a-fA-F]{64}", a.remove_library):
@@ -771,7 +786,7 @@ def main():
             lr = out.get("leftover_removed")
             if lr:
                 print("A library an earlier session had left on the camera (%s) was %s." % (lr["name"], "deleted first" if lr["gone"] else "NOT deleted: it is still there"))
-            if a.which in WRITE_STEPS:
+            if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
                 print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does on the ZV-E10 II is not known (on the A7 IV it does not, on the A7S III it does): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")

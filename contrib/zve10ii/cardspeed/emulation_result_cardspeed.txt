@@ -1,0 +1,10 @@
+=== Emulation of cardspeed_off_zve10m2_v1 (F36/F37/F38) — OFFLINE-EMULATED ONLY ===
+PASS C1: F36 check on stock -> READY (0 writes)
+PASS C2: F37 apply -> 2 NOP sites in order, re-apply -> NOTHING TO DO
+PASS C3: F36 check while applied -> APPLIED
+PASS C4: F38 putback reverse order -> exact stock restore, re-putback -> NOTHING TO DO
+PASS C5: all 8 guard/env/cardspeed400 conflict refusals -> 0 writes
+PASS C6: pwrite64 failure on site 2 -> bit-exact rollback to stock
+PASS C7: partial state handled cleanly (F36 NOT READY, F37 completes remaining site)
+PASS C8: end-to-end RateCheck::GetMediaTransferRateInh on F37-applied libmpr.so (V10..VPG400 pass, missing setting -> 0x400)
+ALL PASS
